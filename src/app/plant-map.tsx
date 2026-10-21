@@ -567,13 +567,14 @@ function Stat({
   );
 }
 
-/** MOCK headcount until a real source exists (HR / fleet). Map counts come from the plan. */
-const PLANT_PEOPLE = 185;
+/** Staff given by the plant (2026-10-21). Forklift fleet is still a MOCK figure. Map counts
+ * come from the plan. */
+const PLANT_PEOPLE = 311;
 const PLANT_FORKLIFTS = 5;
 
 function PlantFacts() {
   const facts: [string, number, boolean][] = [
-    ["Personal en planta", PLANT_PEOPLE, true],
+    ["Personal en planta", PLANT_PEOPLE, false],
     ["Montacargas", PLANT_FORKLIFTS, true],
     ["Máquinas", MACHINES.length, false],
     ["Espacios de cuarentena", ZONES.filter((z) => z.kind === "QUARANTINE").length, false],
