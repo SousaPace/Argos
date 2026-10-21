@@ -39,6 +39,9 @@ pnpm dev               # http://localhost:3100
 pnpm test && pnpm typecheck && pnpm lint
 ```
 
+> **WSL con el repo en `/mnt/c`:** los cambios de archivos no generan eventos y `pnpm dev` no
+> recarga solo: hay que reiniciarlo (o clonar el repo dentro de Linux, en `~/`). Igual que Atlas.
+
 | Variable             | Descripción                                                              |
 | -------------------- | ------------------------------------------------------------------------ |
 | `ATLAS_DATABASE_URL` | PostgreSQL de Atlas. Usar un rol con solo `SELECT`; la app además abre cada conexión en modo solo lectura |
