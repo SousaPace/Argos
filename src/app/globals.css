@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+/* Same industrial palette as Atlas: light, high contrast, status colors always with text. */
+@theme {
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --color-ink: #0f1419;
+  --color-ink-3: #6b7580;
+  --color-line: #cfd5db;
+  --color-panel: #ffffff;
+  --color-canvas: #eef1f4;
+  --color-brand: #12324f;
+  --color-brand-ink: #ffffff;
+
+  --color-ok: #0f6b2f;
+  --color-ok-bg: #dcf2e3;
+  --color-hold: #b3121b;
+  --color-hold-bg: #fde2e2;
+  --color-warn: #8a4b00;
+  --color-warn-bg: #fdecc8;
+  --color-wait: #144f9e;
+  --color-wait-bg: #dde9fb;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-wait);
+  outline-offset: 2px;
+}
+
+/* Pending moves crawl along the aisles toward the next process. */
+@keyframes plant-flow {
+  to {
+    stroke-dashoffset: -56;
+  }
+}
+.plant-flow {
+  animation: plant-flow 1.2s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .plant-flow {
+    animation: none;
+  }
+}
