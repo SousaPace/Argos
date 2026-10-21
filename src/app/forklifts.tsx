@@ -137,7 +137,7 @@ export function Forklifts() {
         </g>
       ))}
       {view.bots.map((b, i) => (
-        <g key={i} transform={`translate(${b.x} ${b.y}) rotate(${b.deg}) scale(1.05)`}>
+        <g key={i} transform={`translate(${b.x} ${b.y}) rotate(${b.deg})`}>
           <ForkliftShape carrying={b.carrying} />
         </g>
       ))}
@@ -145,26 +145,18 @@ export function Forklifts() {
   );
 }
 
-/** Top view, facing +x (forks in front). */
+/** Sprites (top view). The forklift faces +x, forks in front, like the routing angles. */
+const FORKLIFT = { src: "/plant/forklift.webp", w: 54, h: 24 }; // aisle-wide (~24 px on the render)
+const CRATE = { src: "/plant/crate.webp", w: 21, h: 17 };
+
 function ForkliftShape({ carrying }: { carrying: boolean }) {
+  // Vehicle centered on the path; the forks take the front ~25% of the sprite.
+  const left = -FORKLIFT.w * 0.45;
   return (
     <g>
-      <ellipse cx={0} cy={2} rx={22} ry={13} fill="#000" opacity={0.3} />
-      {[-11, 5].map((x) => (
-        <g key={x}>
-          <rect x={x} y={-12} width={7} height={3} rx={1} fill="#111" />
-          <rect x={x} y={9} width={7} height={3} rx={1} fill="#111" />
-        </g>
-      ))}
-      <rect x={-18} y={-9} width={5} height={18} rx={1.5} fill="#2b2b2b" />
-      <rect x={-15} y={-10} width={24} height={20} rx={3} fill="#ff8a00" stroke="#111" strokeWidth={1.4} />
-      <rect x={-10} y={-7} width={11} height={14} rx={2} fill="#1d1d1d" opacity={0.85} />
-      <circle cx={-4} cy={0} r={3.6} fill="#2a78d6" stroke="#fff" strokeWidth={0.8} />
-      <rect x={8} y={-9} width={3} height={18} fill="#555" />
-      <rect x={11} y={-7} width={13} height={2.5} fill="#9aa4ae" />
-      <rect x={11} y={4.5} width={13} height={2.5} fill="#9aa4ae" />
+      <image href={FORKLIFT.src} x={left} y={-FORKLIFT.h / 2} width={FORKLIFT.w} height={FORKLIFT.h} />
       {carrying && (
-        <g transform="translate(18 0)">
+        <g transform={`translate(${left + FORKLIFT.w * 0.86} 0)`}>
           <BoxShape />
         </g>
       )}
@@ -173,10 +165,5 @@ function ForkliftShape({ carrying }: { carrying: boolean }) {
 }
 
 function BoxShape() {
-  return (
-    <g>
-      <rect x={-8} y={-8} width={16} height={16} rx={1.5} fill="#b07a3c" stroke="#5e3c17" strokeWidth={1.2} />
-      <path d="M-8 0 H8 M0 -8 V8" stroke="#e0c48e" strokeWidth={1.4} />
-    </g>
-  );
+  return <image href={CRATE.src} x={-CRATE.w / 2} y={-CRATE.h / 2} width={CRATE.w} height={CRATE.h} />;
 }
