@@ -52,3 +52,6 @@ export const ZONES: (Point & { id: string; kind: ZoneKind })[] = [
   { id: "A1", kind: "STORAGE", x: 1143, y: 832 },
   { id: "A2", kind: "STORAGE", x: 1150, y: 1040 },
 ];
+
+/** Where forklifts pick up aluminum at fusion central (they stop on the aisle next to it). */
+export const FUSION_DOCK: Point = { x: 205, y: 455 };

@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { aislePath, snapToAisle } from "./aisle-path";
 import { AISLES, MACHINES, PLANT_IMAGE } from "./layout";
 import { provisionalMachines } from "./placement";
-import { SPOTS, WALKWAYS } from "./walkways";
+import { buildReplayJobs } from "./replay";
+import { FUSION_DOCK, SPOTS, WALKWAYS } from "./walkways";
 
 describe("plant layout", () => {
   it("aisles have length (no degenerate segment)", () => {
@@ -96,5 +97,37 @@ describe("people walkways", () => {
       const q = snapToAisle(mid, AISLES);
       expect(Math.hypot(q.x - mid.x, q.y - mid.y)).toBeLessThan(1.5);
     }
+  });
+});
+
+describe("forklift route replay", () => {
+  const routes = [
+    { display: "LOAD-000017", processCodes: ["100", "200", "200", "325D", "X99", "900"] },
+    { display: "LOAD-000016", processCodes: ["100", "900"] },
+  ];
+  const placement = provisionalMachines(["100", "200", "325D", "900"]);
+  const jobs = buildReplayJobs(routes, (c) => placement.get(c) ?? null);
+
+  it("goes fusion → route machines in order → storage, merging repeats and skipping unknowns", () => {
+    expect(jobs[0].load).toBe("LOAD-000017");
+    expect(jobs[0].stops.map((s) => s.label)).toEqual(["Fusión", "100", "200", "325D", "900", "Almacén"]);
+    expect(jobs[0].stops[0]).toMatchObject({ kind: "FUSION", at: FUSION_DOCK });
+    expect(jobs[0].stops.at(-1)?.kind).toBe("STORAGE");
+  });
+
+  it("alternates the storage zone between jobs", () => {
+    expect(jobs[0].stops.at(-1)?.zone).not.toBe(jobs[1].stops.at(-1)?.zone);
+  });
+
+  it("every leg of a job runs along the aisles", () => {
+    for (const job of jobs)
+      for (let k = 1; k < job.stops.length; k++) {
+        const p = aislePath(snapToAisle(job.stops[k - 1].at), job.stops[k].at).slice(0, -1);
+        for (let i = 1; i < p.length; i++) {
+          const mid = { x: (p[i - 1].x + p[i].x) / 2, y: (p[i - 1].y + p[i].y) / 2 };
+          const q = snapToAisle(mid, AISLES);
+          expect(Math.hypot(q.x - mid.x, q.y - mid.y)).toBeLessThan(1.5);
+        }
+      }
   });
 });

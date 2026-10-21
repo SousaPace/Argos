@@ -7,6 +7,7 @@ import type { DisplayStatus } from "@/atlas/status";
 import { formatMinutes, formatQty, formatTime, minutesBetween } from "@/ui/format";
 import { aislePath } from "@/plant-map/aisle-path";
 import { MACHINES, PLANT_IMAGE, type MachineSlot, type Point } from "@/plant-map/layout";
+import { buildReplayJobs } from "@/plant-map/replay";
 import { ZONES } from "@/plant-map/walkways";
 import { provisionalMachines } from "@/plant-map/placement";
 import { StatusBadge } from "@/ui/status-badge";
@@ -97,6 +98,12 @@ export function PlantMapView({ data, timeZone }: { data: PlantMap; timeZone: str
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data.loads, placement]);
 
+  // Forklift animation replays these real routes (visual only, never writes or moves a load).
+  const replayJobs = useMemo(
+    () => buildReplayJobs(data.replayRoutes, (code) => placement.get(code) ?? null),
+    [data.replayRoutes, placement],
+  );
+
   const load = data.loads.find((l) => l.code === selLoad) ?? null;
   const waiting = data.loads.filter((l) => l.waitingMove && l.status === "WAITING");
   const onHold = data.loads.filter((l) => l.status === "HOLD" || l.status === "BLOCKED").length;
@@ -148,7 +155,7 @@ export function PlantMapView({ data, timeZone }: { data: PlantMap; timeZone: str
             height={PLANT_IMAGE.height}
             mask="url(#edge-fade)"
           />
-          <Simulation />
+          <Simulation jobs={replayJobs} />
           {load && <rect {...FLOOR_BOUNDS} fill="#000" opacity={0.45} />}
 
           <defs>
@@ -294,7 +301,7 @@ export function PlantMapView({ data, timeZone }: { data: PlantMap; timeZone: str
                 }}
               />
             </PanelBox>
-            <Legend />
+            <Legend replayed={data.replayRoutes.length} />
           </>
         )}
         <p className="mt-auto text-xs text-ink-3">
@@ -597,7 +604,7 @@ function PlantFacts() {
   );
 }
 
-function Legend() {
+function Legend({ replayed }: { replayed: number }) {
   const dot = (color: string) => (
     <span className="inline-block h-3 w-3 rounded-full border border-ink" style={{ background: color }} />
   );
@@ -611,7 +618,11 @@ function Legend() {
         <li className="flex items-center gap-2">
           <span className="inline-block h-1 w-5" style={{ background: C.next }} /> Movimiento pendiente → siguiente proceso
         </li>
-        <li>Montacargas, personas y cajas en cuarentena/almacén = simulación decorativa, no son datos reales.</li>
+        <li>
+          Montacargas: repiten la ruta real de las últimas {replayed} cargas de ATLAS
+          (fusión → máquinas → almacén). Es solo animación: no mueven ni registran nada.
+        </li>
+        <li>Personas y cajas en cuarentena/almacén = simulación decorativa.</li>
         <li>Etiqueta blanca = proceso asignado a la máquina. Toca una máquina o carga para ver su ruta.</li>
       </ul>
     </PanelBox>

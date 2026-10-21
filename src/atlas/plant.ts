@@ -35,6 +35,11 @@ export type PlantMap = {
   offFloor: { stage: "PRE_WAREHOUSE" | "WAREHOUSE"; loads: number; pieces: number }[];
   /** Every process code in Atlas, for the provisional process → machine placement. */
   processCodes: string[];
+  /**
+   * Frozen routes (process codes in order, skipped steps left out) of the most recent loads. The
+   * forklift animation replays them; it never changes anything in Atlas or on the map.
+   */
+  replayRoutes: { code: string; display: string; processCodes: string[] }[];
   generatedAt: string;
 };
 
