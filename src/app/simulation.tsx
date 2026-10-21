@@ -10,7 +10,7 @@ import { SPOTS, WALKWAYS, ZONES, type Spot, type ZoneKind } from "@/plant-map/wa
  * counts of quarantine / storage those forklifts produce. All random: nothing here comes from
  * Atlas and nothing does anything. The screen labels it as simulated.
  */
-const FORKLIFTS = 4;
+const FORKLIFTS = 5; // matches the mock fleet size shown in the panel
 const PEOPLE = 10;
 const FORKLIFT_SPEED = 110; // image px per second
 const PERSON_SPEED = 32;

@@ -6,7 +6,8 @@ import { nextStep, type PlantLoad, type PlantMap } from "@/atlas/plant";
 import type { DisplayStatus } from "@/atlas/status";
 import { formatMinutes, formatQty, formatTime, minutesBetween } from "@/ui/format";
 import { aislePath } from "@/plant-map/aisle-path";
-import { PLANT_IMAGE, type MachineSlot, type Point } from "@/plant-map/layout";
+import { MACHINES, PLANT_IMAGE, type MachineSlot, type Point } from "@/plant-map/layout";
+import { ZONES } from "@/plant-map/walkways";
 import { provisionalMachines } from "@/plant-map/placement";
 import { StatusBadge } from "@/ui/status-badge";
 import { Simulation } from "./simulation";
@@ -35,6 +36,14 @@ function markerColor(loads: PlantLoad[]): string {
   if (worst === "WAITING") return C.wait;
   return C.ok;
 }
+
+/** Floor drawn well past the render, so any screen shape is covered (the SVG shows it beyond the viewBox). */
+const FLOOR_BOUNDS = {
+  x: -PLANT_IMAGE.width * 2,
+  y: -PLANT_IMAGE.height * 2,
+  width: PLANT_IMAGE.width * 5,
+  height: PLANT_IMAGE.height * 5,
+};
 
 const pts = (p: Point[]) => p.map((q) => `${q.x},${q.y}`).join(" ");
 
@@ -95,7 +104,7 @@ export function PlantMapView({ data, timeZone }: { data: PlantMap; timeZone: str
 
   return (
     <div className="grid h-[calc(100dvh-4rem)] min-h-[32rem] grid-cols-[1fr_22rem] gap-3">
-      <div className="relative min-h-0 overflow-hidden rounded border-2 border-ink bg-ink">
+      <div className="relative min-h-0 overflow-hidden rounded border-2 border-ink bg-[#35332f]">
         <svg
           viewBox={`0 0 ${PLANT_IMAGE.width} ${PLANT_IMAGE.height}`}
           preserveAspectRatio="xMidYMid meet"
@@ -103,9 +112,36 @@ export function PlantMapView({ data, timeZone }: { data: PlantMap; timeZone: str
           role="img"
           aria-label="Mapa de planta con las cargas en producción"
         >
-          <image href={PLANT_IMAGE.src} width={PLANT_IMAGE.width} height={PLANT_IMAGE.height} />
+          <defs>
+            {/* Floor of the render (measured: ~31 px tiles, faint lines), repeated past its edges. */}
+            <pattern id="floor" width={31} height={31} patternUnits="userSpaceOnUse">
+              <rect width={31} height={31} fill="#35332f" />
+              <path d="M0 0.75H31M0.75 0V31" stroke="#403e3a" strokeWidth={1.5} />
+            </pattern>
+            {/* Fade the render's edges into the floor so the seam doesn't show. */}
+            <filter id="edge-blur" x="-10%" y="-10%" width="120%" height="120%">
+              <feGaussianBlur stdDeviation={10} />
+            </filter>
+            <mask id="edge-fade" maskUnits="userSpaceOnUse">
+              <rect
+                x={20}
+                y={20}
+                width={PLANT_IMAGE.width - 40}
+                height={PLANT_IMAGE.height - 40}
+                fill="#fff"
+                filter="url(#edge-blur)"
+              />
+            </mask>
+          </defs>
+          <rect {...FLOOR_BOUNDS} fill="url(#floor)" />
+          <image
+            href={PLANT_IMAGE.src}
+            width={PLANT_IMAGE.width}
+            height={PLANT_IMAGE.height}
+            mask="url(#edge-fade)"
+          />
           <Simulation />
-          {load && <rect width="100%" height="100%" fill="#000" opacity={0.45} />}
+          {load && <rect {...FLOOR_BOUNDS} fill="#000" opacity={0.45} />}
 
           <defs>
             <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
@@ -237,6 +273,7 @@ export function PlantMapView({ data, timeZone }: { data: PlantMap; timeZone: str
               <Stat label="Pre-almacén" value={pre.loads} sub={`${formatQty(pre.pieces)} pzs`} />
               <Stat label="Almacén" value={wh.loads} sub={`${formatQty(wh.pieces)} pzs`} />
             </div>
+            <PlantFacts />
             <PanelBox title={`Esperando montacargas (${waiting.length})`}>
               <LoadList
                 loads={waiting}
@@ -519,6 +556,35 @@ function Stat({
       <p className={`text-2xl font-black tabular-nums ${tone ? "text-hold" : ""}`}>{formatQty(value)}</p>
       {sub && <p className="text-xs text-ink-3">{sub}</p>}
     </div>
+  );
+}
+
+/** MOCK headcount until a real source exists (HR / fleet). Map counts come from the plan. */
+const PLANT_PEOPLE = 185;
+const PLANT_FORKLIFTS = 5;
+
+function PlantFacts() {
+  const facts: [string, number, boolean][] = [
+    ["Personal en planta", PLANT_PEOPLE, true],
+    ["Montacargas", PLANT_FORKLIFTS, true],
+    ["Máquinas", MACHINES.length, false],
+    ["Espacios de cuarentena", ZONES.filter((z) => z.kind === "QUARANTINE").length, false],
+    ["Zonas de almacén", ZONES.filter((z) => z.kind === "STORAGE").length, false],
+  ];
+  return (
+    <PanelBox title="Planta">
+      <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 text-sm">
+        {facts.map(([label, value, mock]) => (
+          <div key={label} className="contents">
+            <dt className="text-ink-3">{label}</dt>
+            <dd className="text-right font-black tabular-nums">
+              {formatQty(value)}
+              {mock && <span className="ml-1 text-xs font-normal text-ink-3">sim.</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </PanelBox>
   );
 }
 
