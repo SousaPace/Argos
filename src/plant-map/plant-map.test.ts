@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { aislePath, snapToAisle } from "./aisle-path";
 import { AISLES, MACHINES, PLANT_IMAGE } from "./layout";
 import { provisionalMachines } from "./placement";
+import { SPOTS, WALKWAYS } from "./walkways";
 
 describe("plant layout", () => {
   it("aisles have length (no degenerate segment)", () => {
@@ -71,5 +72,29 @@ describe("provisionalMachines (phase 1)", () => {
     const codes = Array.from({ length: MACHINES.length + 2 }, (_, i) => `P${i}`);
     const m = provisionalMachines(codes);
     expect(m.size).toBe(codes.length);
+  });
+});
+
+describe("people walkways", () => {
+  it("every spot is reachable along aisles and walkways from every other", () => {
+    for (const from of SPOTS)
+      for (const to of SPOTS) {
+        if (from === to) continue;
+        const p = aislePath(from, to, WALKWAYS);
+        for (let i = 2; i < p.length - 1; i++) {
+          const mid = { x: (p[i - 1].x + p[i].x) / 2, y: (p[i - 1].y + p[i].y) / 2 };
+          const q = snapToAisle(mid, WALKWAYS);
+          expect(Math.hypot(q.x - mid.x, q.y - mid.y)).toBeLessThan(1.5);
+        }
+      }
+  });
+
+  it("forklift routes ignore the walkways (aisles only)", () => {
+    const p = aislePath(MACHINES[14], MACHINES[16]); // two machines in row 3
+    for (let i = 2; i < p.length - 1; i++) {
+      const mid = { x: (p[i - 1].x + p[i].x) / 2, y: (p[i - 1].y + p[i].y) / 2 };
+      const q = snapToAisle(mid, AISLES);
+      expect(Math.hypot(q.x - mid.x, q.y - mid.y)).toBeLessThan(1.5);
+    }
   });
 });
