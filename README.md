@@ -7,27 +7,26 @@ Proyecto **separado de Atlas**. Lee la base de datos de Atlas en **solo lectura*
 y no comparte código con Atlas. Las reglas que replica (estado visual de la carga, código con
 revisión) están en `src/atlas/status.ts` y deben seguir a Atlas si cambian allá.
 
-## Qué muestra (fase 1)
+## Qué muestra
 
-- **Cargas por máquina**: cada máquina con cargas muestra cuántas hay; el color indica el estado
-  más urgente (HOLD/bloqueada → retrabajo → espera de montacargas → OK) y un cuadro **H** marca HOLD.
-- **Movimientos pendientes**: flechas animadas por los pasillos desde la máquina actual hasta la
-  del siguiente proceso, para cada carga que terminó su paso y espera montacargas.
-- **Ruta de una carga**: tocar una máquina lista sus cargas; tocar una carga dibuja su ruta completa
-  (hecho, actual, siguiente, pendiente).
-- **Fuera del mapa**: pre-almacén y almacén se muestran como contadores (no tienen zona en el render).
+- **Estado de máquinas en vivo**: las máquinas con nombre real (hoy la fila de arriba: DCM 1, 3, 4,
+  8, 9, 11, 12) se pintan con el color de su estado y muestran su modo, leídos de la pantalla de
+  máquinas DCM (`SYMPHONY_URL`, solo lectura: la misma llamada que hace esa pantalla). Colores y
+  etiquetas copiados de esa pantalla: OK azul, Process amarillo, Fault rojo, Down naranja, Die setup
+  morado, Offline negro. Los nombres por posición están en `src/plant-map/machine-names.ts` (ojo: el
+  serial no siempre es el nombre, p. ej. DCM 3 = `DA6009`).
+- **Cargas (ATLAS, solo lectura)**: en piso, HOLD/bloqueadas, pre-almacén y almacén, en el panel.
+- **Planta**: personal (311), montacargas (5, simulado), máquinas, cuarentenas y almacenes.
+- **Simulación decorativa**: montacargas que hacen viajes (fusión → máquinas → almacén), personas
+  caminando y trabajando, y conteo de cajas en cuarentena/almacén. Marcado como simulado; no lee ni
+  escribe nada.
 
-La pantalla cabe completa sin scroll y se actualiza sola cada 30 s.
+La pantalla cabe completa sin scroll y se actualiza sola cada 15 s.
 
 ### Límites conocidos
 
-- **Posición = último escaneo** en Atlas (sello CC / movimiento de montacargas). Entre escaneos no
-  hay rastreo.
-- **Máquina provisional**: Atlas no sabe qué máquina física corre cada proceso. En fase 1 cada
-  proceso recibe una máquina del mapa automáticamente (`src/plant-map/placement.ts`). La pantalla lo
-  advierte. Fase 2: tabla configurada proceso → máquina(s) reales.
-- **Cuarentena (Q) y zonas de acumulación** están en el render pero no tienen datos: Atlas no
-  registra que una carga entre ahí. Pendiente de decidir si una carga en HOLD se dibuja en Q.
+- Solo las máquinas nombradas tienen estado; el resto se irá nombrando por posición.
+- Las cargas aún no se dibujan en el plano: falta saber qué máquina física corre cada proceso.
 - **Sin login**: la app no tiene autenticación. No exponerla fuera de la red de planta.
 
 ## Desarrollo
@@ -46,6 +45,7 @@ pnpm test && pnpm typecheck && pnpm lint
 | -------------------- | ------------------------------------------------------------------------ |
 | `ATLAS_DATABASE_URL` | PostgreSQL de Atlas. Usar un rol con solo `SELECT`; la app además abre cada conexión en modo solo lectura |
 | `PLANT_TIME_ZONE`    | Opcional. Zona horaria de planta (default `America/Mexico_City`)          |
+| `SYMPHONY_URL`       | Opcional. Pantalla de máquinas DCM (p. ej. `http://10.101.108.71:8080/`), solo lectura. Sin ella el mapa muestra las máquinas sin estado |
 
 ## El plano
 

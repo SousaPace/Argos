@@ -3,14 +3,12 @@
 import { useEffect, useState } from "react";
 import { aislePath, snapToAisle } from "@/plant-map/aisle-path";
 import { AISLES, MACHINES, type Point } from "@/plant-map/layout";
-import type { SimJob } from "@/plant-map/replay";
-import { SPOTS, WALKWAYS, ZONES, type Spot, type ZoneKind } from "@/plant-map/walkways";
+import { FUSION_DOCK, SPOTS, WALKWAYS, ZONES, type Spot, type ZoneKind } from "@/plant-map/walkways";
 
 /**
- * DECORATION ONLY (mock). Forklifts REPLAY the real routes of recent Atlas loads (fusion → each
- * machine of the route → storage), people walk and work, and the quarantine / storage crate
- * counts move with them. Nothing here writes anything or changes what the map shows about a
- * load: moving a crate on screen does not move the load in Atlas. The screen labels it simulated.
+ * DECORATION ONLY (mock). Forklifts run trips (aluminum from fusion → a few machines → storage)
+ * over random machines, people walk and work, and the quarantine / storage crate counts move with
+ * them. Nothing here comes from or goes to Atlas. The screen labels it simulated.
  */
 const FORKLIFTS = 5; // matches the mock fleet size shown in the panel
 const PEOPLE = 10;
@@ -20,6 +18,9 @@ const HANDLING_MS = 1600; // loading / unloading at a stop
 const PROCESS_MS = 3500; // a crate stays at a machine this long before the next pickup
 const ZONE_MAX = 24;
 const SHIP_EVERY_MS = 20_000; // storage slowly empties so its count stays bounded
+
+/** One stop of a trip, placed on the map. */
+type JobStop = { at: Point; kind: "FUSION" | "MACHINE" | "STORAGE"; zone?: number };
 
 type Leg = { pts: Point[]; cum: number[]; len: number };
 
@@ -49,7 +50,7 @@ const between = ([lo, hi]: [number, number]) => lo + Math.random() * (hi - lo);
 // ───────────── forklifts ─────────────
 
 type Forklift = {
-  job: number; // index in jobs
+  stops: JobStop[]; // current trip
   stop: number; // index of the stop it is heading to / working at
   leg: Leg;
   start: number;
@@ -61,6 +62,19 @@ type Forklift = {
 };
 
 const FORKLIFT_COLORS = ["#ffd166", "#5ec8ff", "#ff8ad8", "#9dff7a", "#ffa94d"];
+
+const STORAGE = ZONES.flatMap((z, i) => (z.kind === "STORAGE" ? [i] : []));
+
+/** A trip: aluminum from fusion, 2-4 different machines, then a storage zone. */
+function randomTrip(): JobStop[] {
+  const machines = [...MACHINES].sort(() => Math.random() - 0.5).slice(0, 2 + Math.floor(Math.random() * 3));
+  const zone = pick(STORAGE);
+  return [
+    { at: FUSION_DOCK, kind: "FUSION" },
+    ...machines.map((m): JobStop => ({ at: m, kind: "MACHINE" })),
+    { at: ZONES[zone], kind: "STORAGE", zone },
+  ];
+}
 
 /** Aisle-only leg from a point on the aisles to the aisle spot in front of the destination. */
 const forkliftLeg = (from: Point, to: Point) => makeLeg(aislePath(from, to, AISLES).slice(0, -1));
@@ -98,7 +112,6 @@ type View = {
     deg: number;
     carrying: boolean;
     color: string;
-    tag: string;
     path: Point[]; // rest of the current leg, drawn faintly
   }[];
   people: {
@@ -110,38 +123,33 @@ type View = {
     vest: string;
     helmet: string;
   }[];
-  crates: { id: number; x: number; y: number; opacity: number; tag: string }[];
+  crates: { id: number; x: number; y: number; opacity: number }[];
   zones: number[];
 };
 
-export function Simulation({ jobs }: { jobs: SimJob[] }) {
-  // The simulation lives in the effect; render only draws the latest snapshot. It restarts only
-  // when the replayed routes actually change (not on every data refresh).
+export function Simulation() {
+  // The simulation lives in the effect; render only draws the latest snapshot.
   const [view, setView] = useState<View | null>(null);
-  const jobsKey = JSON.stringify(jobs);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const jobList: SimJob[] = (JSON.parse(jobsKey) as SimJob[]).filter((j) => j.stops.length > 1);
     const now = performance.now();
     const zones = ZONES.map(() => 3 + Math.floor(Math.random() * 8));
 
-    const forklifts: Forklift[] = jobList.length
-      ? Array.from({ length: FORKLIFTS }, (_, i) => {
-          const job = i % jobList.length;
-          return {
-            job,
-            stop: 0,
-            leg: forkliftLeg(snapToAisle(pick(MACHINES), AISLES), jobList[job].stops[0].at),
-            start: now + i * 1500,
-            busyUntil: 0,
-            waitingProcess: false,
-            carrying: false,
-            angle: 0,
-            color: FORKLIFT_COLORS[i % FORKLIFT_COLORS.length],
-          };
-        })
-      : [];
+    const forklifts: Forklift[] = Array.from({ length: FORKLIFTS }, (_, i) => {
+      const stops = randomTrip();
+      return {
+        stops,
+        stop: 0,
+        leg: forkliftLeg(snapToAisle(pick(MACHINES), AISLES), stops[0].at),
+        start: now + i * 1500,
+        busyUntil: 0,
+        waitingProcess: false,
+        carrying: false,
+        angle: 0,
+        color: FORKLIFT_COLORS[i % FORKLIFT_COLORS.length],
+      };
+    });
 
     const people: Person[] = Array.from({ length: PEOPLE }, (_, i) => {
       const spot = pick(SPOTS);
@@ -157,22 +165,21 @@ export function Simulation({ jobs }: { jobs: SimJob[] }) {
     });
 
     // Crates left at machines while "in process", keyed by forklift (one per forklift at most).
-    const parked = new Map<number, { id: number; at: Point; tag: string }>();
-    let fading: { id: number; at: Point; tag: string; until: number }[] = [];
+    const parked = new Map<number, { id: number; at: Point }>();
+    let fading: { id: number; at: Point; until: number }[] = [];
     let crateId = 0;
     let nextShip = now + SHIP_EVERY_MS;
     let raf = 0;
 
     const headTo = (f: Forklift, t: number) => {
       const here = f.leg.pts[f.leg.pts.length - 1];
-      f.leg = forkliftLeg(here, jobList[f.job].stops[f.stop].at);
+      f.leg = forkliftLeg(here, f.stops[f.stop].at);
       f.start = t;
     };
 
     const tick = (t: number) => {
       forklifts.forEach((f, i) => {
-        const job = jobList[f.job];
-        const stop = job.stops[f.stop];
+        const stop = f.stops[f.stop];
         if (f.busyUntil) {
           if (t < f.busyUntil) return;
           f.busyUntil = 0;
@@ -184,9 +191,9 @@ export function Simulation({ jobs }: { jobs: SimJob[] }) {
             f.busyUntil = t + HANDLING_MS;
             return;
           }
-          if (f.stop === job.stops.length - 1) {
-            // Delivered to storage: replay the next load.
-            f.job = (f.job + FORKLIFTS) % jobList.length;
+          if (f.stop === f.stops.length - 1) {
+            // Delivered to storage: start a new trip.
+            f.stops = randomTrip();
             f.stop = 0;
           } else {
             f.stop++;
@@ -201,13 +208,13 @@ export function Simulation({ jobs }: { jobs: SimJob[] }) {
           f.carrying = true; // aluminum loaded
           f.busyUntil = t + HANDLING_MS;
         } else if (stop.kind === "MACHINE") {
-          parked.set(i, { id: ++crateId, at: dropPoint(f.leg, stop.at), tag: job.load });
+          parked.set(i, { id: ++crateId, at: dropPoint(f.leg, stop.at) });
           f.carrying = false;
           f.waitingProcess = true;
           f.busyUntil = t + HANDLING_MS + PROCESS_MS;
         } else {
           if (stop.zone !== undefined && zones[stop.zone] < ZONE_MAX) zones[stop.zone]++;
-          fading.push({ id: ++crateId, at: dropPoint(f.leg, stop.at), tag: job.load, until: t + 2500 });
+          fading.push({ id: ++crateId, at: dropPoint(f.leg, stop.at), until: t + 2500 });
           f.carrying = false;
           f.busyUntil = t + HANDLING_MS;
         }
@@ -238,13 +245,12 @@ export function Simulation({ jobs }: { jobs: SimJob[] }) {
       fading = fading.filter((c) => c.until > t);
       setView({
         crates: [
-          ...[...parked.values()].map((c) => ({ id: c.id, x: c.at.x, y: c.at.y, opacity: 1, tag: c.tag })),
+          ...[...parked.values()].map((c) => ({ id: c.id, x: c.at.x, y: c.at.y, opacity: 1 })),
           ...fading.map((c) => ({
             id: c.id,
             x: c.at.x,
             y: c.at.y,
             opacity: Math.min(1, (c.until - t) / 1200),
-            tag: c.tag,
           })),
         ],
         forklifts: forklifts.map((f) => {
@@ -252,11 +258,6 @@ export function Simulation({ jobs }: { jobs: SimJob[] }) {
           const d = driving ? (Math.max(0, t - f.start) / 1000) * FORKLIFT_SPEED : f.leg.len;
           const { p, angle } = along(f.leg, d, f.angle);
           f.angle = angle;
-          const job = jobList[f.job];
-          const stop = job.stops[f.stop];
-          const tag = f.waitingProcess
-            ? `${job.load} · en ${stop.label}`
-            : `${job.load} → ${stop.label}`;
           const rest = driving ? [p, ...f.leg.pts.filter((_, k) => f.leg.cum[k] > d)] : [];
           // Aisles are one forklift wide on the render: drive on the centerline.
           return {
@@ -265,7 +266,6 @@ export function Simulation({ jobs }: { jobs: SimJob[] }) {
             deg: (angle * 180) / Math.PI,
             carrying: f.carrying,
             color: f.color,
-            tag,
             path: rest,
           };
         }),
@@ -290,7 +290,7 @@ export function Simulation({ jobs }: { jobs: SimJob[] }) {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [jobsKey]);
+  }, []);
 
   if (!view) return null;
   return (
@@ -324,25 +324,9 @@ export function Simulation({ jobs }: { jobs: SimJob[] }) {
           <ForkliftShape carrying={f.carrying} />
         </g>
       ))}
-      {view.forklifts.map((f, i) => (
-        <Tag key={`tag-${i}`} x={f.x} y={f.y - 26} color={f.color} text={f.tag} />
-      ))}
       {ZONES.map((z, i) => (
         <ZoneCount key={z.id} x={z.x} y={z.y} kind={z.kind} count={view.zones[i]} />
       ))}
-    </g>
-  );
-}
-
-/** Small label above a forklift: which load it is replaying and where it is going. */
-function Tag({ x, y, color, text }: Point & { color: string; text: string }) {
-  const w = text.length * 6.4 + 12;
-  return (
-    <g transform={`translate(${x - w / 2} ${y - 9})`}>
-      <rect width={w} height={18} rx={4} fill="#0f1419e6" stroke={color} strokeWidth={1.5} />
-      <text x={w / 2} y={13} textAnchor="middle" fontSize={11} fontWeight={700} fill="#fff">
-        {text}
-      </text>
     </g>
   );
 }

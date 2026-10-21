@@ -33,19 +33,5 @@ export type PlantMap = {
   loads: PlantLoad[];
   /** Loads off this floor plan (pre-almacén / almacén have no zone on the render). */
   offFloor: { stage: "PRE_WAREHOUSE" | "WAREHOUSE"; loads: number; pieces: number }[];
-  /** Every process code in Atlas, for the provisional process → machine placement. */
-  processCodes: string[];
-  /**
-   * Frozen routes (process codes in order, skipped steps left out) of the most recent loads. The
-   * forklift animation replays them; it never changes anything in Atlas or on the map.
-   */
-  replayRoutes: { code: string; display: string; processCodes: string[] }[];
   generatedAt: string;
 };
-
-/** The step a load goes to next, or null when the route is finished (next is pre-almacén). */
-export function nextStep(load: PlantLoad): PlantStep | null {
-  return (
-    load.steps.find((s) => s.position > load.currentPosition && s.status === "PENDING") ?? null
-  );
-}

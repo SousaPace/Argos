@@ -22,14 +22,6 @@ export function displayStatus(s: StatusInput): DisplayStatus {
   return "OK";
 }
 
-export const STATUS_LABELS: Record<DisplayStatus, string> = {
-  OK: "OK",
-  HOLD: "HOLD",
-  BLOCKED: "BLOQUEADA",
-  REWORK: "RETRABAJO",
-  WAITING: "EN ESPERA",
-};
-
 export function displayLoadCode(code: string, revision: number): string {
   return revision > 0 ? `${code}-m${revision}` : code;
 }

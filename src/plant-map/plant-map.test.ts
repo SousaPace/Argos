@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { aislePath, snapToAisle } from "./aisle-path";
 import { AISLES, MACHINES, PLANT_IMAGE } from "./layout";
-import { provisionalMachines } from "./placement";
-import { buildReplayJobs } from "./replay";
-import { FUSION_DOCK, SPOTS, WALKWAYS } from "./walkways";
+import { FUSION_DOCK, SPOTS, WALKWAYS, ZONES } from "./walkways";
+import { MACHINE_NAMES } from "./machine-names";
+import { modeLabel, statusStyle } from "../symphony/status";
 
 describe("plant layout", () => {
   it("aisles have length (no degenerate segment)", () => {
@@ -61,21 +61,6 @@ describe("aislePath", () => {
   });
 });
 
-describe("provisionalMachines (phase 1)", () => {
-  it("gives each process one machine, deterministic and in numeric code order", () => {
-    const m = provisionalMachines(["900", "100", "300A", "100", "200"]);
-    expect([...m.keys()]).toEqual(["100", "200", "300A", "900"]);
-    expect(new Set([...m.values()].map((s) => s.id)).size).toBe(4);
-    expect(provisionalMachines(["200", "900", "300A", "100"])).toEqual(m);
-  });
-
-  it("wraps around when there are more processes than machines", () => {
-    const codes = Array.from({ length: MACHINES.length + 2 }, (_, i) => `P${i}`);
-    const m = provisionalMachines(codes);
-    expect(m.size).toBe(codes.length);
-  });
-});
-
 describe("people walkways", () => {
   it("every spot is reachable along aisles and walkways from every other", () => {
     for (const from of SPOTS)
@@ -100,34 +85,43 @@ describe("people walkways", () => {
   });
 });
 
-describe("forklift route replay", () => {
-  const routes = [
-    { display: "LOAD-000017", processCodes: ["100", "200", "200", "325D", "X99", "900"] },
-    { display: "LOAD-000016", processCodes: ["100", "900"] },
-  ];
-  const placement = provisionalMachines(["100", "200", "325D", "900"]);
-  const jobs = buildReplayJobs(routes, (c) => placement.get(c) ?? null);
-
-  it("goes fusion → route machines in order → storage, merging repeats and skipping unknowns", () => {
-    expect(jobs[0].load).toBe("LOAD-000017");
-    expect(jobs[0].stops.map((s) => s.label)).toEqual(["Fusión", "100", "200", "325D", "900", "Almacén"]);
-    expect(jobs[0].stops[0]).toMatchObject({ kind: "FUSION", at: FUSION_DOCK });
-    expect(jobs[0].stops.at(-1)?.kind).toBe("STORAGE");
-  });
-
-  it("alternates the storage zone between jobs", () => {
-    expect(jobs[0].stops.at(-1)?.zone).not.toBe(jobs[1].stops.at(-1)?.zone);
-  });
-
-  it("every leg of a job runs along the aisles", () => {
-    for (const job of jobs)
-      for (let k = 1; k < job.stops.length; k++) {
-        const p = aislePath(snapToAisle(job.stops[k - 1].at), job.stops[k].at).slice(0, -1);
+describe("forklift trips", () => {
+  it("fusion and every machine and storage zone are reachable along the aisles", () => {
+    const stops = [FUSION_DOCK, ...MACHINES, ...ZONES];
+    for (const a of stops)
+      for (const b of stops) {
+        if (a === b) continue;
+        const p = aislePath(snapToAisle(a), b).slice(0, -1);
         for (let i = 1; i < p.length; i++) {
           const mid = { x: (p[i - 1].x + p[i].x) / 2, y: (p[i - 1].y + p[i].y) / 2 };
           const q = snapToAisle(mid, AISLES);
           expect(Math.hypot(q.x - mid.x, q.y - mid.y)).toBeLessThan(1.5);
         }
       }
+  });
+});
+
+describe("machine names and status", () => {
+  it("names point at existing slots and are unique", () => {
+    const ids = new Set(MACHINES.map((m) => m.id));
+    for (const slot of Object.keys(MACHINE_NAMES)) expect(ids.has(slot)).toBe(true);
+    const sers = Object.values(MACHINE_NAMES).map((n) => n.ser);
+    expect(new Set(sers).size).toBe(sers.length);
+  });
+
+  it("top row is DCM 1, 3, 4, 8, 9, 11, 12 left to right", () => {
+    const top = MACHINES.filter((m) => m.y === MACHINES[0].y).map((m) => MACHINE_NAMES[m.id]?.name);
+    expect(top).toEqual(["DCM 1", "DCM 3", "DCM 4", "DCM 8", "DCM 9", "DCM 11", "DCM 12"]);
+  });
+
+  it("uses the DCM screen's colors and labels", () => {
+    expect(statusStyle(0)).toMatchObject({ label: "Offline", color: "#000000" });
+    expect(statusStyle(1)).toMatchObject({ label: "OK", color: "#0000FF" });
+    expect(statusStyle(2)).toMatchObject({ label: "Process", color: "#FFFF00" });
+    expect(statusStyle(3)).toMatchObject({ label: "Fault", color: "#FF0000" });
+    expect(statusStyle(4)).toMatchObject({ label: "Down", color: "#FF8000" });
+    expect(statusStyle(6)).toMatchObject({ label: "Die setup", color: "#800080" });
+    expect(statusStyle(9).label).toBe("Estado 9"); // unknown code: shown raw, not guessed
+    expect([0, 1, 2, 3].map(modeLabel)).toEqual(["PO", "M", "SA", "A"]);
   });
 });
