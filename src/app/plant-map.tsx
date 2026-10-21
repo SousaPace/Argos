@@ -104,7 +104,7 @@ export function PlantMapView({ data, timeZone }: { data: PlantMap; timeZone: str
 
   return (
     <div className="grid h-[calc(100dvh-4rem)] min-h-[32rem] grid-cols-[1fr_22rem] gap-3">
-      <div className="relative min-h-0 overflow-hidden rounded border-2 border-ink bg-[#35332f]">
+      <div className="relative min-h-0 overflow-hidden rounded border-2 border-ink bg-[#383632]">
         <svg
           viewBox={`0 0 ${PLANT_IMAGE.width} ${PLANT_IMAGE.height}`}
           preserveAspectRatio="xMidYMid meet"
@@ -113,10 +113,18 @@ export function PlantMapView({ data, timeZone }: { data: PlantMap; timeZone: str
           aria-label="Mapa de planta con las cargas en producción"
         >
           <defs>
-            {/* Floor of the render (measured: ~31 px tiles, faint lines), repeated past its edges. */}
-            <pattern id="floor" width={31} height={31} patternUnits="userSpaceOnUse">
-              <rect width={31} height={31} fill="#35332f" />
-              <path d="M0 0.75H31M0.75 0V31" stroke="#403e3a" strokeWidth={1.5} />
+            {/* Floor of the render (measured: 25.6 × 27.3 px tiles, faint lines), repeated past its
+                edges and phased to line up with the render's own grid. */}
+            <pattern
+              id="floor"
+              x={7.8}
+              y={11.6}
+              width={25.6}
+              height={27.3}
+              patternUnits="userSpaceOnUse"
+            >
+              <rect width={25.6} height={27.3} fill="#383632" />
+              <path d="M0 0.6H25.6M0.6 0V27.3" stroke="#3e3d39" strokeWidth={1.2} />
             </pattern>
             {/* Fade the render's edges into the floor so the seam doesn't show. */}
             <filter id="edge-blur" x="-10%" y="-10%" width="120%" height="120%">

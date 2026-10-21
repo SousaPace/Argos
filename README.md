@@ -49,7 +49,7 @@ pnpm test && pnpm typecheck && pnpm lint
 
 ## El plano
 
-`public/plant/layout.webp` es el render de la planta (1536 × 1219). `src/plant-map/layout.ts` tiene,
+`public/plant/layout.webp` es el render de la planta (1413 × 1113, vista superior recta, sin perspectiva). `src/plant-map/layout.ts` tiene,
 en pixeles de esa imagen, las 36 máquinas (`M01`…`M36`, izquierda→derecha, arriba→abajo) y los
 pasillos. Las rutas se dibujan solo por pasillos (`src/plant-map/aisle-path.ts`, Dijkstra sobre el
 grafo de pasillos). Si el render cambia, hay que volver a medir esas coordenadas.
