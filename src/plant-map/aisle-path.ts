@@ -19,13 +19,16 @@ function onSegment(q: Point, s: Segment): boolean {
   return dist(q, project(q, s)) < 1;
 }
 
-/** Crossing point of a horizontal and a vertical segment (aisles are axis-aligned). */
-function crossing(s: Segment, t: Segment): Point | null {
-  const h = s[0].y === s[1].y ? s : t[0].y === t[1].y ? t : null;
-  const v = s[0].x === s[1].x ? s : t[0].x === t[1].x ? t : null;
-  if (!h || !v || h === v) return null;
-  const q = { x: v[0].x, y: h[0].y };
-  return onSegment(q, h) && onSegment(q, v) ? q : null;
+/** Crossing point of two segments (aisles can be slanted: the render has perspective). */
+function crossing([p, p2]: Segment, [q, q2]: Segment): Point | null {
+  const r = { x: p2.x - p.x, y: p2.y - p.y };
+  const s = { x: q2.x - q.x, y: q2.y - q.y };
+  const den = r.x * s.y - r.y * s.x;
+  if (den === 0) return null; // parallel
+  const t = ((q.x - p.x) * s.y - (q.y - p.y) * s.x) / den;
+  const u = ((q.x - p.x) * r.y - (q.y - p.y) * r.x) / den;
+  if (t < 0 || t > 1 || u < 0 || u > 1) return null;
+  return { x: Math.round(p.x + t * r.x), y: Math.round(p.y + t * r.y) };
 }
 
 /** Nearest point on any aisle: where something standing at p enters the aisles. */

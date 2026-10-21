@@ -4,8 +4,8 @@ import { AISLES, MACHINES, PLANT_IMAGE } from "./layout";
 import { provisionalMachines } from "./placement";
 
 describe("plant layout", () => {
-  it("aisles are horizontal or vertical (routing relies on it)", () => {
-    for (const [a, b] of AISLES) expect(a.x === b.x || a.y === b.y).toBe(true);
+  it("aisles have length (no degenerate segment)", () => {
+    for (const [a, b] of AISLES) expect(a.x !== b.x || a.y !== b.y).toBe(true);
   });
 
   it("everything sits inside the image and machine ids are unique", () => {
@@ -52,7 +52,8 @@ describe("aislePath", () => {
       // back to a straight line across machines).
       for (let i = 2; i < p.length - 1; i++) {
         const mid = { x: (p[i - 1].x + p[i].x) / 2, y: (p[i - 1].y + p[i].y) / 2 };
-        expect(snapToAisle(mid)).toEqual({ x: Math.round(mid.x), y: Math.round(mid.y) });
+        const q = snapToAisle(mid);
+        expect(Math.hypot(q.x - mid.x, q.y - mid.y)).toBeLessThan(1.5);
       }
     }
   });

@@ -12,7 +12,6 @@ const COUNT = 4;
 const SPEED = 110; // image px per second
 const PAUSE_MS = 1600; // loading / unloading
 const BOX_TTL_MS = 9000; // how long a left box stays before fading out
-const LANE = 12; // drive on the right of the aisle centerline
 
 type Leg = { pts: Point[]; cum: number[]; len: number };
 type Bot = {
@@ -55,10 +54,6 @@ const randomMachine = (not?: Point) => {
 /** Aisle-only leg from a point on the aisles to the aisle spot in front of a machine. */
 function legTo(from: Point, machine: Point): Leg {
   return makeLeg(aislePath(from, machine).slice(0, -1));
-}
-
-function lanePoint(p: Point, angle: number): Point {
-  return { x: p.x - Math.sin(angle) * LANE, y: p.y + Math.cos(angle) * LANE };
 }
 
 type View = {
@@ -123,8 +118,8 @@ export function Forklifts() {
           const d = b.pauseUntil ? b.leg.len : (Math.max(0, t - b.start) / 1000) * SPEED;
           const { p, angle } = along(b.leg, d, b.angle);
           b.angle = angle;
-          const q = lanePoint(p, angle);
-          return { x: q.x, y: q.y, deg: (angle * 180) / Math.PI, carrying: b.carrying };
+          // Aisles are one forklift wide on the render: drive on the centerline.
+          return { x: p.x, y: p.y, deg: (angle * 180) / Math.PI, carrying: b.carrying };
         }),
       });
       raf = requestAnimationFrame(tick);
@@ -142,7 +137,7 @@ export function Forklifts() {
         </g>
       ))}
       {view.bots.map((b, i) => (
-        <g key={i} transform={`translate(${b.x} ${b.y}) rotate(${b.deg}) scale(1.8)`}>
+        <g key={i} transform={`translate(${b.x} ${b.y}) rotate(${b.deg}) scale(1.05)`}>
           <ForkliftShape carrying={b.carrying} />
         </g>
       ))}

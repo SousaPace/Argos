@@ -25,16 +25,43 @@ export const MACHINES: MachineSlot[] = [
   ...[186, 376, 566, 756, 929, 1096].map((x) => ({ x, y: 1135 })),
 ].map((p, i) => ({ id: `M${String(i + 1).padStart(2, "0")}`, ...p }));
 
-/** Aisle centerlines (green on the render) as straight segments. Paths only follow these. */
+/**
+ * Aisle centerlines, measured on the green bands of the render (2026-10-21). The render has
+ * perspective, so the "vertical" aisles are slanted: segments run between measured junctions and
+ * every junction is an explicit shared endpoint.
+ */
+const J = {
+  topLeft: { x: 240, y: 157 },
+  topOffice: { x: 523, y: 157 }, // top ∩ left of office block
+  topEntrance: { x: 989, y: 157 },
+  topRight: { x: 1320, y: 157 }, // top ∩ right of office block
+  entrance: { x: 989, y: 78 },
+  midLeft: { x: 320, y: 458 },
+  midInner: { x: 513, y: 458 }, // middle ∩ left of office block ∩ left inner
+  midRight: { x: 1357, y: 458 }, // middle ∩ right of office block ∩ right outer
+  lowLeft: { x: 340, y: 775 },
+  lowInner: { x: 501, y: 775 },
+  lowRight: { x: 1394, y: 775 },
+  botLeft: { x: 60, y: 1023 },
+  botRight: { x: 1415, y: 1023 },
+  rightEnd: { x: 1426, y: 1180 },
+} satisfies Record<string, Point>;
+
+/** Paths only follow these. */
 export const AISLES: [Point, Point][] = [
-  [{ x: 232, y: 157 }, { x: 1345, y: 157 }], // top
-  [{ x: 988, y: 60 }, { x: 988, y: 157 }], // entrance
-  [{ x: 518, y: 157 }, { x: 518, y: 460 }], // left of the office block
-  [{ x: 1345, y: 157 }, { x: 1345, y: 460 }], // right of the office block
-  [{ x: 300, y: 460 }, { x: 1415, y: 460 }], // middle
-  [{ x: 1345, y: 392 }, { x: 1415, y: 392 }], // to the exit
-  [{ x: 505, y: 460 }, { x: 505, y: 775 }], // left inner
-  [{ x: 210, y: 775 }, { x: 1415, y: 775 }], // lower
-  [{ x: 1415, y: 392 }, { x: 1415, y: 1180 }], // right outer
-  [{ x: 55, y: 1022 }, { x: 1415, y: 1022 }], // bottom
+  [J.topLeft, J.topOffice], // top
+  [J.topOffice, J.topEntrance],
+  [J.topEntrance, J.topRight],
+  [J.entrance, J.topEntrance], // entrance
+  [J.topOffice, J.midInner], // left of the office block
+  [J.topRight, J.midRight], // right of the office block
+  [J.midLeft, J.midInner], // middle
+  [J.midInner, J.midRight],
+  [J.midInner, J.lowInner], // left inner
+  [J.lowLeft, J.lowInner], // lower
+  [J.lowInner, J.lowRight],
+  [J.midRight, J.lowRight], // right outer (bends twice with the perspective)
+  [J.lowRight, J.botRight],
+  [J.botRight, J.rightEnd],
+  [J.botLeft, J.botRight], // bottom
 ];
