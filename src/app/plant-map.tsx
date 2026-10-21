@@ -9,6 +9,7 @@ import { aislePath } from "@/plant-map/aisle-path";
 import { PLANT_IMAGE, type MachineSlot, type Point } from "@/plant-map/layout";
 import { provisionalMachines } from "@/plant-map/placement";
 import { StatusBadge } from "@/ui/status-badge";
+import { Forklifts } from "./forklifts";
 
 /** Positions only change with a scan; 30 s keeps a wall screen current without hammering the DB. */
 const REFRESH_MS = 30_000;
@@ -103,6 +104,7 @@ export function PlantMapView({ data, timeZone }: { data: PlantMap; timeZone: str
           aria-label="Mapa de planta con las cargas en producción"
         >
           <image href={PLANT_IMAGE.src} width={PLANT_IMAGE.width} height={PLANT_IMAGE.height} />
+          <Forklifts />
           {load && <rect width="100%" height="100%" fill="#000" opacity={0.45} />}
 
           <defs>
@@ -532,6 +534,7 @@ function Legend() {
         <li className="flex items-center gap-2">
           <span className="inline-block h-1 w-5" style={{ background: C.next }} /> Movimiento pendiente → siguiente proceso
         </li>
+        <li>Montacargas animados = decoración simulada, no son datos reales.</li>
         <li>Etiqueta blanca = proceso asignado a la máquina. Toca una máquina o carga para ver su ruta.</li>
       </ul>
     </PanelBox>
