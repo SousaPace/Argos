@@ -131,7 +131,6 @@ export function PlantMapView({ data, timeZone }: { data: PlantMap; timeZone: str
               </polyline>
             ))}
 
-          {load && <RouteOverlay load={load} machineOf={machineOf} />}
 
           {[...processAt.values()].map(({ slot, codes }) => {
             const here = byMachine.get(slot.id) ?? [];
@@ -176,7 +175,8 @@ export function PlantMapView({ data, timeZone }: { data: PlantMap; timeZone: str
                 >
                   {codes.length > 1 ? `${codes[0]}+${codes.length - 1}` : codes[0]}
                 </text>
-                {here.length > 0 && (
+                {/* With a route shown, counts would cover its step numbers: route only. */}
+                {!load && here.length > 0 && (
                   <>
                     <circle
                       cx={slot.x}
@@ -198,7 +198,7 @@ export function PlantMapView({ data, timeZone }: { data: PlantMap; timeZone: str
                     </text>
                   </>
                 )}
-                {hasHold && (
+                {!load && hasHold && (
                   <>
                     <rect x={slot.x + 14} y={slot.y - 52} width={26} height={26} rx={3} fill={C.hold} stroke="#fff" strokeWidth={3} />
                     <text x={slot.x + 27} y={slot.y - 32} textAnchor="middle" fontSize={18} fontWeight={900} fill="#fff">
@@ -209,6 +209,8 @@ export function PlantMapView({ data, timeZone }: { data: PlantMap; timeZone: str
               </g>
             );
           })}
+
+          {load && <RouteOverlay load={load} machineOf={machineOf} />}
         </svg>
         <p className="absolute bottom-2 left-2 rounded bg-white/90 px-2 py-1 text-xs font-semibold text-ink">
           Fase 1: cada proceso tiene una máquina provisional (no es la máquina real). Posición = último escaneo.
@@ -297,7 +299,7 @@ function RouteOverlay({
     } else stops.set(slot.id, { slot, nums: [i + 1], state });
   });
   return (
-    <g>
+    <g pointerEvents="none">
       {legs.map((l) => (
         <polyline
           key={l.key}
