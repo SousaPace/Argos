@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { PlantMap } from "@/atlas/plant";
 import { formatQty, formatTime } from "@/ui/format";
 import { MACHINES, PLANT_IMAGE, type MachineSlot } from "@/plant-map/layout";
@@ -11,8 +11,10 @@ import {
   STATUS_CODES,
   modeLabel,
   statusStyle,
+  type MachineFeed,
   type MachineStatus,
 } from "@/symphony/status";
+import { MachineDetail } from "./machine-detail";
 import { Simulation } from "./simulation";
 
 /** Machine status changes often; Atlas positions change with every scan. */
@@ -38,7 +40,7 @@ export function PlantMapView({
 }: {
   data: PlantMap;
   /** null = the monitoring service did not answer (or is not configured). */
-  machineStatus: MachineStatus[] | null;
+  machineStatus: MachineFeed | null;
   timeZone: string;
 }) {
   const router = useRouter();
@@ -46,14 +48,20 @@ export function PlantMapView({
     const t = setInterval(() => router.refresh(), REFRESH_MS);
     return () => clearInterval(t);
   }, [router]);
+  // Slot of the machine whose detail is open; its data follows each refresh.
+  const [openSlot, setOpenSlot] = useState<string | null>(null);
+  const close = useCallback(() => setOpenSlot(null), []);
 
   const named: NamedMachine[] = MACHINES.flatMap((slot) => {
     const n = MACHINE_NAMES[slot.id];
     if (!n) return [];
-    return [{ slot, name: n.name, status: machineStatus?.find((m) => m.ser === n.ser) ?? null }];
+    return [
+      { slot, name: n.name, status: machineStatus?.machines.find((m) => m.ser === n.ser) ?? null },
+    ];
   });
   const onHold = data.loads.filter((l) => l.status === "HOLD" || l.status === "BLOCKED").length;
   const [pre, wh] = data.offFloor;
+  const open = named.find((m) => m.slot.id === openSlot && m.status);
 
   return (
     <div className="grid h-[calc(100dvh-4rem)] min-h-[32rem] grid-cols-[1fr_22rem] gap-3">
@@ -102,7 +110,12 @@ export function PlantMapView({
             mask="url(#edge-fade)"
           />
           {named.map((m) => (
-            <MachineOverlay key={m.slot.id} machine={m} offline={machineStatus === null} />
+            <MachineOverlay
+              key={m.slot.id}
+              machine={m}
+              offline={machineStatus === null}
+              onOpen={() => setOpenSlot(m.slot.id)}
+            />
           ))}
           <Simulation />
         </svg>
@@ -126,18 +139,40 @@ export function PlantMapView({
           <Stat label="Almacén" value={wh.loads} sub={`${formatQty(wh.pieces)} pzs`} />
         </div>
         <PlantFacts />
-        <MachineList machines={named} offline={machineStatus === null} timeZone={timeZone} />
+        <MachineList
+          machines={named}
+          offline={machineStatus === null}
+          timeZone={timeZone}
+          onOpen={setOpenSlot}
+        />
         <Legend />
         <p className="mt-auto text-xs text-ink-3">
           Actualizado {formatTime(data.generatedAt, timeZone)} · se actualiza cada 15 s
         </p>
       </aside>
+      {open?.status && machineStatus && (
+        <MachineDetail
+          name={open.name}
+          status={open.status}
+          hour={machineStatus.hour}
+          timeZone={timeZone}
+          onClose={close}
+        />
+      )}
     </div>
   );
 }
 
 /** Named machine: outline + tint in its status color, name tag and mode badge (like the DCM screen). */
-function MachineOverlay({ machine, offline }: { machine: NamedMachine; offline: boolean }) {
+function MachineOverlay({
+  machine,
+  offline,
+  onOpen,
+}: {
+  machine: NamedMachine;
+  offline: boolean;
+  onOpen: () => void;
+}) {
   const { slot, name, status } = machine;
   const x = slot.x - CELL.w / 2;
   const y = slot.y - CELL.h / 2;
@@ -148,8 +183,16 @@ function MachineOverlay({ machine, offline }: { machine: NamedMachine; offline: 
       ? `${name}: ${s.label} · modo ${modeLabel(status.mode)} · ciclo ${status.cycleTime.toFixed(1)} s · perf. ${Math.round(status.perf * 100)}%${status.partName ? ` · ${status.partName}` : ""}`
       : `${name}: ${offline ? "sin conexión con la pantalla DCM" : "no aparece en la pantalla DCM"}`;
   return (
-    <g>
-      <title>{title}</title>
+    <g
+      {...(status && {
+        role: "button",
+        tabIndex: 0,
+        className: "cursor-pointer",
+        onClick: onOpen,
+        onKeyDown: (e: React.KeyboardEvent) => (e.key === "Enter" || e.key === " ") && onOpen(),
+      })}
+    >
+      <title>{status ? `${title} · clic para ver detalle` : title}</title>
       <rect
         x={x}
         y={y}
@@ -199,10 +242,12 @@ function MachineList({
   machines,
   offline,
   timeZone,
+  onOpen,
 }: {
   machines: NamedMachine[];
   offline: boolean;
   timeZone: string;
+  onOpen: (slot: string) => void;
 }) {
   return (
     <PanelBox title={`Máquinas (${machines.length} de ${MACHINES.length} nombradas)`}>
@@ -213,21 +258,28 @@ function MachineList({
         {machines.map(({ slot, name, status }) => {
           const s = status ? statusStyle(status.status) : null;
           return (
-            <li key={slot.id} className="grid grid-cols-[4.5rem_5.5rem_1fr] items-center gap-2">
-              <span className="font-black">{name}</span>
-              <span
-                className="rounded border border-ink px-1 text-center text-xs font-bold"
-                style={{ background: s?.color ?? "#e3e7eb", color: s?.ink ?? "#0f1419" }}
+            <li key={slot.id}>
+              <button
+                type="button"
+                disabled={!status}
+                onClick={() => onOpen(slot.id)}
+                className="grid w-full grid-cols-[4.5rem_5.5rem_1fr] items-center gap-2 rounded text-left enabled:hover:bg-canvas"
               >
-                {status && s ? `${s.label} · ${modeLabel(status.mode)}` : "sin datos"}
-              </span>
-              <span className="truncate text-xs text-ink-3">
-                {status
-                  ? `${status.cycleTime.toFixed(1)} s · ${Math.round(status.perf * 100)}%${
-                      status.lastShot ? ` · ${formatTime(status.lastShot, timeZone)}` : ""
-                    }`
-                  : "—"}
-              </span>
+                <span className="font-black">{name}</span>
+                <span
+                  className="rounded border border-ink px-1 text-center text-xs font-bold"
+                  style={{ background: s?.color ?? "#e3e7eb", color: s?.ink ?? "#0f1419" }}
+                >
+                  {status && s ? `${s.label} · ${modeLabel(status.mode)}` : "sin datos"}
+                </span>
+                <span className="truncate text-xs text-ink-3">
+                  {status
+                    ? `${status.cycleTime.toFixed(1)} s · ${Math.round(status.perf * 100)}%${
+                        status.lastShot ? ` · ${formatTime(status.lastShot, timeZone)}` : ""
+                      }`
+                    : "—"}
+                </span>
+              </button>
             </li>
           );
         })}
@@ -257,7 +309,9 @@ function Stat({
   tone?: "hold";
 }) {
   return (
-    <div className={`rounded border-2 p-2 ${tone ? "border-hold bg-hold-bg" : "border-ink bg-panel"}`}>
+    <div
+      className={`rounded border-2 p-2 ${tone ? "border-hold bg-hold-bg" : "border-ink bg-panel"}`}
+    >
       <p className="text-xs font-semibold text-ink-3">{label}</p>
       <p className={`text-2xl font-black tabular-nums ${tone ? "text-hold" : ""}`}>
         {formatQty(value)}

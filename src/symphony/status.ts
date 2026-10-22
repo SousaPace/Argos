@@ -13,6 +13,34 @@ export type MachineStatus = {
   lastShot: string | null; // ISO
   part: string | null;
   partName: string | null;
+  /** Detail the screen shows when a machine is opened (Scripts/Overview/overviewDetail.js). */
+  detail: MachineDetail;
+};
+
+export type MachineDetail = {
+  make: string | null;
+  model: string | null;
+  shotCount: number;
+  dieId: string | null;
+  customer: string | null;
+  // past hour performance
+  avgCycleTime: number; // seconds; 0 = no shots
+  standardPerHour: number; // 0 = not set ("N/A" on the screen)
+  ok: number;
+  outOfProcess: number;
+  faulted: number;
+  // history, index 0 = current hour / today, going back
+  hourlyShots: number[]; // 24
+  hourlyScrap: number[]; // 24
+  dailyShots: number[]; // 10
+  dailyScrap: number[]; // 10
+};
+
+/** What the service answers: machines plus its own clock hour, which the history arrays key off. */
+export type MachineFeed = {
+  /** Plant hour (0–23) as the service sees it; hourlyShots[0] is this hour. */
+  hour: number;
+  machines: MachineStatus[];
 };
 
 const STATUS: Record<number, { label: string; color: string; ink: string }> = {
@@ -34,6 +62,18 @@ const MODE: Record<number, string> = { 0: "PO", 1: "M", 2: "SA", 3: "A" };
 
 export function modeLabel(mode: number): string {
   return MODE[mode] ?? `M${mode}`;
+}
+
+/** Full mode names as the detail panel shows them. */
+const MODE_NAME: Record<number, string> = {
+  0: "Pumps Off",
+  1: "Manual",
+  2: "Semi-Auto",
+  3: "Auto",
+};
+
+export function modeName(mode: number): string {
+  return MODE_NAME[mode] ?? `Modo ${mode}`;
 }
 
 /** Status codes in display order, for the legend. */
