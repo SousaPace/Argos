@@ -1,14 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { aislePath, snapToAisle } from "@/plant-map/aisle-path";
-import { AISLES, MACHINES, type Point } from "@/plant-map/layout";
-import { FUSION_DOCK, SPOTS, WALKWAYS, ZONES, type Spot, type ZoneKind } from "@/plant-map/walkways";
+import { AISLES, MACHINES, PLANT_IMAGE, type Point } from "@/plant-map/layout";
+import {
+  FUSION_DOCK,
+  SPOTS,
+  WALKWAYS,
+  ZONES,
+  type Spot,
+  type ZoneKind,
+} from "@/plant-map/walkways";
 
 /**
  * DECORATION ONLY (mock). Forklifts run trips (aluminum from fusion → a few machines → storage)
  * over random machines, people walk and work, and the quarantine / storage crate counts move with
  * them. Nothing here comes from or goes to Atlas. The screen labels it simulated.
+ *
+ * Click a forklift or a person to drive it with W A S D (or the arrows): forklifts stay on the
+ * aisles, people walk anywhere on the floor. Esc or clicking it again hands it back to its route.
  */
 const FORKLIFTS = 5; // matches the mock fleet size shown in the panel
 const PEOPLE = 10;
@@ -18,6 +28,22 @@ const HANDLING_MS = 1600; // loading / unloading at a stop
 const PROCESS_MS = 3500; // a crate stays at a machine this long before the next pickup
 const ZONE_MAX = 24;
 const SHIP_EVERY_MS = 20_000; // storage slowly empties so its count stays bounded
+const DRIVE_SPEED = { forklift: FORKLIFT_SPEED, person: PERSON_SPEED * 2 }; // when driven by hand
+
+/** Which agent is being driven by hand. */
+type Selection = { kind: "forklift" | "person"; i: number };
+
+/** Key → screen direction (y grows downwards). */
+const DRIVE_KEYS: Record<string, Point> = {
+  w: { x: 0, y: -1 },
+  arrowup: { x: 0, y: -1 },
+  s: { x: 0, y: 1 },
+  arrowdown: { x: 0, y: 1 },
+  a: { x: -1, y: 0 },
+  arrowleft: { x: -1, y: 0 },
+  d: { x: 1, y: 0 },
+  arrowright: { x: 1, y: 0 },
+};
 
 /** One stop of a trip, placed on the map. */
 type JobStop = { at: Point; kind: "FUSION" | "MACHINE" | "STORAGE"; zone?: number };
@@ -59,6 +85,8 @@ type Forklift = {
   carrying: boolean;
   angle: number;
   color: string;
+  pos: Point; // last drawn position
+  manual: Point | null; // set while driven by hand
 };
 
 const FORKLIFT_COLORS = ["#ffd166", "#5ec8ff", "#ff8ad8", "#9dff7a", "#ffa94d"];
@@ -95,6 +123,8 @@ type Person = {
   angle: number;
   vest: string;
   helmet: string;
+  pos: Point;
+  manual: Point | null;
 };
 
 const VESTS = ["#ff8a00", "#ffd166", "#2a78d6", "#1baf7a", "#e5484d"];
@@ -113,6 +143,7 @@ type View = {
     carrying: boolean;
     color: string;
     path: Point[]; // rest of the current leg, drawn faintly
+    selected: boolean;
   }[];
   people: {
     x: number;
@@ -122,6 +153,7 @@ type View = {
     step: number;
     vest: string;
     helmet: string;
+    selected: boolean;
   }[];
   crates: { id: number; x: number; y: number; opacity: number }[];
   zones: number[];
@@ -130,6 +162,41 @@ type View = {
 export function Simulation() {
   // The simulation lives in the effect; render only draws the latest snapshot.
   const [view, setView] = useState<View | null>(null);
+  // Hand driving: the selection and the held keys live in refs so the animation loop reads them.
+  const [selected, setSelected] = useState<Selection | null>(null);
+  const selectedRef = useRef<Selection | null>(null);
+  const held = useRef(new Set<string>());
+  const select = (next: Selection | null) => {
+    selectedRef.current = next;
+    held.current.clear();
+    setSelected(next);
+  };
+  const toggle = (kind: Selection["kind"], i: number) =>
+    select(selected?.kind === kind && selected.i === i ? null : { kind, i });
+
+  useEffect(() => {
+    const typing = (e: KeyboardEvent) =>
+      e.target instanceof HTMLElement && e.target.closest("input, textarea, select") !== null;
+    const down = (e: KeyboardEvent) => {
+      if (!selectedRef.current || typing(e)) return;
+      const k = e.key.toLowerCase();
+      if (k === "escape") return select(null);
+      if (k in DRIVE_KEYS) {
+        held.current.add(k);
+        e.preventDefault(); // arrows would scroll
+      }
+    };
+    const up = (e: KeyboardEvent) => held.current.delete(e.key.toLowerCase());
+    const clear = () => held.current.clear();
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", clear);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", clear);
+    };
+  }, []);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -148,6 +215,8 @@ export function Simulation() {
         carrying: false,
         angle: 0,
         color: FORKLIFT_COLORS[i % FORKLIFT_COLORS.length],
+        pos: { x: 0, y: 0 },
+        manual: null,
       };
     });
 
@@ -161,6 +230,8 @@ export function Simulation() {
         angle: 0,
         vest: VESTS[i % VESTS.length],
         helmet: HELMETS[i % HELMETS.length],
+        pos: { x: 0, y: 0 },
+        manual: null,
       };
     });
 
@@ -170,6 +241,19 @@ export function Simulation() {
     let crateId = 0;
     let nextShip = now + SHIP_EVERY_MS;
     let raf = 0;
+    let last = now;
+
+    /** Held keys → unit direction (diagonals normalized), or null when no key is held. */
+    const heldDirection = (): Point | null => {
+      let x = 0;
+      let y = 0;
+      for (const k of held.current) {
+        x += DRIVE_KEYS[k].x;
+        y += DRIVE_KEYS[k].y;
+      }
+      const len = Math.hypot(x, y);
+      return len ? { x: x / len, y: y / len } : null;
+    };
 
     const headTo = (f: Forklift, t: number) => {
       const here = f.leg.pts[f.leg.pts.length - 1];
@@ -178,7 +262,66 @@ export function Simulation() {
     };
 
     const tick = (t: number) => {
+      const dt = Math.min(0.1, (t - last) / 1000); // clamp: a background tab must not teleport
+      last = t;
+      const sel = selectedRef.current;
+      const dir = heldDirection();
+
+      // Take over / hand back. Handing back resumes the route from where it was left.
       forklifts.forEach((f, i) => {
+        const mine = sel?.kind === "forklift" && sel.i === i;
+        if (mine && !f.manual) f.manual = snapToAisle(f.pos, AISLES);
+        if (!mine && f.manual) {
+          f.leg = forkliftLeg(f.manual, f.stops[f.stop].at);
+          f.start = t;
+          f.busyUntil = 0;
+          if (f.waitingProcess) {
+            f.waitingProcess = false;
+            parked.delete(i);
+            f.carrying = true;
+          }
+          f.manual = null;
+        }
+        if (f.manual && dir) {
+          // Move, then snap back onto the aisles: it slides along them and turns at crossings.
+          const next = snapToAisle(
+            {
+              x: f.manual.x + dir.x * DRIVE_SPEED.forklift * dt,
+              y: f.manual.y + dir.y * DRIVE_SPEED.forklift * dt,
+            },
+            AISLES,
+          );
+          if (next.x !== f.manual.x || next.y !== f.manual.y)
+            f.angle = Math.atan2(next.y - f.manual.y, next.x - f.manual.x);
+          f.manual = next;
+        }
+      });
+      people.forEach((p, i) => {
+        const mine = sel?.kind === "person" && sel.i === i;
+        if (mine && !p.manual) p.manual = { ...p.pos };
+        if (!mine && p.manual) {
+          p.leg = personLeg(p.manual, p.spot);
+          p.start = t;
+          p.idleUntil = 0;
+          p.manual = null;
+        }
+        if (p.manual && dir) {
+          p.manual = {
+            x: Math.min(
+              PLANT_IMAGE.width,
+              Math.max(0, p.manual.x + dir.x * DRIVE_SPEED.person * dt),
+            ),
+            y: Math.min(
+              PLANT_IMAGE.height,
+              Math.max(0, p.manual.y + dir.y * DRIVE_SPEED.person * dt),
+            ),
+          };
+          p.angle = Math.atan2(dir.y, dir.x);
+        }
+      });
+
+      forklifts.forEach((f, i) => {
+        if (f.manual) return;
         const stop = f.stops[f.stop];
         if (f.busyUntil) {
           if (t < f.busyUntil) return;
@@ -227,6 +370,7 @@ export function Simulation() {
       }
 
       for (const p of people) {
+        if (p.manual) continue;
         if (p.idleUntil) {
           if (t < p.idleUntil) continue;
           p.idleUntil = 0;
@@ -253,11 +397,24 @@ export function Simulation() {
             opacity: Math.min(1, (c.until - t) / 1200),
           })),
         ],
-        forklifts: forklifts.map((f) => {
+        forklifts: forklifts.map((f, i) => {
+          const selected = sel?.kind === "forklift" && sel.i === i;
+          if (f.manual) {
+            return {
+              x: f.manual.x,
+              y: f.manual.y,
+              deg: (f.angle * 180) / Math.PI,
+              carrying: f.carrying,
+              color: f.color,
+              path: [],
+              selected,
+            };
+          }
           const driving = !f.busyUntil;
           const d = driving ? (Math.max(0, t - f.start) / 1000) * FORKLIFT_SPEED : f.leg.len;
           const { p, angle } = along(f.leg, d, f.angle);
           f.angle = angle;
+          f.pos = p;
           const rest = driving ? [p, ...f.leg.pts.filter((_, k) => f.leg.cum[k] > d)] : [];
           // Aisles are one forklift wide on the render: drive on the centerline.
           return {
@@ -267,13 +424,28 @@ export function Simulation() {
             carrying: f.carrying,
             color: f.color,
             path: rest,
+            selected,
           };
         }),
-        people: people.map((h) => {
+        people: people.map((h, i) => {
+          const selected = sel?.kind === "person" && sel.i === i;
+          if (h.manual) {
+            return {
+              x: h.manual.x,
+              y: h.manual.y,
+              deg: (h.angle * 180) / Math.PI,
+              walking: dir !== null,
+              step: dir ? Math.sin(t / 110) : 0,
+              vest: h.vest,
+              helmet: h.helmet,
+              selected,
+            };
+          }
           const walking = !h.idleUntil && t >= h.start;
           const d = h.idleUntil ? h.leg.len : (Math.max(0, t - h.start) / 1000) * PERSON_SPEED;
           const { p, angle } = along(h.leg, d, h.angle);
           h.angle = angle;
+          h.pos = p;
           return {
             x: p.x,
             y: p.y,
@@ -282,6 +454,7 @@ export function Simulation() {
             step: walking ? Math.sin(t / 140) : 0,
             vest: h.vest,
             helmet: h.helmet,
+            selected,
           };
         }),
         zones: [...zones],
@@ -315,18 +488,80 @@ export function Simulation() {
         </g>
       ))}
       {view.people.map((p, i) => (
-        <g key={i} transform={`translate(${p.x} ${p.y}) rotate(${p.deg})`}>
-          <PersonShape walking={p.walking} step={p.step} vest={p.vest} helmet={p.helmet} />
+        <g key={i} transform={`translate(${p.x} ${p.y})`}>
+          {p.selected && <DriveRing r={20} />}
+          <g transform={`rotate(${p.deg})`}>
+            <PersonShape walking={p.walking} step={p.step} vest={p.vest} helmet={p.helmet} />
+          </g>
+          <HitTarget r={16} label="persona" onClick={() => toggle("person", i)} />
         </g>
       ))}
       {view.forklifts.map((f, i) => (
-        <g key={i} transform={`translate(${f.x} ${f.y}) rotate(${f.deg})`}>
-          <ForkliftShape carrying={f.carrying} />
+        <g key={i} transform={`translate(${f.x} ${f.y})`}>
+          {f.selected && <DriveRing r={34} />}
+          <g transform={`rotate(${f.deg})`}>
+            <ForkliftShape carrying={f.carrying} />
+          </g>
+          <HitTarget r={26} label="montacargas" onClick={() => toggle("forklift", i)} />
         </g>
       ))}
+      {selected && <DriveHint kind={selected.kind} />}
       {ZONES.map((z, i) => (
         <ZoneCount key={z.id} x={z.x} y={z.y} kind={z.kind} count={view.zones[i]} />
       ))}
+    </g>
+  );
+}
+
+/** Invisible click area, bigger than the sprite (they are small and moving). */
+function HitTarget({ r, label, onClick }: { r: number; label: string; onClick: () => void }) {
+  return (
+    <circle
+      r={r}
+      fill="transparent"
+      pointerEvents="all"
+      className="cursor-pointer"
+      onClick={onClick}
+    >
+      <title>{`Clic para manejar este ${label} con W A S D`}</title>
+    </circle>
+  );
+}
+
+/** Pulsing ring on the agent being driven. */
+function DriveRing({ r }: { r: number }) {
+  return (
+    <g>
+      <circle r={r} fill="none" stroke="#0f1419" strokeWidth={6} />
+      <circle r={r} fill="none" stroke="#ffffff" strokeWidth={3} />
+      <circle r={r} fill="none" stroke="#ffffff" strokeWidth={2}>
+        <animate
+          attributeName="r"
+          values={`${r};${r + 14};${r}`}
+          dur="1.2s"
+          repeatCount="indefinite"
+        />
+        <animate
+          attributeName="stroke-opacity"
+          values="0.9;0;0.9"
+          dur="1.2s"
+          repeatCount="indefinite"
+        />
+      </circle>
+    </g>
+  );
+}
+
+/** How to drive / let go, top center of the map. */
+function DriveHint({ kind }: { kind: Selection["kind"] }) {
+  const text = `Manejando ${kind === "forklift" ? "montacargas" : "persona"}: W A S D o flechas · Esc o clic para soltar`;
+  const w = text.length * 7.6 + 24;
+  return (
+    <g transform={`translate(${PLANT_IMAGE.width / 2 - w / 2} 8)`}>
+      <rect width={w} height={30} rx={6} fill="#0f1419" opacity={0.9} />
+      <text x={w / 2} y={20} textAnchor="middle" fontSize={14} fontWeight={800} fill="#ffffff">
+        {text}
+      </text>
     </g>
   );
 }
