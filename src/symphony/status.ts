@@ -26,6 +26,8 @@ export type MachineDetail = {
   // past hour performance
   avgCycleTime: number; // seconds; 0 = no shots
   standardPerHour: number; // 0 = not set ("N/A" on the screen)
+  quality: number; // fraction, past hour: ok / (ok + out of process + faulted)
+  oee: number; // percent, past hour: perf × quality × availability (availability is always 1 today)
   ok: number;
   outOfProcess: number;
   faulted: number;
@@ -33,7 +35,22 @@ export type MachineDetail = {
   hourlyShots: number[]; // 24
   hourlyScrap: number[]; // 24
   dailyShots: number[]; // 10
+  /** The service sends zeros here for every machine (only the plant total is filled): don't chart
+   * it per machine. Today's scrap per machine comes from hourlyScrap. */
   dailyScrap: number[]; // 10
+};
+
+/** Plant totals as the service computes them. */
+export type PlantTotals = {
+  // history, index 0 = current hour / today (calendar day from 00:00), going back
+  hourlyShots: number[]; // 24
+  hourlyScrap: number[]; // 24
+  dailyShots: number[]; // 10
+  dailyScrap: number[]; // 10
+  /** Percent; the service's plain average over every machine not Offline, idle ones counting 0. */
+  avgPerformance: number;
+  avgQuality: number;
+  avgOee: number;
 };
 
 /** What the service answers: machines plus its own clock hour, which the history arrays key off. */
@@ -41,6 +58,7 @@ export type MachineFeed = {
   /** Plant hour (0–23) as the service sees it; hourlyShots[0] is this hour. */
   hour: number;
   machines: MachineStatus[];
+  plant: PlantTotals;
 };
 
 const STATUS: Record<number, { label: string; color: string; ink: string }> = {

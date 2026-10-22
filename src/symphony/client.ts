@@ -3,8 +3,9 @@ import type { MachineFeed } from "./status";
 
 /**
  * Reads the die cast monitoring service READ-ONLY: the same `GetSummaryUpdate` call its own screen
- * makes every 5 s (status plus the per-machine detail its panel shows). Returns null when it is not configured or does not answer (the map then shows
- * the machines without status instead of failing).
+ * makes every 5 s (status, the per-machine detail its panel shows and the plant totals). Returns
+ * null when it is not configured or does not answer (the map then shows the machines without
+ * status instead of failing).
  */
 const TIMEOUT_MS = 5000;
 
@@ -25,6 +26,8 @@ type RawMachine = {
   cust: string | null;
   avCt: number;
   std: number;
+  qual: number;
+  oEE: number;
   nOk: number;
   nP: number;
   nF: number;
@@ -32,6 +35,18 @@ type RawMachine = {
   hSch?: number[];
   dSh?: number[];
   dSch?: number[];
+};
+
+type RawSummary = {
+  sHr?: number;
+  aP?: number;
+  aQ?: number;
+  aO?: number;
+  hSh?: number[];
+  hSch?: number[];
+  dSh?: number[];
+  dSch?: number[];
+  machs?: (RawMachine | null)[];
 };
 
 /** "/Date(1792594980555)/" → ISO; the service uses negative dates for "never". */
@@ -67,8 +82,9 @@ export async function getMachineStatus(): Promise<MachineFeed | null> {
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!res.ok) return null;
-    const body = (await res.json()) as { d?: { sHr?: number; machs?: (RawMachine | null)[] } };
-    const machines = (body.d?.machs ?? [])
+    const body = (await res.json()) as { d?: RawSummary };
+    const d = body.d ?? {};
+    const machines = (d.machs ?? [])
       .flatMap((m) => (m ? [m] : []))
       .map((m) => ({
         ser: m.ser,
@@ -88,6 +104,8 @@ export async function getMachineStatus(): Promise<MachineFeed | null> {
           customer: clean(m.cust),
           avgCycleTime: m.avCt,
           standardPerHour: m.std,
+          quality: Number(m.qual) || 0,
+          oee: Number(m.oEE) || 0,
           ok: m.nOk,
           outOfProcess: m.nP,
           faulted: m.nF,
@@ -97,7 +115,16 @@ export async function getMachineStatus(): Promise<MachineFeed | null> {
           dailyScrap: nums(m.dSch, 10),
         },
       }));
-    return { hour: body.d?.sHr ?? plantHour(), machines };
+    const plant = {
+      hourlyShots: nums(d.hSh, 24),
+      hourlyScrap: nums(d.hSch, 24),
+      dailyShots: nums(d.dSh, 10),
+      dailyScrap: nums(d.dSch, 10),
+      avgPerformance: Number(d.aP) || 0,
+      avgQuality: Number(d.aQ) || 0,
+      avgOee: Number(d.aO) || 0,
+    };
+    return { hour: d.sHr ?? plantHour(), machines, plant };
   } catch {
     return null;
   }
