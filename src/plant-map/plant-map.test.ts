@@ -105,13 +105,25 @@ describe("machine names and status", () => {
   it("names point at existing slots and are unique", () => {
     const ids = new Set(MACHINES.map((m) => m.id));
     for (const slot of Object.keys(MACHINE_NAMES)) expect(ids.has(slot)).toBe(true);
-    const sers = Object.values(MACHINE_NAMES).map((n) => n.ser);
+    const sers = Object.values(MACHINE_NAMES).flatMap((n) => (n.ser ? [n.ser] : []));
     expect(new Set(sers).size).toBe(sers.length);
   });
 
-  it("top row is DCM 1, 3, 4, 8, 9, 11, 12 left to right", () => {
-    const top = MACHINES.filter((m) => m.y === MACHINES[0].y).map((m) => MACHINE_NAMES[m.id]?.name);
-    expect(top).toEqual(["DCM 1", "DCM 3", "DCM 4", "DCM 8", "DCM 9", "DCM 11", "DCM 12"]);
+  it("rows are named as the plant gave them, left to right", () => {
+    const row = (i: number) => {
+      const ys = [...new Set(MACHINES.map((m) => m.y))];
+      return MACHINES.filter((m) => m.y === ys[i]).map((m) => MACHINE_NAMES[m.id]?.name ?? "-");
+    };
+    expect(row(0)).toEqual(["DCM 43", "DCM 38", "DCM 37", "DCM 41", "DCM 8", "DCM 9", "DCM 39"]);
+    expect(row(1)).toEqual(["DCM 28", "DCM 27", "DCM 14", "DCM 42", "DCM 16"]);
+    expect(row(2)).toEqual(["DCM 17", "DCM 18", "DCM 19", "DCM 20", "DCM 21", "DCM 12", "DCM 22"]);
+    expect(row(3)).toEqual(["DCM 23", "DCM 3", "DCM 4", "DCM 25", "DCM 1"]);
+    expect(row(4)).toEqual(["DCM 54", "DCM 48", "DCM 32", "DCM 33", "DCM 35", "DCM 36"]);
+    expect(row(5)).toEqual(["DCM 50", "DCM 53", "DCM 49", "DCM 46", "DCM 11", "DCM 51"]);
+    // every slot is named, and no name is used twice
+    const names = Object.values(MACHINE_NAMES).map((n) => n.name);
+    expect(names.length).toBe(MACHINES.length);
+    expect(new Set(names).size).toBe(names.length);
   });
 
   it("uses the DCM screen's colors and labels", () => {

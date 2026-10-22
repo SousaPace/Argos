@@ -51,17 +51,24 @@ export function PlantMapView({
   // Slot of the machine whose detail is open; its data follows each refresh.
   const [openSlot, setOpenSlot] = useState<string | null>(null);
   const close = useCallback(() => setOpenSlot(null), []);
+  // Slot picked in the machine list, marked on the map so it can be found (click again to clear).
+  const [markedSlot, setMarkedSlot] = useState<string | null>(null);
 
   const named: NamedMachine[] = MACHINES.flatMap((slot) => {
     const n = MACHINE_NAMES[slot.id];
     if (!n) return [];
     return [
-      { slot, name: n.name, status: machineStatus?.machines.find((m) => m.ser === n.ser) ?? null },
+      {
+        slot,
+        name: n.name,
+        status: (n.ser && machineStatus?.machines.find((m) => m.ser === n.ser)) || null,
+      },
     ];
   });
   const onHold = data.loads.filter((l) => l.status === "HOLD" || l.status === "BLOCKED").length;
   const [pre, wh] = data.offFloor;
   const open = named.find((m) => m.slot.id === openSlot && m.status);
+  const marked = named.find((m) => m.slot.id === markedSlot);
 
   return (
     <div className="grid h-[calc(100dvh-4rem)] min-h-[32rem] grid-cols-[1fr_22rem] gap-3">
@@ -118,6 +125,7 @@ export function PlantMapView({
             />
           ))}
           <Simulation />
+          {marked && <MachineMarker slot={marked.slot} />}
         </svg>
         <p className="absolute bottom-2 left-2 rounded bg-white/90 px-2 py-1 text-xs font-semibold text-ink">
           {machineStatus === null
@@ -143,7 +151,8 @@ export function PlantMapView({
           machines={named}
           offline={machineStatus === null}
           timeZone={timeZone}
-          onOpen={setOpenSlot}
+          marked={markedSlot}
+          onMark={(slot) => setMarkedSlot((cur) => (cur === slot ? null : slot))}
         />
         <Legend />
         <p className="mt-auto text-xs text-ink-3">
@@ -163,7 +172,7 @@ export function PlantMapView({
   );
 }
 
-/** Named machine: outline + tint in its status color, name tag and mode badge (like the DCM screen). */
+/** Named machine: name tag in its status color and mode badge (like the DCM screen). */
 function MachineOverlay({
   machine,
   offline,
@@ -193,18 +202,8 @@ function MachineOverlay({
       })}
     >
       <title>{status ? `${title} · clic para ver detalle` : title}</title>
-      <rect
-        x={x}
-        y={y}
-        width={CELL.w}
-        height={CELL.h}
-        rx={4}
-        fill={color}
-        fillOpacity={status?.status === 0 ? 0.45 : 0.28}
-        stroke={color}
-        strokeWidth={5}
-        strokeDasharray={status ? undefined : "8 6"}
-      />
+      {/* invisible click target: the whole machine */}
+      <rect x={x} y={y} width={CELL.w} height={CELL.h} fill="transparent" />
       {/* name tag over the render's "M" */}
       <rect
         x={slot.x - 36}
@@ -215,6 +214,7 @@ function MachineOverlay({
         fill={status ? color : "#ffffffe6"}
         stroke="#0f1419"
         strokeWidth={2}
+        strokeDasharray={status ? undefined : "5 3"}
       />
       <text
         x={slot.x}
@@ -238,46 +238,84 @@ function MachineOverlay({
   );
 }
 
+/** Marks the machine picked in the list: pulsing ring around its cell, drawn above everything. */
+function MachineMarker({ slot }: { slot: MachineSlot }) {
+  const pad = 10;
+  const box = {
+    x: slot.x - CELL.w / 2 - pad,
+    y: slot.y - CELL.h / 2 - pad,
+    width: CELL.w + pad * 2,
+    height: CELL.h + pad * 2,
+    rx: 10,
+    fill: "none",
+  };
+  return (
+    <g pointerEvents="none">
+      <rect {...box} stroke="#0f1419" strokeWidth={12} />
+      <rect {...box} stroke="#ffffff" strokeWidth={6} />
+      <rect {...box} stroke="#ffffff" strokeWidth={4}>
+        <animate attributeName="stroke-width" values="4;26;4" dur="1.2s" repeatCount="indefinite" />
+        <animate
+          attributeName="stroke-opacity"
+          values="0.9;0;0.9"
+          dur="1.2s"
+          repeatCount="indefinite"
+        />
+      </rect>
+    </g>
+  );
+}
+
 function MachineList({
   machines,
   offline,
   timeZone,
-  onOpen,
+  marked,
+  onMark,
 }: {
   machines: NamedMachine[];
   offline: boolean;
   timeZone: string;
-  onOpen: (slot: string) => void;
+  /** Slot currently marked on the map. */
+  marked: string | null;
+  onMark: (slot: string) => void;
 }) {
+  // Sorted by DCM number so a machine is easy to find; three columns of compact chips (status
+  // color + mode, like the map labels) so all 36 fit without scroll. Full status in the tooltip.
+  const sorted = [...machines].sort(
+    (a, b) => Number(/\d+/.exec(a.name)?.[0]) - Number(/\d+/.exec(b.name)?.[0]),
+  );
   return (
-    <PanelBox title={`Máquinas (${machines.length} de ${MACHINES.length} nombradas)`}>
+    <PanelBox title={`Máquinas (${machines.length}) · clic para señalar en el mapa`}>
       {offline && (
         <p className="mb-1 text-xs font-bold text-hold">Sin conexión con la pantalla DCM.</p>
       )}
-      <ul className="flex flex-col gap-0.5 text-sm">
-        {machines.map(({ slot, name, status }) => {
+      <ul className="grid grid-cols-3 gap-x-1 gap-y-px text-xs">
+        {sorted.map(({ slot, name, status }) => {
           const s = status ? statusStyle(status.status) : null;
+          const isMarked = marked === slot.id;
+          const detail = status
+            ? `${s?.label} · modo ${modeLabel(status.mode)} · ${status.cycleTime.toFixed(1)} s · ${Math.round(status.perf * 100)}%${
+                status.lastShot ? ` · último disparo ${formatTime(status.lastShot, timeZone)}` : ""
+              }`
+            : "no aparece en la pantalla DCM";
           return (
             <li key={slot.id}>
               <button
                 type="button"
-                disabled={!status}
-                onClick={() => onOpen(slot.id)}
-                className="grid w-full grid-cols-[4.5rem_5.5rem_1fr] items-center gap-2 rounded text-left enabled:hover:bg-canvas"
+                aria-pressed={isMarked}
+                title={`${name}: ${detail} · ${isMarked ? "quitar marca del mapa" : "señalar en el mapa"}`}
+                onClick={() => onMark(slot.id)}
+                className={`grid w-full grid-cols-[1fr_2.25rem] items-center gap-1 rounded px-1 text-left ${
+                  isMarked ? "bg-ink text-white" : "hover:bg-canvas"
+                }`}
               >
                 <span className="font-black">{name}</span>
                 <span
-                  className="rounded border border-ink px-1 text-center text-xs font-bold"
-                  style={{ background: s?.color ?? "#e3e7eb", color: s?.ink ?? "#0f1419" }}
+                  className={`rounded border border-ink text-center font-bold ${status ? "" : "border-dashed"}`}
+                  style={{ background: s?.color ?? "#ffffff", color: s?.ink ?? "#0f1419" }}
                 >
-                  {status && s ? `${s.label} · ${modeLabel(status.mode)}` : "sin datos"}
-                </span>
-                <span className="truncate text-xs text-ink-3">
-                  {status
-                    ? `${status.cycleTime.toFixed(1)} s · ${Math.round(status.perf * 100)}%${
-                        status.lastShot ? ` · ${formatTime(status.lastShot, timeZone)}` : ""
-                      }`
-                    : "—"}
+                  {status ? modeLabel(status.mode) : "—"}
                 </span>
               </button>
             </li>
@@ -369,7 +407,7 @@ function Legend() {
         })}
       </ul>
       <p className="mt-1 text-xs text-ink-3">
-        Modo: PO · M (manual) · SA (semi) · A (auto). Contorno punteado = sin datos.
+        Modo: PO · M (manual) · SA (semi) · A (auto). Etiqueta blanca punteada = sin datos.
       </p>
     </PanelBox>
   );
