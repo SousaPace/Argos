@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { BarChart, GOOD, SCRAP, Swatch, dayLabel, hourLabel } from "@/ui/charts";
 import { formatQty, formatTime } from "@/ui/format";
-import { production, type RunningMachine } from "@/symphony/production";
-import { shiftCounts, shiftLabel } from "@/symphony/shifts";
+import { dailyTarget, production, type RunningMachine } from "@/symphony/production";
+import { shiftCounts, shiftLabel, shiftTarget } from "@/symphony/shifts";
 import { STATUS_CODES, modeName, statusStyle, type MachineFeed } from "@/symphony/status";
 
 /**
@@ -14,6 +15,14 @@ import { STATUS_CODES, modeName, statusStyle, type MachineFeed } from "@/symphon
  * Fits one screen, refreshes itself.
  */
 const REFRESH_MS = 15_000;
+
+/** Excel download: report + forecast over this range, plus all the saved real data in it. */
+const EXPORT_RANGES = [
+  ["30", "30 días"],
+  ["90", "90 días"],
+  ["365", "1 año"],
+  ["todo", "Todo"],
+] as const;
 
 /** Neutral single hue for per-machine performance (one series: no legend, the title names it). */
 const PERF = "#12324f";
@@ -35,6 +44,9 @@ export function ProductionView({ feed, timeZone }: { feed: MachineFeed | null; t
 
   const p = production(feed);
   const shifts = shiftCounts(feed.plant.hourlyShots, feed.plant.hourlyScrap, feed.hour);
+  const target = dailyTarget(feed);
+  // Shift target: Σ standard/h of the machines running today × hours of the shift (plant rule).
+  const shiftGoal = shiftTarget(target.target / 24, shifts.current.shift);
   const pastHour = p.running.reduce(
     (a, r) => ({ ok: a.ok + r.machine.detail.ok, total: a.total + r.shotsLastHour }),
     { ok: 0, total: 0 },
@@ -42,8 +54,40 @@ export function ProductionView({ feed, timeZone }: { feed: MachineFeed | null; t
   const pct = (n: number, d: number) => (d > 0 ? `${Math.round((n / d) * 100)} %` : "—");
 
   return (
-    <div className="grid h-[calc(100dvh-4rem)] min-h-[36rem] grid-rows-[auto_1fr_1fr] gap-2">
-      <div className="grid grid-cols-8 gap-2">
+    <div className="grid h-[calc(100dvh-4rem)] min-h-[36rem] grid-rows-[auto_auto_1fr_1fr] gap-2">
+      <div className="flex items-center gap-2 text-sm">
+        <span className="text-ink-3">
+          En vivo · se actualiza cada 15 s. Historial, tendencias y pronósticos en{" "}
+          <Link href="/estadisticas" className="font-bold text-ink underline">
+            Estadísticas
+          </Link>
+          .
+        </span>
+        <span className="ml-auto text-xs text-ink-3">Exportar datos reales + reporte:</span>
+        {EXPORT_RANGES.map(([value, label]) => (
+          <a
+            key={value}
+            href={`/api/export?rango=${value}`}
+            className="rounded border-2 border-ink bg-panel px-2 py-0.5 font-bold hover:bg-canvas"
+          >
+            {label}
+          </a>
+        ))}
+      </div>
+      <div className="grid grid-cols-9 gap-2">
+        <Kpi
+          label="Meta del día (6:00–6:00)"
+          value={target.target > 0 ? formatQty(Math.round(target.target)) : "—"}
+          sub={
+            target.target > 0
+              ? `lleva ${formatQty(target.shots)} (${pct(target.shots, target.target)}) · ${target.running.length} corriendo × estándar × 24 h${
+                  target.withoutStandard.length
+                    ? ` · ${target.withoutStandard.length} sin estándar: ${target.withoutStandard.map((m) => m.name).join(", ")}`
+                    : ""
+                }`
+              : "ninguna máquina ha disparado desde las 6:00"
+          }
+        />
         <Kpi
           label="Máquinas corriendo"
           value={`${p.running.length} / ${p.machineCount}`}
@@ -63,7 +107,11 @@ export function ProductionView({ feed, timeZone }: { feed: MachineFeed | null; t
         <Kpi
           label="Este turno"
           value={formatQty(shifts.current.total)}
-          sub={`${shiftLabel(shifts.current.shift)} · anterior ${formatQty(shifts.last.total)}`}
+          sub={
+            target.target > 0
+              ? `meta ${formatQty(Math.round(shiftGoal))} (${pct(shifts.current.total, shiftGoal)}) · ${shiftLabel(shifts.current.shift)} · anterior ${formatQty(shifts.last.total)}`
+              : `${shiftLabel(shifts.current.shift)} · anterior ${formatQty(shifts.last.total)}`
+          }
         />
         <Kpi
           label="Moldes corriendo"

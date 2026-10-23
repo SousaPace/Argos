@@ -61,3 +61,14 @@ export function shiftLabel(s: Shift): string {
   const h = (n: number) => `${n % 12 === 0 ? 12 : n % 12}:00${n < 12 ? "am" : "pm"}`;
   return `${h(s.start)} - ${h(s.end)}`;
 }
+
+/** Hours a shift lasts (overnight shifts wrap past midnight). */
+export function shiftHours(s: Shift): number {
+  return (s.end - s.start + 24) % 24 || 24;
+}
+
+/**
+ * Shift target (plant rule, 2026-10-23): the standard shots per hour of the running machines ×
+ * the hours the shift lasts. `standardPerHour` is that sum (the daily target / 24).
+ */
+export const shiftTarget = (standardPerHour: number, s: Shift) => standardPerHour * shiftHours(s);

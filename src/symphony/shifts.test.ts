@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { currentShiftIndex, shiftCounts, shiftLabel } from "./shifts";
+import { currentShiftIndex, shiftCounts, shiftHours, shiftLabel, shiftTarget } from "./shifts";
 
 // DCM 1 as the screen returned it on 2026-10-22 at 8 am; its panel showed Last 544 / This 103.
 const DCM1_HOURLY = [
@@ -35,5 +35,11 @@ describe("shift counts (same math as the DCM screen)", () => {
     const { last, current } = shiftCounts(shots, NO_SCRAP, 15);
     expect(current.total).toBe(0);
     expect(last.total).toBe(1 + 2 + 3 + 4 + 5 + 6 + 7 + 8);
+  });
+
+  it("shift target = Σ standard/h × hours of the shift (overnight wraps)", () => {
+    expect(shiftHours({ start: 23, end: 7 })).toBe(8);
+    expect(shiftHours({ start: 7, end: 15 })).toBe(8);
+    expect(shiftTarget(1195, { start: 23, end: 7 })).toBe(9560);
   });
 });

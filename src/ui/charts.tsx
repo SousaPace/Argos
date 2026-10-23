@@ -19,6 +19,9 @@ export type BarDatum = {
   /** Optional top segment (scrap). */
   scrap?: number;
   title: string;
+  /** Optional range drawn as a whisker over the bar (e.g. a forecast's low–high). */
+  low?: number;
+  high?: number;
 };
 
 /**
@@ -33,6 +36,9 @@ export function BarChart({
   reference,
   unit = "",
   labelSize = 10,
+  labelEvery = 1,
+  line,
+  targets,
   ariaLabel,
 }: {
   bars: BarDatum[];
@@ -42,12 +48,23 @@ export function BarChart({
   reference?: { value: number; label: string };
   unit?: string;
   labelSize?: number;
+  /** Show every n-th x label (dense series). */
+  labelEvery?: number;
+  /** Optional line over the bars, one value per bar (null = gap), e.g. a moving average. */
+  line?: (number | null)[];
+  /** Optional target per bar (null = none), drawn as a short mark across the bar. */
+  targets?: (number | null)[];
   ariaLabel: string;
 }) {
   const left = 44;
   const top = 10;
   const bottom = 20;
-  const peak = Math.max(...bars.map((b) => b.value + (b.scrap ?? 0)), reference?.value ?? 0);
+  const peak = Math.max(
+    ...bars.map((b) => Math.max(b.value + (b.scrap ?? 0), b.high ?? 0)),
+    ...(line ?? []).map((v) => v ?? 0),
+    ...(targets ?? []).map((v) => v ?? 0),
+    reference?.value ?? 0,
+  );
   const max = niceMax(peak);
   const plotH = height - bottom - top;
   const step = (width - left) / Math.max(1, bars.length);
@@ -78,7 +95,7 @@ export function BarChart({
           <g key={i}>
             <title>{b.title}</title>
             <rect x={left + i * step} y={top} width={step} height={plotH} fill="transparent" />
-            {b.value > 0 && (
+            {b.value > 0 && b.low === undefined && (
               <Bar x={x} w={barW} y0={y(0)} y1={y(b.value)} color={color} rounded={scrap === 0} />
             )}
             {scrap > 0 && (
@@ -91,37 +108,161 @@ export function BarChart({
                 rounded
               />
             )}
-            <text
-              x={x + barW / 2}
-              y={height - 5}
-              textAnchor="middle"
-              fontSize={labelSize}
-              fill={INK}
-            >
-              {b.label}
-            </text>
+            {b.low !== undefined && b.high !== undefined && (
+              <RangeMark
+                cx={x + barW / 2}
+                w={Math.min(barW, 30)}
+                yLow={y(b.low)}
+                yHigh={y(b.high)}
+                yValue={y(b.value)}
+                color={color}
+              />
+            )}
+            {targets?.[i] != null && (
+              <g pointerEvents="none">
+                <line
+                  x1={x - 2}
+                  x2={x + barW + 2}
+                  y1={y(targets[i]!)}
+                  y2={y(targets[i]!)}
+                  stroke="#ffffff"
+                  strokeWidth={5}
+                  strokeLinecap="round"
+                />
+                <line
+                  x1={x - 2}
+                  x2={x + barW + 2}
+                  y1={y(targets[i]!)}
+                  y2={y(targets[i]!)}
+                  stroke={INK}
+                  strokeWidth={2.5}
+                  strokeLinecap="round"
+                />
+              </g>
+            )}
+            {i % labelEvery === 0 && (
+              <text
+                x={x + barW / 2}
+                y={height - 5}
+                textAnchor="middle"
+                fontSize={labelSize}
+                fill={INK}
+              >
+                {b.label}
+              </text>
+            )}
           </g>
         );
       })}
+      {line && (
+        <SmoothLine
+          points={line.flatMap((v, i) =>
+            v === null ? [] : [{ x: left + i * step + step / 2, y: y(v) }],
+          )}
+        />
+      )}
       {reference && (
-        <g>
-          <line
-            x1={left}
-            x2={width}
-            y1={y(reference.value)}
-            y2={y(reference.value)}
-            stroke={INK}
-            strokeWidth={1.5}
-            strokeDasharray="6 4"
-          />
-          <text x={width - 2} y={y(reference.value) - 4} textAnchor="end" fontSize={11} fill={INK}>
-            {reference.label}
-          </text>
-        </g>
+        <ReferenceLine x1={left} x2={width} y={y(reference.value)} label={reference.label} />
       )}
       <line x1={left} x2={width} y1={y(0)} y2={y(0)} stroke={INK} strokeWidth={1} />
     </svg>
   );
+}
+
+/**
+ * A forecast: a soft capsule for the likely range (low–high) and a dot for the expected value,
+ * ringed with the surface color so it reads over the band.
+ */
+function RangeMark(props: {
+  cx: number;
+  w: number;
+  yLow: number;
+  yHigh: number;
+  yValue: number;
+  color: string;
+}) {
+  const { cx, w, yLow, yHigh, yValue, color } = props;
+  const h = Math.max(w, yLow - yHigh);
+  const top = (yLow + yHigh) / 2 - h / 2;
+  return (
+    <g pointerEvents="none">
+      <rect x={cx - w / 2} y={top} width={w} height={h} rx={w / 2} fill={color} opacity={0.28} />
+      <circle cx={cx} cy={yValue} r={7} fill={color} stroke="#ffffff" strokeWidth={2.5} />
+    </g>
+  );
+}
+
+/** Target / reference: a calm dashed rule with its label in a small tag at the right end. */
+function ReferenceLine({ x1, x2, y, label }: { x1: number; x2: number; y: number; label: string }) {
+  const w = label.length * 6.4 + 14;
+  const tagY = Math.max(0, y - 20);
+  return (
+    <g pointerEvents="none">
+      <line x1={x1} x2={x2} y1={y} y2={y} stroke="#ffffff" strokeWidth={4} opacity={0.8} />
+      <line x1={x1} x2={x2} y1={y} y2={y} stroke={INK} strokeWidth={1.5} strokeDasharray="5 4" />
+      <rect x={x2 - w} y={tagY} width={w} height={17} rx={8.5} fill={INK} />
+      <text
+        x={x2 - w / 2}
+        y={tagY + 12}
+        textAnchor="middle"
+        fontSize={11}
+        fontWeight={700}
+        fill="#ffffff"
+      >
+        {label}
+      </text>
+    </g>
+  );
+}
+
+const LINE = "#0b3d7a"; // darker step of the shots blue: reads over the bars without competing
+
+/**
+ * Trend line drawn as a smooth monotone curve (no overshoot past the data), with a white halo so
+ * it separates cleanly from the bars underneath.
+ */
+function SmoothLine({ points }: { points: { x: number; y: number }[] }) {
+  if (points.length < 2) return null;
+  const d = monotonePath(points);
+  return (
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none">
+      <path d={d} stroke="#ffffff" strokeWidth={5} opacity={0.9} />
+      <path d={d} stroke={LINE} strokeWidth={2.5} />
+    </g>
+  );
+}
+
+/** Monotone cubic interpolation (Fritsch–Carlson) as an SVG path. */
+function monotonePath(p: { x: number; y: number }[]): string {
+  const n = p.length;
+  const dx = p.slice(1).map((q, i) => q.x - p[i].x);
+  const slope = p.slice(1).map((q, i) => (q.y - p[i].y) / (dx[i] || 1));
+  const m = p.map((_, i) => {
+    if (i === 0) return slope[0];
+    if (i === n - 1) return slope[n - 2];
+    return slope[i - 1] * slope[i] <= 0 ? 0 : (slope[i - 1] + slope[i]) / 2;
+  });
+  for (let i = 0; i < n - 1; i++) {
+    if (slope[i] === 0) {
+      m[i] = 0;
+      m[i + 1] = 0;
+      continue;
+    }
+    const a = m[i] / slope[i];
+    const b = m[i + 1] / slope[i];
+    const s = a * a + b * b;
+    if (s > 9) {
+      const t = 3 / Math.sqrt(s);
+      m[i] = t * a * slope[i];
+      m[i + 1] = t * b * slope[i];
+    }
+  }
+  let d = `M${p[0].x},${p[0].y}`;
+  for (let i = 0; i < n - 1; i++) {
+    const h = dx[i] / 3;
+    d += `C${p[i].x + h},${p[i].y + m[i] * h} ${p[i + 1].x - h},${p[i + 1].y - m[i + 1] * h} ${p[i + 1].x},${p[i + 1].y}`;
+  }
+  return d;
 }
 
 /** Bar from y0 (bottom) up to y1, top corners rounded when it is the end of the stack. */

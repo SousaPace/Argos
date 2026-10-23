@@ -34,6 +34,7 @@ export type MachineDetail = {
   // history, index 0 = current hour / today, going back
   hourlyShots: number[]; // 24
   hourlyScrap: number[]; // 24
+  hourlyStartup: number[]; // 24, warm-up shots
   dailyShots: number[]; // 10
   /** The service sends zeros here for every machine (only the plant total is filled): don't chart
    * it per machine. Today's scrap per machine comes from hourlyScrap. */
@@ -45,8 +46,10 @@ export type PlantTotals = {
   // history, index 0 = current hour / today (calendar day from 00:00), going back
   hourlyShots: number[]; // 24
   hourlyScrap: number[]; // 24
+  hourlyStartup: number[]; // 24
   dailyShots: number[]; // 10
   dailyScrap: number[]; // 10
+  dailyStartup: number[]; // 10
   /** Percent; the service's plain average over every machine not Offline, idle ones counting 0. */
   avgPerformance: number;
   avgQuality: number;

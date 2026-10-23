@@ -60,6 +60,58 @@ Se cae al reiniciar Windows: hay que volver a correr `pnpm dev` y el reenviador.
 | `PLANT_TIME_ZONE`    | Opcional. Zona horaria de planta (default `America/Mexico_City`)          |
 | `SYMPHONY_URL`       | Opcional. Pantalla de máquinas DCM (p. ej. `http://10.101.108.71:8080/`), solo lectura. Sin ella el mapa muestra las máquinas sin estado |
 
+## Historial (base propia)
+
+La pantalla DCM solo da en vivo las últimas 24 h y 10 días. Para estadísticas, IRL Tracking guarda
+su propio historial en **otra base de datos** (`IRL_DATABASE_URL`, nunca la de Atlas):
+
+| Tabla            | Qué guarda                                                                 | De dónde |
+| ---------------- | -------------------------------------------------------------------------- | -------- |
+| `machine_state`  | Intervalos de estado / modo / molde / parte de cada máquina (muestra c/min) | en vivo  |
+| `machine_hour`   | Disparos, scrap y arranque por máquina y hora (se reescriben las últimas 24 h) | en vivo |
+| `machine_day`, `plant_day` | Disparos por día natural (00:00–24:00), por máquina y de planta | en vivo  |
+| `report_shift`   | Por día de producción (6:00 → 6:00) y turno 1–3 de Symphony: primer/último disparo, disparos, paros, paro más largo, tiempo parado | Stoppage Report |
+
+Se guarda lo que dice cada fuente, sin reglas de turno propias: OJO, la pantalla en vivo usa turnos
+23–7 / 7–15 / 15–23 y el Stoppage Report usa 6:00–14:30 / 14:30–22:30 / 22:30–6:00.
+
+```bash
+pnpm db:migrate                       # crea / actualiza las tablas
+pnpm collector                        # recolector: dejarlo corriendo siempre (logs/collector.log)
+pnpm backfill --from 2023-10-15       # carga el Stoppage Report histórico (reanudable)
+```
+
+El historial de Symphony empieza entre el 16 oct y el 15 nov de 2023 (antes: vacío o error 500).
+El backfill va de una petición a la vez con pausa, para no cargar el servidor de planta (~3 h para
+3 años). Si el recolector se cae menos de 24 h, al volver rellena solo las horas; el estado
+minuto a minuto de ese hueco no se recupera.
+
+## Estadísticas, pronósticos y exportación
+
+- **Estadísticas** (`/estadisticas`, rango 30 d / 90 d / 1 año / todo): disparos por día con promedio
+  de 7 días, día de la semana, turnos, máquinas, cambios por máquina (últimos 7 días vs sus 8
+  semanas), y pronósticos: cierre de hoy, cierre del mes y próximos 7 días.
+- **Exportar** (botones en Producción y Estadísticas → `/api/export?rango=…`): Excel con
+  - «Reporte»: reporte de negocio en palabras (qué pasó, patrones, predicciones, límites);
+  - «Pronóstico»: los cálculos con **fórmulas de Excel** sobre los datos de la hoja (auditables);
+  - los datos reales: días de producción, turnos (detalle del Stoppage Report), máquinas ahora,
+    días calendario con scrap, horas por máquina, estados de máquina; y «Léeme».
+
+Métodos (`src/history/analytics.ts`, con pruebas): base = últimas 8 semanas cerradas; día futuro =
+promedio del mismo día de la semana, rango ± 1 desviación estándar; hoy = lo producido + promedio
+de cada turno restante ese día de la semana × la parte del turno que falta (escenario alterno: ritmo
+de las últimas 3 horas); mes = cerrado + pendiente + hoy + pronóstico de cada día restante, margen en
+cuadratura; tendencia = pendiente de mínimos cuadrados. 
+
+**Metas (reglas de la planta, 23 oct 2026)** — `src/symphony/production.ts`, `src/symphony/shifts.ts`:
+
+- Meta del día = Σ estándar por hora de las máquinas corriendo (≥ 1 disparo desde las 6:00) × 24 h.
+- Meta de un turno = esa suma × horas del turno. Turnos = los configurados en Symphony
+  (23–7, 7–15, 15–23).
+- Plan semanal = lunes a sábado (el domingo no cuenta): meta del día × 6.
+- Symphony solo conserva el estándar ACTUAL de cada máquina, así que el recolector lo guarda día por
+  día (`machine_day_standard`); los días anteriores al 23 oct 2026 no tienen meta.
+
 ## El plano
 
 `public/plant/layout.webp` es el render de la planta (1413 × 1113, vista superior recta, sin perspectiva). `src/plant-map/layout.ts` tiene,

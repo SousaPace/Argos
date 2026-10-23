@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pastHourShots, production, sinceMidnight } from "./production";
+import { dailyTarget, pastHourShots, production, sinceDayStart, sinceMidnight } from "./production";
 import type { MachineFeed, MachineStatus } from "./status";
 
 const zeros = (n: number) => new Array<number>(n).fill(0);
@@ -34,6 +34,7 @@ function machine(
       faulted: 0,
       hourlyShots: zeros(24),
       hourlyScrap: zeros(24),
+      hourlyStartup: zeros(24),
       dailyShots: zeros(10),
       dailyScrap: zeros(10),
       ...detail,
@@ -48,8 +49,10 @@ function feed(machines: MachineStatus[], hour: number, plantHourly = zeros(24)):
     plant: {
       hourlyShots: plantHourly,
       hourlyScrap: zeros(24),
+      hourlyStartup: zeros(24),
       dailyShots: [0, 19546, ...zeros(8)],
       dailyScrap: zeros(10),
+      dailyStartup: zeros(10),
       avgPerformance: 0,
       avgQuality: 0,
       avgOee: 0,
@@ -96,5 +99,31 @@ describe("production figures", () => {
       ),
     );
     expect(p.runningAvgPerformance).toBe(75);
+  });
+
+  it("production day = since 6:00 (hour 9 → indexes 3..0; hour 2 → back to yesterday 6:00)", () => {
+    const hourly = Array.from({ length: 24 }, () => 1);
+    expect(sinceDayStart(hourly, 9)).toBe(4);
+    expect(sinceDayStart(hourly, 6)).toBe(1);
+    expect(sinceDayStart(hourly, 2)).toBe(21);
+  });
+
+  it("daily target = Σ standard/h × 24 of the machines that ran today (plant rule)", () => {
+    const shotAt = (ago: number) => zeros(24).map((_, i) => (i === ago ? 10 : 0));
+    const t = dailyTarget(
+      feed(
+        [
+          machine({ name: "A", detail: { standardPerHour: 60, hourlyShots: shotAt(0) } }),
+          machine({ name: "B", detail: { standardPerHour: 150, hourlyShots: shotAt(3) } }), // 6:00
+          machine({ name: "C", detail: { standardPerHour: 100, hourlyShots: shotAt(4) } }), // 5:00, yesterday's day
+          machine({ name: "D", detail: { standardPerHour: 0, hourlyShots: shotAt(1) } }), // no standard
+        ],
+        9,
+      ),
+    );
+    expect(t.target).toBe((60 + 150) * 24);
+    expect(t.running.map((r) => r.machine.name)).toEqual(["A", "B", "D"]);
+    expect(t.withoutStandard.map((m) => m.name)).toEqual(["D"]);
+    expect(t.shots).toBe(30);
   });
 });

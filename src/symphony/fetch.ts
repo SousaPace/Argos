@@ -1,7 +1,9 @@
-import "server-only";
 import type { MachineFeed } from "./status";
 
 /**
+ * No "server-only" here so the history collector (a plain Node script) can use it too; the app
+ * imports it through ./client, which carries that guard.
+ *
  * Reads the die cast monitoring service READ-ONLY: the same `GetSummaryUpdate` call its own screen
  * makes every 5 s (status, the per-machine detail its panel shows and the plant totals). Returns
  * null when it is not configured or does not answer (the map then shows the machines without
@@ -33,6 +35,7 @@ type RawMachine = {
   nF: number;
   hSh?: number[];
   hSch?: number[];
+  hSth?: number[];
   dSh?: number[];
   dSch?: number[];
 };
@@ -44,8 +47,10 @@ type RawSummary = {
   aO?: number;
   hSh?: number[];
   hSch?: number[];
+  hSth?: number[];
   dSh?: number[];
   dSch?: number[];
+  dSth?: number[];
   machs?: (RawMachine | null)[];
 };
 
@@ -111,6 +116,7 @@ export async function getMachineStatus(): Promise<MachineFeed | null> {
           faulted: m.nF,
           hourlyShots: nums(m.hSh, 24),
           hourlyScrap: nums(m.hSch, 24),
+          hourlyStartup: nums(m.hSth, 24),
           dailyShots: nums(m.dSh, 10),
           dailyScrap: nums(m.dSch, 10),
         },
@@ -118,8 +124,10 @@ export async function getMachineStatus(): Promise<MachineFeed | null> {
     const plant = {
       hourlyShots: nums(d.hSh, 24),
       hourlyScrap: nums(d.hSch, 24),
+      hourlyStartup: nums(d.hSth, 24),
       dailyShots: nums(d.dSh, 10),
       dailyScrap: nums(d.dSch, 10),
+      dailyStartup: nums(d.dSth, 10),
       avgPerformance: Number(d.aP) || 0,
       avgQuality: Number(d.aQ) || 0,
       avgOee: Number(d.aO) || 0,

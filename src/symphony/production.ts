@@ -73,3 +73,43 @@ export function production(feed: MachineFeed): Production {
     modeCounts: count(feed.machines.map((m) => m.mode)),
   };
 }
+
+/** Hour the production day starts (Symphony's Stoppage Report window: 6:00 → 6:00). */
+export const PRODUCTION_DAY_START_HOUR = 6;
+
+/** Shots of an "hours ago" array since the production day started (6:00) up to now. */
+export function sinceDayStart(hourly: number[], hour: number): number {
+  return sinceMidnight(hourly, (hour - PRODUCTION_DAY_START_HOUR + 24) % 24);
+}
+
+export type DailyTarget = {
+  /** Σ standard shots/h × 24 over the machines that ran today and have a standard. */
+  target: number;
+  /** Machines that ran today (≥ 1 shot since 6:00), with their standard and shots. */
+  running: { machine: MachineStatus; standardPerHour: number; shots: number }[];
+  /** Running machines without a standard in Symphony: left out of the target. */
+  withoutStandard: MachineStatus[];
+  /** Shots of the production day so far, all machines. */
+  shots: number;
+};
+
+/**
+ * The plant's daily target, as defined by the plant (2026-10-23): the sum of the standard shots
+ * per hour of the machines that are running, × 24 hours. "Running" = at least one shot since the
+ * production day started at 6:00, so a machine stopped for a while does not drop out.
+ */
+export function dailyTarget(feed: MachineFeed): DailyTarget {
+  const running = feed.machines
+    .map((machine) => ({
+      machine,
+      standardPerHour: machine.detail.standardPerHour,
+      shots: sinceDayStart(machine.detail.hourlyShots, feed.hour),
+    }))
+    .filter((r) => r.shots > 0);
+  return {
+    target: running.reduce((a, r) => a + (r.standardPerHour > 0 ? r.standardPerHour * 24 : 0), 0),
+    running,
+    withoutStandard: running.filter((r) => !(r.standardPerHour > 0)).map((r) => r.machine),
+    shots: feed.machines.reduce((a, m) => a + sinceDayStart(m.detail.hourlyShots, feed.hour), 0),
+  };
+}

@@ -9,9 +9,13 @@
     "start": "next start -H 0.0.0.0 -p 3000",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:migrate": "tsx scripts/db-migrate.mts",
+    "collector": "tsx scripts/collector.mts",
+    "backfill": "tsx scripts/backfill-reports.mts"
   },
   "dependencies": {
+    "exceljs": "4.4.0",
     "next": "16.3.6",
     "pg": "^8.23.0",
     "react": "19.2.8",
@@ -27,6 +31,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.3.6",
     "tailwindcss": "^4",
+    "tsx": "4.23.15",
     "typescript": "^5",
     "vitest": "5.0.2"
   }
