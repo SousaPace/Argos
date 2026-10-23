@@ -68,10 +68,15 @@ export function PlantMapView({
   const onHold = data.loads.filter((l) => l.status === "HOLD" || l.status === "BLOCKED").length;
   const [pre, wh] = data.offFloor;
   const open = named.find((m) => m.slot.id === openSlot && m.status);
-  const marked = named.find((m) => m.slot.id === markedSlot);
+  // The open machine is framed on the map too, so the drawer and the map read together.
+  const marked = open ?? named.find((m) => m.slot.id === markedSlot);
 
   return (
-    <div className="grid h-[calc(100dvh-4rem)] min-h-[32rem] grid-cols-[1fr_22rem] gap-3">
+    <div
+      className={`grid h-[calc(100dvh-4rem)] min-h-[32rem] gap-3 ${
+        open ? "grid-cols-[1fr_34rem]" : "grid-cols-[1fr_22rem]"
+      }`}
+    >
       <div className="relative min-h-0 overflow-hidden rounded border-2 border-ink bg-[#383632]">
         <svg
           viewBox={`0 0 ${PLANT_IMAGE.width} ${PLANT_IMAGE.height}`}
@@ -135,31 +140,8 @@ export function PlantMapView({
         </p>
       </div>
 
-      <aside className="flex min-h-0 flex-col gap-3 overflow-hidden">
-        <div className="grid grid-cols-2 gap-2">
-          <Stat
-            label="En piso"
-            value={data.loads.length}
-            sub={`${formatQty(data.loads.reduce((a, l) => a + l.quantity, 0))} pzs`}
-          />
-          <Stat label="HOLD / bloqueadas" value={onHold} tone={onHold ? "hold" : undefined} />
-          <Stat label="Pre-almacén" value={pre.loads} sub={`${formatQty(pre.pieces)} pzs`} />
-          <Stat label="Almacén" value={wh.loads} sub={`${formatQty(wh.pieces)} pzs`} />
-        </div>
-        <PlantFacts />
-        <MachineList
-          machines={named}
-          offline={machineStatus === null}
-          timeZone={timeZone}
-          marked={markedSlot}
-          onMark={(slot) => setMarkedSlot((cur) => (cur === slot ? null : slot))}
-        />
-        <Legend />
-        <p className="mt-auto text-xs text-ink-3">
-          Actualizado {formatTime(data.generatedAt, timeZone)} · se actualiza cada 15 s
-        </p>
-      </aside>
-      {open?.status && machineStatus && (
+      {/* Machine detail opens as a drawer in the panel's place: the map shrinks, never covered. */}
+      {open?.status && machineStatus ? (
         <MachineDetail
           name={open.name}
           status={open.status}
@@ -167,6 +149,31 @@ export function PlantMapView({
           timeZone={timeZone}
           onClose={close}
         />
+      ) : (
+        <aside className="flex min-h-0 flex-col gap-3 overflow-hidden">
+          <div className="grid grid-cols-2 gap-2">
+            <Stat
+              label="En piso"
+              value={data.loads.length}
+              sub={`${formatQty(data.loads.reduce((a, l) => a + l.quantity, 0))} pzs`}
+            />
+            <Stat label="HOLD / bloqueadas" value={onHold} tone={onHold ? "hold" : undefined} />
+            <Stat label="Pre-almacén" value={pre.loads} sub={`${formatQty(pre.pieces)} pzs`} />
+            <Stat label="Almacén" value={wh.loads} sub={`${formatQty(wh.pieces)} pzs`} />
+          </div>
+          <PlantFacts />
+          <MachineList
+            machines={named}
+            offline={machineStatus === null}
+            timeZone={timeZone}
+            marked={markedSlot}
+            onMark={(slot) => setMarkedSlot((cur) => (cur === slot ? null : slot))}
+          />
+          <Legend />
+          <p className="mt-auto text-xs text-ink-3">
+            Actualizado {formatTime(data.generatedAt, timeZone)} · se actualiza cada 15 s
+          </p>
+        </aside>
       )}
     </div>
   );

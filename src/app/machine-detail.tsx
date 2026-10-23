@@ -9,7 +9,8 @@ import { shiftCounts, shiftLabel, type ShiftCount } from "@/symphony/shifts";
 /**
  * What the die cast monitoring screen shows when a machine is opened (its detail panel): machine,
  * die/part, past hour performance, shots made (hourly / daily) and shot counts by shift. Same
- * data and same math as that screen; colors for good/scrap shots copied from it.
+ * data and same math as that screen; colors for good/scrap shots copied from it. Laid out as a
+ * side drawer in place of the map's panel, so it never covers the map.
  */
 
 export function MachineDetail({
@@ -38,95 +39,81 @@ export function MachineDetail({
   const { last, current } = shiftCounts(d.hourlyShots, d.hourlyScrap, hour);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4"
-      onClick={onClose}
+    <aside
+      aria-label={`${name}: detalle`}
+      className="flex min-h-0 flex-col gap-2 overflow-y-auto rounded border-2 border-ink bg-canvas p-2"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={`${name}: detalle`}
-        className="flex max-h-full w-full max-w-5xl flex-col gap-3 overflow-y-auto rounded border-2 border-ink bg-canvas p-3"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <header className="flex items-center gap-3">
-          <h2 className="text-xl font-black">{name}</h2>
-          <span
-            className="rounded border border-ink px-2 text-sm font-bold"
-            style={{ background: s.color, color: s.ink }}
-          >
-            {s.label} · {modeName(status.mode)}
-          </span>
-          <span className="text-xs text-ink-3">Pantalla DCM, en vivo · se actualiza cada 15 s</span>
-          <button
-            type="button"
-            onClick={onClose}
-            className="ml-auto rounded border-2 border-ink bg-panel px-3 py-1 text-sm font-bold"
-          >
-            Cerrar
-          </button>
-        </header>
+      <header className="flex items-center gap-2">
+        <h2 className="text-xl font-black">{name}</h2>
+        <span
+          className="rounded border border-ink px-2 text-sm font-bold"
+          style={{ background: s.color, color: s.ink }}
+        >
+          {s.label} · {modeName(status.mode)}
+        </span>
+        <button
+          type="button"
+          onClick={onClose}
+          className="ml-auto rounded border-2 border-ink bg-panel px-3 py-1 text-sm font-bold"
+        >
+          Cerrar
+        </button>
+      </header>
+      <p className="-mt-1 text-xs text-ink-3">Pantalla DCM, en vivo · se actualiza cada 15 s</p>
 
-        <div className="grid grid-cols-3 gap-3">
-          <Fields
-            title="Máquina"
-            rows={[
-              ["Serial", status.ser],
-              ["Marca", d.make],
-              ["Modelo / tamaño", d.model],
-              ["Estado", s.label],
-              ["Modo", modeName(status.mode)],
-              [
-                "Último disparo",
-                status.lastShot ? formatDateTime(status.lastShot, timeZone) : null,
-              ],
-              ["Tiempo de ciclo", `${status.cycleTime.toFixed(1)} s`],
-              ["Contador de disparos", formatQty(d.shotCount)],
-            ]}
-          />
-          <Fields
-            title="Molde / parte"
-            rows={[
-              ["Molde", d.dieId],
-              ["Número de parte", status.part],
-              ["Nombre de parte", status.partName],
-              ["Cliente", d.customer],
-            ]}
-          />
-          <Fields
-            title="Última hora"
-            rows={[
-              ["Ciclo promedio", `${d.avgCycleTime.toFixed(1)} s`],
-              ["Disparos posibles / h", formatQty(potential)],
-              [
-                "Disparos estándar / h",
-                d.standardPerHour > 0 ? d.standardPerHour.toFixed(1) : null,
-              ],
-              ["Disparos reales / h", formatQty(d.ok + d.outOfProcess + d.faulted)],
-              ["Desempeño", `${(status.perf * 100).toFixed(1)} %`],
-              ["OK", formatQty(d.ok)],
-              ["Fuera de límite de proceso", formatQty(d.outOfProcess)],
-              ["Con falla", formatQty(d.faulted)],
-            ]}
-          />
-        </div>
-
-        <div className="grid grid-cols-[3fr_2fr] gap-3 rounded border-2 border-ink bg-panel p-3">
-          <ShotsChart status={status} hour={hour} timeZone={timeZone} />
-          <section>
-            <h3 className="text-center text-sm font-black">Disparos por turno</h3>
-            <div className="mt-1 grid grid-cols-2 gap-2">
-              <ShiftDonut title="Turno anterior" count={last} />
-              <ShiftDonut title="Este turno" count={current} />
-            </div>
-            <p className="mt-2 flex justify-center gap-4 text-xs">
-              <Swatch color={GOOD} label="Buenos" />
-              <Swatch color={SCRAP} label="Scrap" />
-            </p>
-          </section>
-        </div>
+      <div className="grid grid-cols-2 gap-2">
+        <Fields
+          title="Máquina"
+          rows={[
+            ["Serial", status.ser],
+            ["Marca", d.make],
+            ["Modelo", d.model],
+            ["Estado", s.label],
+            ["Modo", modeName(status.mode)],
+            ["Último disparo", status.lastShot ? formatDateTime(status.lastShot, timeZone) : null],
+            ["Ciclo", `${status.cycleTime.toFixed(1)} s`],
+            ["Contador", formatQty(d.shotCount)],
+          ]}
+        />
+        <Fields
+          title="Última hora"
+          rows={[
+            ["Ciclo promedio", `${d.avgCycleTime.toFixed(1)} s`],
+            ["Posibles / h", formatQty(potential)],
+            ["Estándar / h", d.standardPerHour > 0 ? d.standardPerHour.toFixed(1) : null],
+            ["Reales / h", formatQty(d.ok + d.outOfProcess + d.faulted)],
+            ["Desempeño", `${(status.perf * 100).toFixed(1)} %`],
+            ["OK", formatQty(d.ok)],
+            ["Fuera de límite", formatQty(d.outOfProcess)],
+            ["Con falla", formatQty(d.faulted)],
+          ]}
+        />
       </div>
-    </div>
+      <Fields
+        title="Molde / parte"
+        rows={[
+          ["Molde", d.dieId],
+          ["Número de parte", status.part],
+          ["Nombre de parte", status.partName],
+          ["Cliente", d.customer],
+        ]}
+      />
+
+      <div className="rounded border-2 border-ink bg-panel p-2">
+        <ShotsChart status={status} hour={hour} timeZone={timeZone} />
+      </div>
+      <section className="rounded border-2 border-ink bg-panel p-2">
+        <h3 className="text-center text-sm font-black">Disparos por turno</h3>
+        <div className="grid grid-cols-2 gap-2">
+          <ShiftDonut title="Turno anterior" count={last} />
+          <ShiftDonut title="Este turno" count={current} />
+        </div>
+        <p className="mt-1 flex justify-center gap-4 text-xs">
+          <Swatch color={GOOD} label="Buenos" />
+          <Swatch color={SCRAP} label="Scrap" />
+        </p>
+      </section>
+    </aside>
   );
 }
 
@@ -134,10 +121,10 @@ function Fields({ title, rows }: { title: string; rows: [string, string | null][
   return (
     <section className="rounded border-2 border-ink bg-panel p-2">
       <h3 className="mb-1 text-sm font-black">{title}</h3>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-2 text-xs">
         {rows.map(([label, value]) => (
           <div key={label} className="contents">
-            <dt className="text-ink-3">{label}</dt>
+            <dt className="truncate text-ink-3">{label}</dt>
             <dd className="truncate text-right font-bold tabular-nums" title={value ?? undefined}>
               {value ?? "N/A"}
             </dd>
@@ -161,6 +148,7 @@ function ShotsChart({
   const [daily, setDaily] = useState(false);
   const d = status.detail;
   const shots = daily ? d.dailyShots : d.hourlyShots;
+  const standard = Math.round(d.standardPerHour * 10) / 10;
   const bars = shots
     .map((total, ago) => {
       if (daily) {
@@ -204,7 +192,22 @@ function ShotsChart({
           ))}
         </div>
       </div>
-      <BarChart bars={bars} labelSize={daily ? 11 : 9} ariaLabel="Disparos realizados" />
+      <BarChart
+        bars={bars}
+        height={190}
+        labelSize={daily ? 11 : 9}
+        ariaLabel="Disparos realizados"
+        // Target = the machine's standard shots per hour in Symphony (only meaningful per hour:
+        // a daily target would need the scheduled hours, which are not recorded).
+        reference={
+          !daily && standard > 0
+            ? { value: standard, label: `meta (estándar) ${formatQty(standard)}/h` }
+            : undefined
+        }
+      />
+      {!daily && !(standard > 0) && (
+        <p className="text-xs text-ink-3">Sin estándar en Symphony: no hay meta por hora.</p>
+      )}
     </section>
   );
 }
@@ -216,7 +219,7 @@ function ShiftDonut({ title, count }: { title: string; count: ShiftCount }) {
         <span className="block text-sm font-black">{title}</span>
         <span className="block text-xs text-ink-3">{shiftLabel(count.shift)}</span>
       </figcaption>
-      <Donut good={count.good} scrap={count.scrap} label="disparos" />
+      <Donut good={count.good} scrap={count.scrap} label="disparos" className="w-28" />
       <p className="text-xs">
         {formatQty(count.good)} buenos{count.scrap > 0 && ` · ${formatQty(count.scrap)} scrap`}
       </p>
