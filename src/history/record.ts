@@ -105,7 +105,7 @@ export async function recordBuckets(
            from unnest($5::int[], $6::int[], $7::int[]) with ordinality as t(shots, scrap, startup, i)
          on conflict (ser, hour_start) do update
            set name = excluded.name, shots = excluded.shots, scrap = excluded.scrap,
-               startup = excluded.startup, updated_at = excluded.updated_at`,
+               startup = excluded.startup, source = 'live', updated_at = excluded.updated_at`,
         [m.ser, m.name, now, timeZone, d.hourlyShots, d.hourlyScrap, d.hourlyStartup],
       );
       await client.query(
@@ -247,4 +247,20 @@ export function daysBetween(from: string, to: string): string[] {
   for (let t = Date.parse(`${from}T00:00:00Z`); t <= Date.parse(`${to}T00:00:00Z`); t += 86_400_000)
     out.push(new Date(t).toISOString().slice(0, 10));
   return out;
+}
+
+/**
+ * Closed report days to (re)fetch: every day of the last `daysBack` closed days not saved yet.
+ * Long enough to cover a collector outage (a PC restart over a weekend lost 23/10 when this was
+ * 3); a saved day is never fetched again, so a wide window costs one query, not requests.
+ */
+export function missingReportDays(
+  have: Set<string>,
+  lastClosed: string,
+  daysBack: number,
+): string[] {
+  const from = new Date(Date.parse(`${lastClosed}T00:00:00Z`) - (daysBack - 1) * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  return daysBetween(from, lastClosed).filter((d) => !have.has(d));
 }

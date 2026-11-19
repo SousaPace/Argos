@@ -12,10 +12,15 @@
     "test": "vitest run",
     "db:migrate": "tsx scripts/db-migrate.mts",
     "collector": "tsx scripts/collector.mts",
-    "backfill": "tsx scripts/backfill-reports.mts"
+    "backfill": "tsx scripts/backfill-reports.mts",
+    "recover:hours": "tsx scripts/recover-hours.mts",
+    "audit:metrics": "tsx scripts/audit-metrics.mts",
+    "planner:import": "tsx scripts/planner-import.mts",
+    "routings:import": "tsx scripts/routings-import.mts"
   },
   "dependencies": {
     "exceljs": "4.4.0",
+    "jszip": "3.10.2",
     "next": "16.3.6",
     "pg": "^8.23.0",
     "react": "19.2.8",

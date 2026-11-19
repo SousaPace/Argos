@@ -13,6 +13,7 @@ import { historyDb, migrate, PLANT_TIME_ZONE } from "../src/history/db";
 import {
   daysBetween,
   lastClosedReportDay,
+  missingReportDays,
   recordBuckets,
   recordJob,
   recordReport,
@@ -24,7 +25,9 @@ import { StoppageReportSession } from "../src/symphony/stoppage-report";
 const STATE_EVERY_MS = 60_000;
 const BUCKETS_EVERY_MS = 5 * 60_000;
 const REPORTS_EVERY_MS = 60 * 60_000;
-const REPORT_DAYS_BACK = 3; // re-check the last few closed days, in case one was missed
+// Re-check this many closed days for missing reports, so an outage (PC off over a weekend) is
+// filled in when the collector comes back. Was 3: a 4-day outage lost 2026-10-23.
+const REPORT_DAYS_BACK = 31;
 
 const base = process.env.SYMPHONY_URL;
 if (!base) throw new Error("SYMPHONY_URL is not set");
@@ -69,7 +72,7 @@ async function tick() {
     await job("reporte", async () => {
       const to = lastClosedReportDay(now, PLANT_TIME_ZONE);
       const from = daysBetween("2000-01-01", to).at(-REPORT_DAYS_BACK)!;
-      const have = new Set(
+      const saved = new Set(
         (
           await db.query<{ d: string }>(
             "select production_day::text as d from report_day where production_day between $1 and $2",
@@ -77,7 +80,7 @@ async function tick() {
           )
         ).rows.map((r) => r.d),
       );
-      const missing = daysBetween(from, to).filter((d) => !have.has(d));
+      const missing = missingReportDays(saved, to, REPORT_DAYS_BACK);
       if (!missing.length) return;
       const session = new StoppageReportSession(base!);
       for (const day of missing) await recordReport(db, await session.day(day), PLANT_TIME_ZONE);

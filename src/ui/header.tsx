@@ -4,7 +4,9 @@ import Link from "next/link";
 const NAV = [
   { href: "/", label: "Mapa" },
   { href: "/produccion", label: "Producción" },
+  { href: "/historial", label: "Historial" },
   { href: "/estadisticas", label: "Estadísticas" },
+  { href: "/planeador", label: "Planeador" },
 ] as const;
 
 /** Top bar shared by every screen: logo and the screens' tabs. */

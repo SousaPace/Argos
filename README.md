@@ -40,7 +40,7 @@ pnpm dev               # http://localhost:3000
 pnpm test && pnpm typecheck && pnpm lint
 ```
 
-**Compartir por la red de planta** (http://10.80.61.96:3000, la IP de esta PC): el servidor escucha
+**Compartir por la red de planta** (http://10.80.61.68:3000, la IP de esta PC): el servidor escucha
 en `0.0.0.0` (IPv4: sin eso Windows solo lo alcanza por IPv6 y el reenviador falla). Windows pasa el
 tráfico de su IP a WSL con el reenviador de `kpis-financieros`, sin administrador y con la regla de
 firewall "Atlas" (puerto 3000):
@@ -68,7 +68,7 @@ su propio historial en **otra base de datos** (`IRL_DATABASE_URL`, nunca la de A
 | Tabla            | Qué guarda                                                                 | De dónde |
 | ---------------- | -------------------------------------------------------------------------- | -------- |
 | `machine_state`  | Intervalos de estado / modo / molde / parte de cada máquina (muestra c/min) | en vivo  |
-| `machine_hour`   | Disparos, scrap y arranque por máquina y hora (se reescriben las últimas 24 h) | en vivo |
+| `machine_hour`   | Disparos, scrap y arranque por máquina y hora (se reescriben las últimas 24 h). `source`: `live` o `disparos` (recuperada, scrap y arranque vacíos) | en vivo / historial por disparo |
 | `machine_day`, `plant_day` | Disparos por día natural (00:00–24:00), por máquina y de planta | en vivo  |
 | `report_shift`   | Por día de producción (6:00 → 6:00) y turno 1–3 de Symphony: primer/último disparo, disparos, paros, paro más largo, tiempo parado | Stoppage Report |
 
@@ -79,12 +79,29 @@ Se guarda lo que dice cada fuente, sin reglas de turno propias: OJO, la pantalla
 pnpm db:migrate                       # crea / actualiza las tablas
 pnpm collector                        # recolector: dejarlo corriendo siempre (logs/collector.log)
 pnpm backfill --from 2023-10-15       # carga el Stoppage Report histórico (reanudable)
+pnpm recover:hours                    # reconstruye las horas que falten contando cada disparo (reanudable)
 ```
 
 El historial de Symphony empieza entre el 16 oct y el 15 nov de 2023 (antes: vacío o error 500).
 El backfill va de una petición a la vez con pausa, para no cargar el servidor de planta (~3 h para
 3 años). Si el recolector se cae menos de 24 h, al volver rellena solo las horas; el estado
 minuto a minuto de ese hueco no se recupera.
+
+**Horas perdidas (recolector apagado más de 24 h):** `pnpm recover:hours` las reconstruye desde el
+historial disparo por disparo de Symphony (`DetailMethods.asmx/GetSpcForTimeline`, la pantalla
+«Machine Activity»), que llega hasta 2023. Trabaja por día de producción con Stoppage Report, solo
+escribe horas que faltan (o la última hora en vivo que quedó a medias porque el recolector se
+detuvo antes de cerrarla) y cuadra cada máquina-día contra el reporte (3-nov-2026: coincide
+exacto o ±1). Esa fuente no trae scrap ni arranque: quedan vacíos (desconocidos), nunca 0, y el %
+de scrap solo usa horas con scrap conocido. Días con reporte vacío y máquinas que el reporte no
+lista no se escriben. Log: `logs/recover-hours*.log`.
+
+## Métricas: definiciones y auditoría
+
+Qué significa cada cifra, de qué fuente sale, cómo se calcula y qué tan confiable es (captura por
+máquina-hora, concordancia entre fuentes y validez semántica): [`docs/METRICAS.md`](docs/METRICAS.md).
+`pnpm audit:metrics` lo verifica contra la base real (solo lectura). El «scrap» de Symphony todavía
+no está confirmado como piezas rechazadas.
 
 ## Estadísticas, pronósticos y exportación
 
@@ -112,9 +129,58 @@ cuadratura; tendencia = pendiente de mínimos cuadrados.
 - Symphony solo conserva el estándar ACTUAL de cada máquina, así que el recolector lo guarda día por
   día (`machine_day_standard`); los días anteriores al 23 oct 2026 no tienen meta.
 
+## Eficiencia de las mesas de acabado
+
+Sobre la fila de mesas («Mesa con piezas») del plano, el mapa muestra SOLO la eficiencia total del
+turno que corre, tal como la publica la app de Eficiencia (`works/eficiencia`, otro proyecto):
+`GET {EFICIENCIA_URL}/api/turno-actual`, contrato versión 1 acordado el 5-nov-2026. IRL nunca lee
+su base ni recalcula: solo muestra `total.efficiency` (1 decimal) con el color de `level` (< 80 %
+rojo, 80–85 % amarillo, > 85 % verde), «—» si aún no hay horas capturadas y «sin datos» si no
+responde u otra versión. El navegador lo pide a `/api/eficiencia` cada 30 s (10 s tras una falla,
+espera hasta 9 s; un dato bueno se conserva 2 min), así el mapa nunca espera a Eficiencia. El
+detalle (por mesa, hora, día, paros) es el tablero de Eficiencia: clic abre
+`EFICIENCIA_PUBLIC_URL` si está configurada (hoy no: su puerto 3001 no está abierto a la red).
+
+## Almacén de FG (captura manual)
+
+`/almacen` (no está en el menú; sin clave desde el 4-nov-2026) captura las cajas que ya están en el almacén de producto
+terminado. Reglas de la planta (2026-11-04):
+
+- Cada fila de racks del plano es UN rack, nombrado por su etiqueta («A/B» … «M»); cada letra es un
+  lado. Solo los racks con letras son del almacén.
+- Cada lado tiene 30 posiciones (A1 … A30; no se dibujan en el plano) y en cada posición caben 6
+  cajas: 180 por lado (A/B = 360, M = 180). No deja guardar una 7.ª caja en una posición.
+- Un registro = una caja: WIP o FG, número de pieza (lista del catálogo de Atlas; si no está, se
+  guarda con aviso), paso de la ruta de Atlas donde se quedó (WIP), rack, lado y posición, fecha en
+  que se añadió, número y fecha de la shop order. «Cajas iguales» guarda N copias.
+- Solo tipo, rack y lado son obligatorios: lo que no se sepa se deja vacío y la caja se marca
+  «Incompleta» con lo que le falta (captura, mapa y detalle del rack).
+- Shop order: siempre `424####/1`; solo se escriben los 4 dígitos.
+- «Editar» carga la caja en el formulario y guarda la corrección (`updated_at`, migración 007).
+- Borrar pide motivo y solo marca la caja (`removed_at`), no la elimina.
+
+Se guarda en la base de IRL (`warehouse_box`, migraciones 004–006), NO en Atlas. En el mapa cada
+rack es una barra de progreso (marco = capacidad, relleno = ocupación) con su porcentaje; los
+números van en el globo al pasar el mouse y en el detalle (clic). El panel del mapa resume el
+almacén: cajas, WIP, FG, ocupación e incompletas (`src/warehouse/`).
+
 ## El plano
 
-`public/plant/layout.webp` es el render de la planta (1413 × 1113, vista superior recta, sin perspectiva). `src/plant-map/layout.ts` tiene,
+**Desde el 3-nov-2026 el mapa en vivo dibuja el plano oficial del editor** (`/editor` → «Guardar
+como plano oficial» → `data/plant-layout.json`, con historial en `data/layout-history/`). Se lee en
+cada actualización: lo que se guarda aparece en el mapa en ≤ 15 s. El dibujo es el mismo código del
+editor (`src/editor/render.tsx`). Cada pieza con etiqueta «DCM n» es esa máquina: su etiqueta toma
+el color de estado de Symphony (serial por nombre según `machine-names.ts`; si no está ahí, por
+nombre). La simulación de montacargas usa los pasillos azules del plano (las puntas a < 40 px de otro
+pasillo se «sueldan»; se usa la red conectada más grande), los almacenes y cuarentenas son las piezas
+de almacén / cuarentena, y la recolección de aluminio es fusión central (`src/plant-map/geometry.ts`).
+Sin plano guardado, el mapa vuelve al render de abajo.
+En el mapa: rueda del mouse = acercar / alejar (alrededor del cursor), arrastrar = moverse,
+botones + / − / «Ajustar» (todo el plano); la vista se conserva entre actualizaciones
+(`src/app/pan-zoom.tsx`). Las rutas punteadas de los montacargas simulados están ocultas
+(`showRoutes` en `simulation.tsx`), y los pasillos de montacargas (azules) no se dibujan en el mapa en vivo: solo en el editor; la simulación los sigue usando.
+
+`public/plant/layout.webp` es el render de la planta (1414 × 1113, versión del 29 oct 2026, vista superior recta, sin perspectiva). `src/plant-map/layout.ts` tiene,
 en pixeles de esa imagen, las 36 máquinas (`M01`…`M36`, izquierda→derecha, arriba→abajo) y los
 pasillos. Las rutas se dibujan solo por pasillos (`src/plant-map/aisle-path.ts`, Dijkstra sobre el
 grafo de pasillos). Si el render cambia, hay que volver a medir esas coordenadas.

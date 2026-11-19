@@ -3,6 +3,7 @@ import {
   addDays,
   forecastDays,
   machineChanges,
+  mondayOf,
   movingAverage,
   periodChange,
   projectDay,
@@ -11,8 +12,10 @@ import {
   sumForecast,
   trendPer30Days,
   weekdayStats,
+  weekPlan,
   type DayForecast,
   type MachineChange,
+  type PlanDay,
   type WeekdayStat,
 } from "./analytics";
 import { PLANT_TIME_ZONE } from "./db";
@@ -26,6 +29,7 @@ import {
   reportCoverage,
   shiftDays,
   shiftTotals,
+  unconfirmedReportDays,
   type ClosedDay,
   type DayTarget,
   type CollectorHealth,
@@ -53,6 +57,8 @@ export type Statistics = {
     last: string | null;
     daysInRange: number;
     daysWithData: number;
+    /** Days the report came back empty, left out of every figure until the plant confirms them. */
+    unconfirmedDays: string[];
   };
   days: (ClosedDay & { avg7: number | null; target: number | null })[];
   totals: {
@@ -117,6 +123,8 @@ export type Statistics = {
     high: number;
   } | null;
   next7: DayForecast[];
+  /** This week's plan (frozen on Monday) vs what really happened, Monday–Sunday. */
+  weekPlan: { monday: string; baselineFrom: string; baselineTo: string; days: PlanDay[] };
   health: CollectorHealth[];
 };
 
@@ -151,6 +159,7 @@ export async function statistics(rangeParam?: string, now = new Date()): Promise
     open,
     health,
     targets,
+    unconfirmed,
   ] = await Promise.all([
     closedDays(range),
     shiftTotals(range),
@@ -161,6 +170,7 @@ export async function statistics(rangeParam?: string, now = new Date()): Promise
     openDayTotals(to, now),
     collectorHealth(),
     dayTargets({ from, to: addDays(to, 3) }),
+    unconfirmedReportDays(range),
   ]);
 
   const avg7 = movingAverage(
@@ -275,12 +285,21 @@ export async function statistics(rangeParam?: string, now = new Date()): Promise
   const next7: string[] = [];
   for (let i = 1; i <= 7; i++) next7.push(addDays(today?.day ?? to, i));
 
+  // This week's plan, frozen on Monday: forecast from the 8 closed weeks before that Monday.
+  const planMonday = mondayOf(today?.day ?? addDays(to, 1));
+  const planBaseline = { from: addDays(planMonday, -BASELINE_DAYS), to: addDays(planMonday, -1) };
+  const [planBaselineDays, planClosed] = await Promise.all([
+    closedDays(planBaseline),
+    to >= planMonday ? closedDays({ from: planMonday, to }) : Promise.resolve([]),
+  ]);
+
   return {
     range,
     coverage: {
       ...coverage,
       daysInRange: Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1,
       daysWithData: days.length,
+      unconfirmedDays: unconfirmed,
     },
     days: days.map((d, i) => ({
       ...d,
@@ -307,6 +326,18 @@ export async function statistics(rangeParam?: string, now = new Date()): Promise
     month,
     week,
     next7: forecastDays(baseline, next7),
+    weekPlan: {
+      monday: planMonday,
+      baselineFrom: planBaseline.from,
+      baselineTo: planBaseline.to,
+      days: weekPlan(
+        planMonday,
+        planBaselineDays,
+        planClosed,
+        pending,
+        today ? { day: today.day, shots: today.shots } : null,
+      ),
+    },
     health,
   };
 }

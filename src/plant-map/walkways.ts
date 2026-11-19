@@ -37,7 +37,7 @@ export const SPOTS: Spot[] = [
   s(113, 700, "fusion central", [6, 15]),
   s(243, 700, "lab fusion", [8, 18]),
   s(1143, 832, "almacén", [5, 12]),
-  s(1150, 1040, "almacén", [5, 12]),
+  s(961, 1042, "almacén", [5, 12]),
   s(1103, 410, "vibrado", [5, 12]),
   // beside each machine (operator position, inside its outline)
   ...MACHINES.map((m) => s(m.x + 42, m.y + 18, m.id, [6, 16])),
@@ -50,7 +50,7 @@ export const ZONES: (Point & { id: string; kind: ZoneKind })[] = [
   { id: "Q1", kind: "QUARANTINE", x: 940, y: 684 },
   { id: "Q2", kind: "QUARANTINE", x: 1164, y: 906 },
   { id: "A1", kind: "STORAGE", x: 1143, y: 832 },
-  { id: "A2", kind: "STORAGE", x: 1150, y: 1040 },
+  { id: "A2", kind: "STORAGE", x: 961, y: 1042 },
 ];
 
 /** Where forklifts pick up aluminum at fusion central (they stop on the aisle next to it). */

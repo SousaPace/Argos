@@ -42,12 +42,36 @@ export function snapToAisle(p: Point, aisles: Segment[] = AISLES): Point {
 }
 
 /**
+ * People prefer the green walkway (2026-11-11, the plant: "que vayan regularmente por el camino
+ * verde"): any other lane costs this many times its length, so it is only used to reach what the
+ * green walkway does not.
+ */
+export const OFF_PREFERRED_COST = 6;
+/** They step off onto the nearest lane only when the green walkway is this much farther away. */
+export const PREFERRED_SNAP_SLACK = 150;
+
+/** Where p enters the lanes: on a preferred one unless it is much farther than the nearest lane. */
+function entry(p: Point, aisles: Segment[], preferred?: Set<Segment>): Point {
+  const any = snapToAisle(p, aisles);
+  const mine = preferred && aisles.filter((s) => preferred.has(s));
+  if (!mine?.length) return any;
+  const green = snapToAisle(p, mine);
+  return dist(p, green) <= dist(p, any) + PREFERRED_SNAP_SLACK ? green : any;
+}
+
+/**
  * Shortest path from `from` to `to` walking only along the aisles (Dijkstra over the aisle graph).
  * Returns the polyline including both ends. Pure geometry: no plant rules here.
  */
-export function aislePath(from: Point, to: Point, aisles: Segment[] = AISLES): Point[] {
-  const a = snapToAisle(from, aisles);
-  const b = snapToAisle(to, aisles);
+export function aislePath(
+  from: Point,
+  to: Point,
+  aisles: Segment[] = AISLES,
+  /** Segments of `aisles` walked by preference (see OFF_PREFERRED_COST); none = all equal. */
+  preferred?: Set<Segment>,
+): Point[] {
+  const a = entry(from, aisles, preferred);
+  const b = entry(to, aisles, preferred);
 
   // Every segment is split at its ends, its crossings with other aisles and the two entry points.
   const adj = new Map<string, { p: Point; edges: { to: string; w: number }[] }>();
@@ -67,7 +91,8 @@ export function aislePath(from: Point, to: Point, aisles: Segment[] = AISLES): P
       const u = node(pts[i - 1]);
       const v = node(pts[i]);
       if (u === v) continue;
-      const w = dist(pts[i - 1], pts[i]);
+      const w =
+        dist(pts[i - 1], pts[i]) * (preferred && !preferred.has(s) ? OFF_PREFERRED_COST : 1);
       adj.get(u)!.edges.push({ to: v, w });
       adj.get(v)!.edges.push({ to: u, w });
     }

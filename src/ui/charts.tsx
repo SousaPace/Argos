@@ -347,10 +347,10 @@ export function Swatch({ color, label }: { color: string; label: string }) {
   );
 }
 
-/** 12 h clock label of the hour `ago` hours before `hour` (the screen labels bars 9, 10, … 8). */
+/** 24 h clock label (1…24) of the hour `ago` hours before `hour`. */
 export function hourLabel(hour: number, ago: number): string {
   const h = (((hour - ago) % 24) + 24) % 24;
-  return String(h % 12 === 0 ? 12 : h % 12);
+  return String(h === 0 ? 24 : h); // 24-hour clock, the plant's 1…24 (midnight = 24)
 }
 
 export function dayLabel(ago: number, timeZone: string): string {
@@ -365,4 +365,133 @@ export function niceMax(v: number): number {
   if (v <= 0) return 4;
   const p = 10 ** Math.floor(Math.log10(v));
   return ([1, 2, 2.5, 5, 10].find((m) => m * p >= v) ?? 10) * p;
+}
+
+export type PlanVsActualDatum = {
+  label: string;
+  expected: number;
+  low: number;
+  high: number;
+  /** null = no actual (future day or no data). */
+  actual: number | null;
+  /** The day in progress: its bar is drawn lighter (not final yet). */
+  partial?: boolean;
+  /** Short note under the label, e.g. "+5 %" (colored by sign) or "sin datos". */
+  note?: { text: string; tone?: "up" | "down" | "muted" };
+  title: string;
+};
+
+/** Darker step of the shots blue for what really happened, next to the forecast's lighter blue. */
+export const ACTUAL = "#0b3d7a";
+
+/**
+ * Plan vs actual per day, overlaid in one column: a wide solid bar with what really happened and,
+ * on top of it, the forecast (outlined band low–high with a dot at the expected value), so it
+ * reads at a glance whether the bar reached the dot.
+ */
+export function PlanVsActualChart({
+  data,
+  width = 420,
+  height = 230,
+  ariaLabel,
+}: {
+  data: PlanVsActualDatum[];
+  width?: number;
+  height?: number;
+  ariaLabel: string;
+}) {
+  const left = 44;
+  const top = 10;
+  const bottom = 34;
+  const max = niceMax(Math.max(...data.map((d) => Math.max(d.high, d.actual ?? 0))));
+  const plotH = height - bottom - top;
+  const step = (width - left) / Math.max(1, data.length);
+  const barW = Math.min(40, step * 0.62);
+  const bandW = Math.min(18, barW * 0.5);
+  const y = (v: number) => top + plotH - (v / max) * plotH;
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(max * f));
+  const toneColor = { up: "#0f6b2f", down: "#b3121b", muted: MUTED } as const;
+  return (
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      className="h-full w-full"
+      role="img"
+      aria-label={ariaLabel}
+    >
+      {ticks.map((t) => (
+        <g key={t}>
+          <line x1={left} x2={width} y1={y(t)} y2={y(t)} stroke={GRID} strokeWidth={1} />
+          <text x={left - 6} y={y(t) + 4} textAnchor="end" fontSize={11} fill={MUTED}>
+            {formatQty(t)}
+          </text>
+        </g>
+      ))}
+      {data.map((d, i) => {
+        const cx = left + i * step + step / 2;
+        return (
+          <g key={i}>
+            <title>{d.title}</title>
+            <rect x={left + i * step} y={top} width={step} height={plotH} fill="transparent" />
+            {d.actual !== null && d.actual > 0 && (
+              <g opacity={d.partial ? 0.45 : 1}>
+                <Bar x={cx - barW / 2} w={barW} y0={y(0)} y1={y(d.actual)} color={ACTUAL} rounded />
+              </g>
+            )}
+            <ForecastMark
+              cx={cx}
+              w={bandW}
+              yLow={y(d.low)}
+              yHigh={y(d.high)}
+              yValue={y(d.expected)}
+            />
+            <text x={cx} y={height - 19} textAnchor="middle" fontSize={11} fill={INK}>
+              {d.label}
+            </text>
+            {d.note && (
+              <text
+                x={cx}
+                y={height - 5}
+                textAnchor="middle"
+                fontSize={10}
+                fontWeight={700}
+                fill={toneColor[d.note.tone ?? "muted"]}
+              >
+                {d.note.text}
+              </text>
+            )}
+          </g>
+        );
+      })}
+      <line x1={left} x2={width} y1={y(0)} y2={y(0)} stroke={INK} strokeWidth={1} />
+    </svg>
+  );
+}
+
+/** The forecast drawn over a bar: band with an outline (so it shows over the dark bar too) + dot. */
+function ForecastMark(props: {
+  cx: number;
+  w: number;
+  yLow: number;
+  yHigh: number;
+  yValue: number;
+}) {
+  const { cx, w, yLow, yHigh, yValue } = props;
+  const h = Math.max(w, yLow - yHigh);
+  const top = (yLow + yHigh) / 2 - h / 2;
+  return (
+    <g pointerEvents="none">
+      <rect
+        x={cx - w / 2}
+        y={top}
+        width={w}
+        height={h}
+        rx={w / 2}
+        fill="#cfe4fb"
+        fillOpacity={0.55}
+        stroke={GOOD}
+        strokeWidth={1.5}
+      />
+      <circle cx={cx} cy={yValue} r={7} fill={GOOD} stroke="#ffffff" strokeWidth={2.5} />
+    </g>
+  );
 }

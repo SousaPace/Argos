@@ -1,0 +1,1366 @@
+{
+ "source": "Routing Detail.XLSX",
+ "importedAt": "2026-11-18T15:48:41.695Z",
+ "parts": {
+  "71086147": {
+   "STANDARD": [
+    {
+     "seq": 100,
+     "operation": "42T6605"
+    },
+    {
+     "seq": 200,
+     "operation": "42DB001"
+    },
+    {
+     "seq": 300,
+     "operation": "42CN006"
+    },
+    {
+     "seq": 325,
+     "operation": "42VB001"
+    },
+    {
+     "seq": 350,
+     "operation": "42DB001"
+    },
+    {
+     "seq": 375,
+     "operation": "42IN000"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "ALTERN": [
+    {
+     "seq": 299,
+     "operation": "42OT999"
+    },
+    {
+     "seq": 300,
+     "operation": "42CN006"
+    },
+    {
+     "seq": 325,
+     "operation": "42DB001"
+    },
+    {
+     "seq": 350,
+     "operation": "42VB001"
+    },
+    {
+     "seq": 375,
+     "operation": "42IN000"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ]
+  },
+  "201-00861-001": {
+   "STANDARD": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0922"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 300,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 325,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "ALTERN": [
+    {
+     "seq": 350,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ]
+  },
+  "147-7548": {
+   "ALTERNATE": [
+    {
+     "seq": 100,
+     "operation": "42TA044"
+    },
+    {
+     "seq": 200,
+     "operation": "42DB001"
+    },
+    {
+     "seq": 300,
+     "operation": "42VB000"
+    },
+    {
+     "seq": 325,
+     "operation": "42IN000"
+    },
+    {
+     "seq": 340,
+     "operation": "42IN000"
+    },
+    {
+     "seq": 350,
+     "operation": "42PC000"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "STANDARD": [
+    {
+     "seq": 100,
+     "operation": "42TA044"
+    },
+    {
+     "seq": 200,
+     "operation": "42DB001"
+    },
+    {
+     "seq": 300,
+     "operation": "42VB000"
+    },
+    {
+     "seq": 325,
+     "operation": "42IN000"
+    },
+    {
+     "seq": 340,
+     "operation": "42IN000"
+    },
+    {
+     "seq": 350,
+     "operation": "42PC000"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ]
+  },
+  "73935P001": {
+   "ALTERNATE": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0916"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 300,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 310,
+     "operation": "42SF001"
+    },
+    {
+     "seq": 325,
+     "operation": "42OS003"
+    },
+    {
+     "seq": 400,
+     "operation": "42IN003"
+    },
+    {
+     "seq": 450,
+     "operation": "42IN003"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "STANDARD": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0916"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 300,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 325,
+     "operation": "42OS003"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ]
+  },
+  "73940F001": {
+   "ALTERNATE": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0922"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 300,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 310,
+     "operation": "42SF001"
+    },
+    {
+     "seq": 325,
+     "operation": "42OS003"
+    },
+    {
+     "seq": 400,
+     "operation": "42IN003"
+    },
+    {
+     "seq": 450,
+     "operation": "42IN003"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "STANDARD": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0922"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 300,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ]
+  },
+  "73940P003": {
+   "ALTERNATE": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0922"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 300,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 310,
+     "operation": "42SF001"
+    },
+    {
+     "seq": 325,
+     "operation": "42DT012"
+    },
+    {
+     "seq": 350,
+     "operation": "42OS000"
+    },
+    {
+     "seq": 400,
+     "operation": "42IN003"
+    },
+    {
+     "seq": 450,
+     "operation": "42IN003"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "STANDARD": [
+    {
+     "seq": 299,
+     "operation": "42OT999"
+    },
+    {
+     "seq": 350,
+     "operation": "42DT012"
+    },
+    {
+     "seq": 400,
+     "operation": "42OS000"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ]
+  },
+  "756786AD": {
+   "ALTERN": [
+    {
+     "seq": 310,
+     "operation": "42OT999"
+    },
+    {
+     "seq": 325,
+     "operation": "42AS000"
+    },
+    {
+     "seq": 350,
+     "operation": "42IN000"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "STANDARD": [
+    {
+     "seq": 100,
+     "operation": "42T6605"
+    },
+    {
+     "seq": 150,
+     "operation": "42IN001"
+    },
+    {
+     "seq": 200,
+     "operation": "42DB001"
+    },
+    {
+     "seq": 300,
+     "operation": "42VB001"
+    },
+    {
+     "seq": 325,
+     "operation": "42IN000"
+    },
+    {
+     "seq": 350,
+     "operation": "42TT001"
+    },
+    {
+     "seq": 400,
+     "operation": "42IN002"
+    },
+    {
+     "seq": 450,
+     "operation": "42IN000"
+    },
+    {
+     "seq": 475,
+     "operation": "42IN000"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ]
+  },
+  "AC126X01R0": {
+   "STANDARD": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0909"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 225,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 250,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 300,
+     "operation": "42RB115"
+    },
+    {
+     "seq": 325,
+     "operation": "42LD000"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "ALTERN": [
+    {
+     "seq": 310,
+     "operation": "42OT999"
+    },
+    {
+     "seq": 325,
+     "operation": "42IN001"
+    },
+    {
+     "seq": 350,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 375,
+     "operation": "42IN001"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ]
+  },
+  "C182434740002": {
+   "STANDARD": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0611"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 325,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 400,
+     "operation": "42RB111"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "PCASTRTG": [
+    {
+     "seq": 100,
+     "operation": "42PCAST"
+    },
+    {
+     "seq": 350,
+     "operation": "42RB114"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ]
+  },
+  "C182457490009": {
+   "STANDARD": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0611"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 325,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 400,
+     "operation": "42RB111"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "PCASTRTG": [
+    {
+     "seq": 100,
+     "operation": "42PCAST"
+    },
+    {
+     "seq": 350,
+     "operation": "42RB114"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ]
+  },
+  "C182472320002P": {
+   "STANDARD": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0620"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 325,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 350,
+     "operation": "42RB111"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "PCASTRTG": [
+    {
+     "seq": 100,
+     "operation": "42PCAST"
+    },
+    {
+     "seq": 350,
+     "operation": "42RB114"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ]
+  },
+  "C182472320003P": {
+   "STANDARD": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0647"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 325,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 350,
+     "operation": "42RB111"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "PCASTRTG": [
+    {
+     "seq": 100,
+     "operation": "42PCAST"
+    },
+    {
+     "seq": 350,
+     "operation": "42RB114"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ]
+  },
+  "C182472320008P": {
+   "STANDARD": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0611"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 325,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 350,
+     "operation": "42RB117"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "PCASTRTG": [
+    {
+     "seq": 100,
+     "operation": "42PCAST"
+    },
+    {
+     "seq": 350,
+     "operation": "42RB114"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ]
+  },
+  "C182472320009P": {
+   "STANDARD": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0611"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 325,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 350,
+     "operation": "42RB111"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "PCASTRTG": [
+    {
+     "seq": 100,
+     "operation": "42PCAST"
+    }
+   ]
+  },
+  "C183251530004P": {
+   "STANDARD": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0611"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 300,
+     "operation": "42RB111"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "PCASTRTG": [
+    {
+     "seq": 100,
+     "operation": "42PCAST"
+    },
+    {
+     "seq": 300,
+     "operation": "42RB111"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ]
+  },
+  "C183251530011P": {
+   "STANDARD": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0611"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 300,
+     "operation": "42RB117"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "PCASTRTG": [
+    {
+     "seq": 100,
+     "operation": "42PCAST"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ]
+  },
+  "C183251530012P": {
+   "STANDARD": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0649"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 300,
+     "operation": "42RB111"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "PCASTRTG": [
+    {
+     "seq": 100,
+     "operation": "42PCAST"
+    }
+   ]
+  },
+  "C187233540002": {
+   "STANDARD": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0612"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 325,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 350,
+     "operation": "42RB111"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "PCASTRTG": [
+    {
+     "seq": 100,
+     "operation": "42PCAST"
+    },
+    {
+     "seq": 350,
+     "operation": "42RB114"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ]
+  },
+  "C187343610001P": {
+   "STANDARD": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0611"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 325,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 350,
+     "operation": "42RB111"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "PCASTRTG": [
+    {
+     "seq": 100,
+     "operation": "42PCAST"
+    },
+    {
+     "seq": 350,
+     "operation": "42RB114"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ]
+  },
+  "C187343610003P": {
+   "STANDARD": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0611"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 325,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 350,
+     "operation": "42RB111"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "PCASTRTG": [
+    {
+     "seq": 100,
+     "operation": "42PCAST"
+    },
+    {
+     "seq": 350,
+     "operation": "42RB114"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ]
+  },
+  "C187343610007P": {
+   "STANDARD": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0611"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 325,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 350,
+     "operation": "42RB111"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "PCASTRTG": [
+    {
+     "seq": 100,
+     "operation": "42PCAST"
+    },
+    {
+     "seq": 350,
+     "operation": "42RB114"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ]
+  },
+  "C187650590000P": {
+   "STANDARD": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0601"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 325,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 350,
+     "operation": "42RB111"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "PCASTRTG": [
+    {
+     "seq": 100,
+     "operation": "42PCAST"
+    },
+    {
+     "seq": 350,
+     "operation": "42RB114"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ]
+  },
+  "C187650590001P": {
+   "STANDARD": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0621"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 325,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 350,
+     "operation": "42RB111"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "PCASTRTG": [
+    {
+     "seq": 100,
+     "operation": "42PCAST"
+    },
+    {
+     "seq": 350,
+     "operation": "42RB114"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ]
+  },
+  "C187650590004P": {
+   "STANDARD": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0635"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 325,
+     "operation": "42RB111"
+    },
+    {
+     "seq": 350,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "PCASTRTG": [
+    {
+     "seq": 100,
+     "operation": "42PCAST"
+    },
+    {
+     "seq": 350,
+     "operation": "42RB114"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ]
+  },
+  "C187650590005P": {
+   "STANDARD": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0621"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 325,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 350,
+     "operation": "42RB111"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "PCASTRTG": [
+    {
+     "seq": 100,
+     "operation": "42PCAST"
+    },
+    {
+     "seq": 350,
+     "operation": "42RB114"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ]
+  },
+  "C187650590007P": {
+   "STANDARD": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0621"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 325,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 350,
+     "operation": "42RB111"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "PCASTRTG": [
+    {
+     "seq": 100,
+     "operation": "42PCAST"
+    },
+    {
+     "seq": 350,
+     "operation": "42RB114"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ]
+  },
+  "RB09908": {
+   "ALTERNATE": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0941"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 300,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 310,
+     "operation": "42SF001"
+    },
+    {
+     "seq": 325,
+     "operation": "42RB116"
+    },
+    {
+     "seq": 350,
+     "operation": "42CN127"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "STANDARD": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0941"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 300,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 310,
+     "operation": "42SF001"
+    },
+    {
+     "seq": 325,
+     "operation": "42RB115"
+    },
+    {
+     "seq": 350,
+     "operation": "42CN127"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ]
+  },
+  "W10477139": {
+   "STANDARD": [
+    {
+     "seq": 75,
+     "operation": "42CM000"
+    },
+    {
+     "seq": 100,
+     "operation": "42H0916"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 300,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 325,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 350,
+     "operation": "42RM005"
+    },
+    {
+     "seq": 375,
+     "operation": "42VB222"
+    },
+    {
+     "seq": 380,
+     "operation": "42IN001"
+    },
+    {
+     "seq": 381,
+     "operation": "42PC000"
+    },
+    {
+     "seq": 400,
+     "operation": "42OS003"
+    },
+    {
+     "seq": 425,
+     "operation": "42IN000"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ],
+   "PCASTRTG": [
+    {
+     "seq": 100,
+     "operation": "42PCAST"
+    },
+    {
+     "seq": 200,
+     "operation": "42TR000"
+    },
+    {
+     "seq": 300,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 325,
+     "operation": "42SF000"
+    },
+    {
+     "seq": 350,
+     "operation": "42RM001"
+    },
+    {
+     "seq": 375,
+     "operation": "42VB221"
+    },
+    {
+     "seq": 380,
+     "operation": "42IN001"
+    },
+    {
+     "seq": 400,
+     "operation": "42OS003"
+    },
+    {
+     "seq": 425,
+     "operation": "42IN001"
+    },
+    {
+     "seq": 481,
+     "operation": "42PC000"
+    },
+    {
+     "seq": 900,
+     "operation": "42SH000"
+    }
+   ]
+  }
+ }
+}

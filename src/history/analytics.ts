@@ -136,3 +136,37 @@ export function machineChanges(
     .map((r) => ({ ...r, change: r.recentAvg / r.baselineAvg - 1 }))
     .sort((a, b) => a.recentAvg - a.baselineAvg - (b.recentAvg - b.baselineAvg));
 }
+
+/** Monday (production day) of the week `day` belongs to. */
+export const mondayOf = (day: string) => addDays(day, -((weekday(day) + 6) % 7));
+
+export type PlanDay = DayForecast & {
+  /** What really happened; null = not yet (future) or no data for a past day. */
+  actual: number | null;
+  state: "closed" | "pending" | "today" | "future" | "missing";
+};
+
+/**
+ * The week's plan, frozen on Monday: the forecast of Monday–Sunday made with the 8 closed weeks
+ * BEFORE that Monday (so it is the same number every day of the week), next to what really
+ * happened each day. `closed` = days the Stoppage Report already closed; `pending` = finished days
+ * it has not closed yet (from the hourly readings); `today` = the day in progress.
+ */
+export function weekPlan(
+  monday: string,
+  baselineDays: DayTotal[],
+  closed: DayTotal[],
+  pending: DayTotal[],
+  today: DayTotal | null,
+): PlanDay[] {
+  const days = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(monday, i));
+  const lastKnown = today?.day ?? pending.at(-1)?.day ?? closed.at(-1)?.day ?? "";
+  return forecastDays(weekdayStats(baselineDays), days).map((f) => {
+    const c = closed.find((d) => d.day === f.day);
+    if (c) return { ...f, actual: c.shots, state: "closed" };
+    const p = pending.find((d) => d.day === f.day);
+    if (p) return { ...f, actual: p.shots, state: "pending" };
+    if (today && today.day === f.day) return { ...f, actual: today.shots, state: "today" };
+    return { ...f, actual: null, state: f.day < lastKnown ? "missing" : "future" };
+  });
+}

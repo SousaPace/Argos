@@ -20,7 +20,11 @@ export type ClosedDay = {
 
 const num = (v: unknown) => Number(v ?? 0);
 
-/** Production days the report has (missing days are NOT returned as zero: they are unknown). */
+/**
+ * Production days the report has, with production. Missing days are NOT returned as zero: they are
+ * unknown. Days the report came back EMPTY (no machine) are left out too until the plant confirms
+ * what they were (shutdown vs report failure): see unconfirmedReportDays (audit 2026-10-29).
+ */
 export async function closedDays({ from, to }: Range): Promise<ClosedDay[]> {
   const { rows } = await historyDb().query(
     `select d.production_day::text as day,
@@ -28,7 +32,7 @@ export async function closedDays({ from, to }: Range): Promise<ClosedDay[]> {
             coalesce(sum(s.stop_time_s), 0) as stop_s,
             count(distinct s.ser) filter (where s.shots > 0) as machines
        from report_day d left join report_shift s using (production_day)
-      where d.production_day between $1 and $2
+      where d.production_day between $1 and $2 and d.machines > 0
       group by d.production_day order by d.production_day`,
     [from, to],
   );
@@ -97,7 +101,8 @@ export async function machineTotals({ from, to }: Range): Promise<MachineTotal[]
 
 /**
  * Per machine: average shots per production day over the last `recent` days vs the `baseline`
- * days before them (days counted from the report's calendar, so idle days count as 0).
+ * days before them (days counted from the report's calendar, so a machine's idle days count as 0;
+ * days the whole report came back empty are left out, as in closedDays).
  */
 export async function machineRecentVsBaseline(to: string, recent = 7, baseline = 56) {
   const { rows } = await historyDb().query(
@@ -105,7 +110,8 @@ export async function machineRecentVsBaseline(to: string, recent = 7, baseline =
        select production_day,
               production_day > $1::date - $2::int as is_recent
          from report_day
-        where production_day > $1::date - ($2::int + $3::int) and production_day <= $1::date),
+        where production_day > $1::date - ($2::int + $3::int) and production_day <= $1::date
+          and machines > 0),
      counts as (select count(*) filter (where is_recent) as n_recent,
                        count(*) filter (where not is_recent) as n_base from days)
      select s.ser, max(s.name) as name,
@@ -123,6 +129,16 @@ export async function machineRecentVsBaseline(to: string, recent = 7, baseline =
     recentAvg: num(r.recent_avg),
     baselineAvg: num(r.base_avg),
   }));
+}
+
+/** Days in [from, to] the report came back empty: not zero until the plant confirms them. */
+export async function unconfirmedReportDays({ from, to }: Range): Promise<string[]> {
+  const { rows } = await historyDb().query(
+    `select production_day::text as day from report_day
+      where production_day between $1 and $2 and machines = 0 order by 1`,
+    [from, to],
+  );
+  return rows.map((r) => r.day as string);
 }
 
 /** First production day with data in the report, and the last day saved. */
@@ -230,7 +246,7 @@ export async function reportShiftRows({ from, to }: Range) {
 export async function machineHourRows({ from, to }: Range) {
   const { rows } = await historyDb().query(
     `select to_char(hour_start at time zone $3, 'YYYY-MM-DD HH24:MI') as hour, ser, name,
-            shots, scrap, startup
+            shots, scrap, startup, source
        from machine_hour where hour_start >= ${WINDOW_START}
                            and hour_start < ${WINDOW_END}
       order by hour_start, name`,
@@ -241,8 +257,10 @@ export async function machineHourRows({ from, to }: Range) {
     ser: string;
     name: string;
     shots: number;
-    scrap: number;
-    startup: number;
+    /** null = unknown (hour recovered from per-shot history, which has no scrap). */
+    scrap: number | null;
+    startup: number | null;
+    source: string;
   }[];
 }
 
@@ -330,4 +348,42 @@ export async function dayTargets({ from, to }: Range): Promise<DayTarget[]> {
     byDay.set(r.day, d);
   }
   return [...byDay.values()];
+}
+
+// ───────────── machine timeline (Historial screen) ─────────────
+
+/** machine_state intervals overlapping [from, to), per machine serial, for the timeline. */
+export async function machineStatesBetween(from: Date, to: Date) {
+  const { rows } = await historyDb().query(
+    `select ser, since, until, status, mode, die_id, part, part_name
+       from machine_state where until >= $1 and since < $2
+      order by ser, since`,
+    [from, to],
+  );
+  return rows.map((r) => ({
+    ser: r.ser as string,
+    since: (r.since as Date).toISOString(),
+    until: (r.until as Date).toISOString(),
+    status: Number(r.status),
+    mode: Number(r.mode),
+    dieId: (r.die_id as string | null) ?? null,
+    part: (r.part as string | null) ?? null,
+    partName: (r.part_name as string | null) ?? null,
+  }));
+}
+
+/** Shots and scrap per machine per hour in [from, to), for the Historial screen. */
+export async function machineHoursBetween(from: Date, to: Date) {
+  const { rows } = await historyDb().query(
+    `select ser, name, hour_start, shots, scrap from machine_hour
+      where hour_start >= $1 and hour_start < $2 order by ser, hour_start`,
+    [new Date(Math.floor(from.getTime() / 3_600_000) * 3_600_000), to],
+  );
+  return rows.map((r) => ({
+    ser: r.ser as string,
+    name: r.name as string,
+    hour: (r.hour_start as Date).getTime(),
+    shots: Number(r.shots),
+    scrap: r.scrap === null ? null : Number(r.scrap),
+  }));
 }

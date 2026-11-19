@@ -1013,6 +1013,10 @@ export async function productionWorkbook(
       { header: "Disparos", value: (x) => x.shots, numFmt: n0 },
       { header: "Scrap", value: (x) => x.scrap, numFmt: n0 },
       { header: "Arranque", value: (x) => x.startup, numFmt: n0 },
+      {
+        header: "Fuente",
+        value: (x) => (x.source === "disparos" ? "recuperada (disparos; sin scrap)" : "en vivo"),
+      },
     ],
     hourRows,
     { freeze: true },
@@ -1062,7 +1066,7 @@ export async function productionWorkbook(
     ],
     [
       "Horas por máquina",
-      "Disparos, scrap y arranque por máquina y hora (guardado por IRL Tracking desde que corre el recolector).",
+      "Disparos, scrap y arranque por máquina y hora (en vivo desde que corre el recolector; las horas «recuperadas» se contaron disparo por disparo en Symphony y no traen scrap ni arranque).",
     ],
     [
       "Estados de máquina",

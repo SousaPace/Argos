@@ -2,15 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { aislePath, snapToAisle } from "@/plant-map/aisle-path";
-import { AISLES, MACHINES, PLANT_IMAGE, type Point } from "@/plant-map/layout";
-import {
-  FUSION_DOCK,
-  SPOTS,
-  WALKWAYS,
-  ZONES,
-  type Spot,
-  type ZoneKind,
-} from "@/plant-map/walkways";
+import { RENDER_GEOMETRY, type SimGeometry } from "@/plant-map/geometry";
+import type { Point } from "@/plant-map/layout";
+import type { Spot, ZoneKind } from "@/plant-map/walkways";
 
 /**
  * DECORATION ONLY (mock). Forklifts run trips (aluminum from fusion → a few machines → storage)
@@ -29,6 +23,17 @@ const PROCESS_MS = 3500; // a crate stays at a machine this long before the next
 const ZONE_MAX = 24;
 const SHIP_EVERY_MS = 20_000; // storage slowly empties so its count stays bounded
 const DRIVE_SPEED = { forklift: FORKLIFT_SPEED, person: PERSON_SPEED * 2 }; // when driven by hand
+// Collisions (2026-11-13, plant request): forklifts drive on their lane's centre (lanes are one
+// forklift wide and often run along the green walkway, which is for people only) and stop while a
+// forklift or a person is right ahead. Two meeting head-on keep going and each moves over to its
+// right just while they cross — the whole way on the side that has no green walkway.
+const PASS_GAP = 28; // forklift sprite is 24 wide: centres this far apart clear each other
+const LOOK_AHEAD = { forklift: 70, person: 55 }; // how far ahead it watches
+const LANE_CLEAR = { forklift: 24, person: 20 }; // half-width of what counts as "in its lane"
+const GIVE_UP_MS = 8000; // a jam between forklifts that lasts longer than this lets it go on
+const STOP_QUEUE = 60; // waits this far from a stop another forklift is working at
+const PERSON_LOOK_AHEAD = 40; // people stop for a forklift this close in front of them
+const PERSON_GIVE_UP_MS = 6000;
 
 /** Which agent is being driven by hand. */
 type Selection = { kind: "forklift" | "person"; i: number };
@@ -87,25 +92,156 @@ type Forklift = {
   color: string;
   pos: Point; // last drawn position
   manual: Point | null; // set while driven by hand
+  dist: number; // driven along the current leg
+  centre: Point; // position on the lane (pos = centre + off)
+  off: Point; // current sideways shift (eased): 0 unless pulled aside
+  blockedSince: number; // 0 = not waiting for anything
+  passWith: number | null; // crossing this forklift, met head-on
+  passShift: number; // how far it moves over to its right while crossing
+  waitingFor: number[]; // people it is stopped for
 };
 
 const FORKLIFT_COLORS = ["#ffd166", "#5ec8ff", "#ff8ad8", "#9dff7a", "#ffa94d"];
 
-const STORAGE = ZONES.flatMap((z, i) => (z.kind === "STORAGE" ? [i] : []));
-
 /** A trip: aluminum from fusion, 2-4 different machines, then a storage zone. */
-function randomTrip(): JobStop[] {
-  const machines = [...MACHINES].sort(() => Math.random() - 0.5).slice(0, 2 + Math.floor(Math.random() * 3));
-  const zone = pick(STORAGE);
+function randomTrip(g: SimGeometry): JobStop[] {
+  const machines = [...g.machines]
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 2 + Math.floor(Math.random() * 3));
+  const zone = pick(g.zones.flatMap((z, i) => (z.kind === "STORAGE" ? [i] : [])));
   return [
-    { at: FUSION_DOCK, kind: "FUSION" },
+    { at: g.fusionDock, kind: "FUSION" },
     ...machines.map((m): JobStop => ({ at: m, kind: "MACHINE" })),
-    { at: ZONES[zone], kind: "STORAGE", zone },
+    { at: g.zones[zone], kind: "STORAGE", zone },
   ];
 }
 
 /** Aisle-only leg from a point on the aisles to the aisle spot in front of the destination. */
-const forkliftLeg = (from: Point, to: Point) => makeLeg(aislePath(from, to, AISLES).slice(0, -1));
+const forkliftLeg = (g: SimGeometry, from: Point, to: Point) =>
+  makeLeg(aislePath(from, to, g.aisles).slice(0, -1));
+
+/**
+ * Which forklifts must wait this frame: something is right ahead in their lane (from last frame's
+ * positions). Two meeting head-on do not wait: they cross, each moved over (see PASS_GAP). Two
+ * waiting for each other otherwise (a crossing) would wait forever: the one listed first goes. A
+ * forklift jam that lasts over GIVE_UP_MS is let go; people always stop it.
+ */
+function blockedForklifts(
+  forklifts: Forklift[],
+  people: Person[],
+  t: number,
+  g: SimGeometry,
+): boolean[] {
+  const moving = forklifts.map(
+    (f) => !f.manual && !f.busyUntil && t >= f.start && f.dist < f.leg.len,
+  );
+  const relative = (f: Forklift, q: Point) => {
+    const hx = Math.cos(f.angle);
+    const hy = Math.sin(f.angle);
+    const rx = q.x - f.pos.x;
+    const ry = q.y - f.pos.y;
+    return { ahead: rx * hx + ry * hy, side: -rx * hy + ry * hx };
+  };
+  const inLane = (f: Forklift, q: Point, kind: "forklift" | "person") => {
+    const { ahead, side } = relative(f, q);
+    return ahead > 0 && ahead < LOOK_AHEAD[kind] && Math.abs(side) < LANE_CLEAR[kind];
+  };
+  // crossings already under way end once the other one is behind or gone
+  for (const f of forklifts) {
+    if (f.passWith === null) continue;
+    const { ahead } = relative(f, forklifts[f.passWith].pos);
+    const d = Math.hypot(
+      forklifts[f.passWith].pos.x - f.pos.x,
+      forklifts[f.passWith].pos.y - f.pos.y,
+    );
+    if (ahead < -LANE_CLEAR.forklift || d > LOOK_AHEAD.forklift * 1.5) f.passWith = null;
+  }
+  const ahead = forklifts.map((f, i) =>
+    moving[i]
+      ? forklifts.flatMap((o, j) => (j !== i && inLane(f, o.pos, "forklift") ? [j] : []))
+      : [],
+  );
+  const headOn = (i: number, j: number) =>
+    moving[i] &&
+    moving[j] &&
+    ahead[i].includes(j) &&
+    ahead[j].includes(i) &&
+    Math.cos(forklifts[i].angle - forklifts[j].angle) < -0.5;
+  forklifts.forEach((f, i) => {
+    for (const j of ahead[i]) {
+      if (j < i || !headOn(i, j) || f.passWith === j) continue;
+      const o = forklifts[j];
+      const fFree = rightIsClear(g, f);
+      const oFree = rightIsClear(g, o);
+      const share = fFree === oFree ? 0.5 : fFree ? 1 : 0;
+      f.passWith = j;
+      o.passWith = i;
+      f.passShift = PASS_GAP * share;
+      o.passShift = PASS_GAP * (1 - share);
+    }
+  });
+  return forklifts.map((f, i) => {
+    f.waitingFor = [];
+    if (!moving[i]) return false;
+    const jammed = f.blockedSince > 0 && t - f.blockedSince > GIVE_UP_MS;
+    // its stop is taken by one working there: wait short of it (two trips to the same machine)
+    const end = f.leg.pts[f.leg.pts.length - 1];
+    const stopTaken =
+      f.leg.len - f.dist < STOP_QUEUE &&
+      forklifts.some(
+        (o, j) => j !== i && !moving[j] && Math.hypot(o.pos.x - end.x, o.pos.y - end.y) < 30,
+      );
+    f.waitingFor = people.flatMap((p, k) => (inLane(f, p.manual ?? p.pos, "person") ? [k] : []));
+    const byPerson = f.waitingFor.length > 0;
+    const byForklift =
+      !jammed &&
+      ahead[i].some((j) => !(j === f.passWith && moving[j]) && !(ahead[j].includes(i) && i < j));
+    const waiting = byPerson || byForklift || stopTaken;
+    f.blockedSince = waiting ? f.blockedSince || t : 0;
+    return waiting;
+  });
+}
+
+/**
+ * Which walking people stop this frame: a forklift right in front of them — unless that forklift
+ * is itself stopped for them (both would wait forever). After PERSON_GIVE_UP_MS they go on.
+ */
+function blockedPeople(people: Person[], forklifts: Forklift[], t: number): boolean[] {
+  return people.map((p, k) => {
+    const walking = !p.manual && !p.idleUntil && t >= p.start && p.dist < p.leg.len;
+    const hx = Math.cos(p.angle);
+    const hy = Math.sin(p.angle);
+    const waiting =
+      walking &&
+      !(p.waitingSince && t - p.waitingSince > PERSON_GIVE_UP_MS) &&
+      forklifts.some((f) => {
+        if (f.waitingFor.includes(k)) return false;
+        const rx = f.pos.x - p.pos.x;
+        const ry = f.pos.y - p.pos.y;
+        const ahead = rx * hx + ry * hy;
+        return ahead > 0 && ahead < PERSON_LOOK_AHEAD && Math.abs(-rx * hy + ry * hx) < 26;
+      });
+    p.waitingSince = waiting ? p.waitingSince || t : 0;
+    return waiting;
+  });
+}
+
+/** Whether moving PASS_GAP to its right keeps the forklift off the green walkway. */
+function rightIsClear(g: SimGeometry, f: Forklift): boolean {
+  const q = {
+    x: f.centre.x - Math.sin(f.angle) * PASS_GAP,
+    y: f.centre.y + Math.cos(f.angle) * PASS_GAP,
+  };
+  for (const [a, b] of g.greenWalkways) {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const k = dx || dy ? ((q.x - a.x) * dx + (q.y - a.y) * dy) / (dx * dx + dy * dy) : 0;
+    const u = Math.min(1, Math.max(0, k));
+    // walkway 24 wide + forklift 24 wide: closer than 24 means they overlap
+    if (Math.hypot(q.x - (a.x + dx * u), q.y - (a.y + dy * u)) < 24) return false;
+  }
+  return true;
+}
 
 /** Where a crate sits when left at a stop: between the aisle and the machine / zone. */
 function dropPoint(leg: Leg, to: Point): Point {
@@ -125,13 +261,19 @@ type Person = {
   helmet: string;
   pos: Point;
   manual: Point | null;
+  dist: number; // walked along the current leg
+  waitingSince: number; // 0 = not stopped for a forklift
 };
 
 const VESTS = ["#ff8a00", "#ffd166", "#2a78d6", "#1baf7a", "#e5484d"];
 const HELMETS = ["#ffd400", "#ffffff", "#ffd400", "#2a78d6"];
 
-/** People walk the aisles and the walkways between machines, then step into the spot. */
-const personLeg = (from: Point, to: Spot) => makeLeg(aislePath(from, to, WALKWAYS));
+/**
+ * People keep to the green walkway (other lanes only where it does not reach), then step off it to
+ * the machine / office they go to.
+ */
+const personLeg = (g: SimGeometry, from: Point, to: Spot) =>
+  makeLeg(aislePath(from, to, g.walkways, g.greenWalkways));
 
 // ───────────── component ─────────────
 
@@ -159,7 +301,17 @@ type View = {
   zones: number[];
 };
 
-export function Simulation() {
+export function Simulation({
+  geometry: g = RENDER_GEOMETRY,
+  hintAt,
+  showRoutes = false,
+}: {
+  geometry?: SimGeometry;
+  /** Draw each forklift's route ahead as a dotted line. */
+  showRoutes?: boolean;
+  /** Top center of the visible map, where the driving hint goes. */
+  hintAt?: Point;
+}) {
   // The simulation lives in the effect; render only draws the latest snapshot.
   const [view, setView] = useState<View | null>(null);
   // Hand driving: the selection and the held keys live in refs so the animation loop reads them.
@@ -201,14 +353,14 @@ export function Simulation() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const now = performance.now();
-    const zones = ZONES.map(() => 3 + Math.floor(Math.random() * 8));
+    const zones = g.zones.map(() => 3 + Math.floor(Math.random() * 8));
 
     const forklifts: Forklift[] = Array.from({ length: FORKLIFTS }, (_, i) => {
-      const stops = randomTrip();
+      const stops = randomTrip(g);
       return {
         stops,
         stop: 0,
-        leg: forkliftLeg(snapToAisle(pick(MACHINES), AISLES), stops[0].at),
+        leg: forkliftLeg(g, snapToAisle(pick(g.machines), g.aisles), stops[0].at),
         start: now + i * 1500,
         busyUntil: 0,
         waitingProcess: false,
@@ -217,15 +369,24 @@ export function Simulation() {
         color: FORKLIFT_COLORS[i % FORKLIFT_COLORS.length],
         pos: { x: 0, y: 0 },
         manual: null,
+        dist: 0,
+        centre: { x: 0, y: 0 },
+        off: { x: 0, y: 0 },
+        blockedSince: 0,
+        passWith: null,
+        passShift: 0,
+        waitingFor: [],
       };
     });
 
     const people: Person[] = Array.from({ length: PEOPLE }, (_, i) => {
-      const spot = pick(SPOTS);
+      const spot = pick(g.spots);
       return {
-        leg: personLeg(pick(SPOTS), spot),
+        leg: personLeg(g, pick(g.spots), spot),
         start: now + i * 400,
         idleUntil: 0,
+        dist: 0,
+        waitingSince: 0,
         spot,
         angle: 0,
         vest: VESTS[i % VESTS.length],
@@ -257,8 +418,9 @@ export function Simulation() {
 
     const headTo = (f: Forklift, t: number) => {
       const here = f.leg.pts[f.leg.pts.length - 1];
-      f.leg = forkliftLeg(here, f.stops[f.stop].at);
+      f.leg = forkliftLeg(g, here, f.stops[f.stop].at);
       f.start = t;
+      f.dist = 0;
     };
 
     const tick = (t: number) => {
@@ -270,10 +432,11 @@ export function Simulation() {
       // Take over / hand back. Handing back resumes the route from where it was left.
       forklifts.forEach((f, i) => {
         const mine = sel?.kind === "forklift" && sel.i === i;
-        if (mine && !f.manual) f.manual = snapToAisle(f.pos, AISLES);
+        if (mine && !f.manual) f.manual = snapToAisle(f.pos, g.aisles);
         if (!mine && f.manual) {
-          f.leg = forkliftLeg(f.manual, f.stops[f.stop].at);
+          f.leg = forkliftLeg(g, f.manual, f.stops[f.stop].at);
           f.start = t;
+          f.dist = 0;
           f.busyUntil = 0;
           if (f.waitingProcess) {
             f.waitingProcess = false;
@@ -289,7 +452,7 @@ export function Simulation() {
               x: f.manual.x + dir.x * DRIVE_SPEED.forklift * dt,
               y: f.manual.y + dir.y * DRIVE_SPEED.forklift * dt,
             },
-            AISLES,
+            g.aisles,
           );
           if (next.x !== f.manual.x || next.y !== f.manual.y)
             f.angle = Math.atan2(next.y - f.manual.y, next.x - f.manual.x);
@@ -300,26 +463,23 @@ export function Simulation() {
         const mine = sel?.kind === "person" && sel.i === i;
         if (mine && !p.manual) p.manual = { ...p.pos };
         if (!mine && p.manual) {
-          p.leg = personLeg(p.manual, p.spot);
+          p.leg = personLeg(g, p.manual, p.spot);
           p.start = t;
+          p.dist = 0;
           p.idleUntil = 0;
           p.manual = null;
         }
         if (p.manual && dir) {
           p.manual = {
-            x: Math.min(
-              PLANT_IMAGE.width,
-              Math.max(0, p.manual.x + dir.x * DRIVE_SPEED.person * dt),
-            ),
-            y: Math.min(
-              PLANT_IMAGE.height,
-              Math.max(0, p.manual.y + dir.y * DRIVE_SPEED.person * dt),
-            ),
+            x: Math.min(g.width, Math.max(0, p.manual.x + dir.x * DRIVE_SPEED.person * dt)),
+            y: Math.min(g.height, Math.max(0, p.manual.y + dir.y * DRIVE_SPEED.person * dt)),
           };
           p.angle = Math.atan2(dir.y, dir.x);
         }
       });
 
+      const blocked = blockedForklifts(forklifts, people, t, g);
+      const peopleBlocked = blockedPeople(people, forklifts, t);
       forklifts.forEach((f, i) => {
         if (f.manual) return;
         const stop = f.stops[f.stop];
@@ -336,7 +496,7 @@ export function Simulation() {
           }
           if (f.stop === f.stops.length - 1) {
             // Delivered to storage: start a new trip.
-            f.stops = randomTrip();
+            f.stops = randomTrip(g);
             f.stop = 0;
           } else {
             f.stop++;
@@ -344,7 +504,11 @@ export function Simulation() {
           headTo(f, t);
           return;
         }
-        if (((t - f.start) / 1000) * FORKLIFT_SPEED < f.leg.len) return;
+        if (t < f.start) return;
+        if (f.dist < f.leg.len) {
+          if (!blocked[i]) f.dist = Math.min(f.leg.len, f.dist + FORKLIFT_SPEED * dt);
+          if (f.dist < f.leg.len) return;
+        }
 
         // Arrived at the stop.
         if (stop.kind === "FUSION") {
@@ -365,25 +529,29 @@ export function Simulation() {
 
       if (t >= nextShip) {
         nextShip = t + SHIP_EVERY_MS;
-        const storage = ZONES.flatMap((z, i) => (z.kind === "STORAGE" && zones[i] > 0 ? [i] : []));
+        const storage = g.zones.flatMap((z, i) =>
+          z.kind === "STORAGE" && zones[i] > 0 ? [i] : [],
+        );
         if (storage.length) zones[pick(storage)]--;
       }
 
-      for (const p of people) {
+      for (const [pi, p] of people.entries()) {
         if (p.manual) continue;
         if (p.idleUntil) {
           if (t < p.idleUntil) continue;
           p.idleUntil = 0;
           let next;
-          do next = pick(SPOTS);
+          do next = pick(g.spots);
           while (next === p.spot);
-          p.leg = personLeg(p.spot, next);
+          p.leg = personLeg(g, p.spot, next);
+          p.dist = 0;
           p.spot = next;
           p.start = t;
           continue;
         }
-        if (((t - p.start) / 1000) * PERSON_SPEED >= p.leg.len)
-          p.idleUntil = t + between(p.spot.dwell) * 1000;
+        if (t < p.start) continue;
+        if (!peopleBlocked[pi]) p.dist = Math.min(p.leg.len, p.dist + PERSON_SPEED * dt);
+        if (p.dist >= p.leg.len) p.idleUntil = t + between(p.spot.dwell) * 1000;
       }
 
       fading = fading.filter((c) => c.until > t);
@@ -400,6 +568,8 @@ export function Simulation() {
         forklifts: forklifts.map((f, i) => {
           const selected = sel?.kind === "forklift" && sel.i === i;
           if (f.manual) {
+            f.pos = f.manual;
+            f.centre = f.manual;
             return {
               x: f.manual.x,
               y: f.manual.y,
@@ -411,9 +581,18 @@ export function Simulation() {
             };
           }
           const driving = !f.busyUntil;
-          const d = driving ? (Math.max(0, t - f.start) / 1000) * FORKLIFT_SPEED : f.leg.len;
-          const { p, angle } = along(f.leg, d, f.angle);
+          const d = driving ? f.dist : f.leg.len;
+          const { p: centre, angle } = along(f.leg, d, f.angle);
           f.angle = angle;
+          f.centre = centre;
+          // eased: moving over and back onto the lane are seen, not jumped
+          const aside = f.passWith === null ? 0 : f.passShift;
+          const k = Math.min(1, dt * 10);
+          f.off = {
+            x: f.off.x + (-Math.sin(angle) * aside - f.off.x) * k,
+            y: f.off.y + (Math.cos(angle) * aside - f.off.y) * k,
+          };
+          const p = { x: centre.x + f.off.x, y: centre.y + f.off.y };
           f.pos = p;
           const rest = driving ? [p, ...f.leg.pts.filter((_, k) => f.leg.cum[k] > d)] : [];
           // Aisles are one forklift wide on the render: drive on the centerline.
@@ -441,8 +620,8 @@ export function Simulation() {
               selected,
             };
           }
-          const walking = !h.idleUntil && t >= h.start;
-          const d = h.idleUntil ? h.leg.len : (Math.max(0, t - h.start) / 1000) * PERSON_SPEED;
+          const walking = !h.idleUntil && t >= h.start && !h.waitingSince;
+          const d = h.idleUntil ? h.leg.len : h.dist;
           const { p, angle } = along(h.leg, d, h.angle);
           h.angle = angle;
           h.pos = p;
@@ -463,25 +642,27 @@ export function Simulation() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [g]);
 
   if (!view) return null;
   return (
     <g pointerEvents="none" aria-hidden>
-      {view.forklifts.map((f, i) =>
-        f.path.length > 1 ? (
-          <polyline
-            key={`path-${i}`}
-            points={f.path.map((q) => `${q.x},${q.y}`).join(" ")}
-            fill="none"
-            stroke={f.color}
-            strokeWidth={3}
-            strokeDasharray="2 7"
-            strokeLinecap="round"
-            opacity={0.85}
-          />
-        ) : null,
-      )}
+      {/* each forklift's route ahead (dotted line): hidden since 2026-11-04, at the plant's request */}
+      {showRoutes &&
+        view.forklifts.map((f, i) =>
+          f.path.length > 1 ? (
+            <polyline
+              key={`path-${i}`}
+              points={f.path.map((q) => `${q.x},${q.y}`).join(" ")}
+              fill="none"
+              stroke={f.color}
+              strokeWidth={3}
+              strokeDasharray="2 7"
+              strokeLinecap="round"
+              opacity={0.85}
+            />
+          ) : null,
+        )}
       {view.crates.map((c) => (
         <g key={c.id} transform={`translate(${c.x} ${c.y})`} opacity={c.opacity}>
           <Crate />
@@ -505,8 +686,8 @@ export function Simulation() {
           <HitTarget r={26} label="montacargas" onClick={() => toggle("forklift", i)} />
         </g>
       ))}
-      {selected && <DriveHint kind={selected.kind} />}
-      {ZONES.map((z, i) => (
+      {selected && <DriveHint kind={selected.kind} at={hintAt ?? { x: g.width / 2, y: 8 }} />}
+      {g.zones.map((z, i) => (
         <ZoneCount key={z.id} x={z.x} y={z.y} kind={z.kind} count={view.zones[i]} />
       ))}
     </g>
@@ -553,11 +734,11 @@ function DriveRing({ r }: { r: number }) {
 }
 
 /** How to drive / let go, top center of the map. */
-function DriveHint({ kind }: { kind: Selection["kind"] }) {
+function DriveHint({ kind, at }: { kind: Selection["kind"]; at: Point }) {
   const text = `Manejando ${kind === "forklift" ? "montacargas" : "persona"}: W A S D o flechas · Esc o clic para soltar`;
   const w = text.length * 7.6 + 24;
   return (
-    <g transform={`translate(${PLANT_IMAGE.width / 2 - w / 2} 8)`}>
+    <g transform={`translate(${at.x - w / 2} ${at.y})`}>
       <rect width={w} height={30} rx={6} fill="#0f1419" opacity={0.9} />
       <text x={w / 2} y={20} textAnchor="middle" fontSize={14} fontWeight={800} fill="#ffffff">
         {text}
@@ -596,7 +777,7 @@ function Crate({ size = CRATE.size }: { size?: number }) {
 }
 
 /** Top view of a worker facing +x: hard hat, shoulders in a hi-vis vest, feet when walking. */
-function PersonShape({
+export function PersonShape({
   walking,
   step,
   vest,

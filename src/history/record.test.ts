@@ -4,6 +4,7 @@ import {
   continuesState,
   daysBetween,
   lastClosedReportDay,
+  missingReportDays,
   type LastState,
 } from "./record";
 import type { MachineStatus } from "../symphony/status";
@@ -76,5 +77,18 @@ describe("stoppage report days", () => {
       "2026-03-01",
       "2026-03-02",
     ]);
+  });
+});
+
+describe("missingReportDays", () => {
+  it("finds every unsaved day of the window, not only the last three (outage of 23/10)", () => {
+    const saved = new Set(["2026-10-20", "2026-10-21", "2026-10-22", "2026-10-24", "2026-10-25"]);
+    expect(missingReportDays(saved, "2026-10-26", 31)).toContain("2026-10-23");
+    expect(missingReportDays(saved, "2026-10-26", 31)).toContain("2026-10-26");
+  });
+
+  it("never asks again for a saved day (idempotent)", () => {
+    const saved = new Set(["2026-10-24", "2026-10-25", "2026-10-26"]);
+    expect(missingReportDays(saved, "2026-10-26", 3)).toEqual([]);
   });
 });

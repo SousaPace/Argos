@@ -1,0 +1,6733 @@
+{
+ "version": 1,
+ "grid": 5,
+ "width": 4250,
+ "height": 4100,
+ "items": [
+  {
+   "id": "it-mvvjotcx-2n",
+   "piece": "salida",
+   "x": 2415,
+   "y": 865,
+   "w": 124,
+   "h": 72,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mvvjotcx-29",
+   "piece": "toolroom",
+   "x": 1165,
+   "y": 670,
+   "w": 354,
+   "h": 92,
+   "rot": 0,
+   "label": "TOOL ROOM",
+   "labelStyle": {
+    "dx": -30,
+    "dy": -40
+   },
+   "extraLabels": [
+    {
+     "id": "lb-mw11dkcd-1",
+     "text": "SOLDADURA",
+     "style": {
+      "dy": -8,
+      "dx": 112
+     }
+    }
+   ]
+  },
+  {
+   "id": "it-mvvjotcx-2a",
+   "piece": "fusion-central",
+   "x": 1135,
+   "y": 760,
+   "w": 155,
+   "h": 352,
+   "rot": 0,
+   "label": "FUSION CENTRAL",
+   "labelStyle": {
+    "dx": 12,
+    "dy": -169,
+    "size": 11
+   }
+  },
+  {
+   "id": "it-mvvjotcx-2b",
+   "piece": "fusion-central-2",
+   "x": 1135,
+   "y": 1140,
+   "w": 144,
+   "h": 118,
+   "rot": 0,
+   "label": "FUSION CENTRAL",
+   "labelStyle": {
+    "size": 10,
+    "dx": -5,
+    "dy": -20
+   }
+  },
+  {
+   "id": "it-mvvjotcx-2c",
+   "piece": "lab-fusion",
+   "x": 1280,
+   "y": 1140,
+   "w": 110,
+   "h": 118,
+   "rot": 0,
+   "label": "LAB\nFUSION",
+   "labelStyle": {
+    "dx": 19,
+    "dy": -14,
+    "size": 12
+   }
+  },
+  {
+   "id": "it-mvvjotcx-2d",
+   "piece": "oficinas",
+   "x": 1575,
+   "y": 670,
+   "w": 124,
+   "h": 118,
+   "rot": 0,
+   "label": "OFICINA",
+   "labelStyle": {
+    "dx": -1,
+    "dy": -71,
+    "size": 11
+   },
+   "extraLabels": [
+    {
+     "id": "lb-mw11egv1-2",
+     "text": "OFICINA",
+     "style": {
+      "dy": -16,
+      "size": 11,
+      "dx": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "it-mvvjotcx-2e",
+   "piece": "banos",
+   "x": 1697,
+   "y": 670,
+   "w": 136,
+   "h": 118,
+   "rot": 0,
+   "label": "BAÑOS",
+   "labelStyle": {
+    "dx": -5,
+    "dy": -48
+   }
+  },
+  {
+   "id": "it-mvvjotcx-2f",
+   "piece": "inventario",
+   "x": 1829,
+   "y": 670,
+   "w": 238,
+   "h": 118,
+   "rot": 0,
+   "label": "INVENTARIO",
+   "labelStyle": {
+    "dx": 5,
+    "dy": -45
+   }
+  },
+  {
+   "id": "it-mvvjotcx-2g",
+   "piece": "lab-ingenieria",
+   "x": 2063,
+   "y": 670,
+   "w": 128,
+   "h": 118,
+   "rot": 0,
+   "label": "LAB\nINGENIERIA",
+   "labelStyle": {
+    "dx": -3,
+    "dy": -36
+   }
+  },
+  {
+   "id": "it-mvvjotcx-2h",
+   "piece": "racks",
+   "x": 2187,
+   "y": 670,
+   "w": 138,
+   "h": 182,
+   "rot": 0,
+   "label": "RACKS",
+   "labelStyle": {
+    "dx": 11,
+    "dy": -62
+   }
+  },
+  {
+   "id": "it-mvvjotcx-2i",
+   "piece": "vibrado",
+   "x": 2140,
+   "y": 860,
+   "w": 130,
+   "h": 88,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mvvjotcx-2k",
+   "piece": "almacen",
+   "x": 1972,
+   "y": 1494,
+   "w": 180,
+   "h": 100,
+   "rot": 0,
+   "label": "ALMACEN",
+   "labelStyle": {
+    "dx": -1,
+    "dy": -38
+   }
+  },
+  {
+   "id": "it-mvvjotcx-2l",
+   "piece": "cuarentena",
+   "x": 1985,
+   "y": 1140,
+   "w": 135,
+   "h": 95,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mvvjotcx-2m",
+   "piece": "entrada",
+   "x": 1985,
+   "y": 455,
+   "w": 62,
+   "h": 70,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "m-mvvjotcx-2o",
+   "piece": "maquina",
+   "x": 1282,
+   "y": 503,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 43"
+  },
+  {
+   "id": "m-mvvjotcx-2p",
+   "piece": "maquina",
+   "x": 1419,
+   "y": 503,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 38"
+  },
+  {
+   "id": "m-mvvjotcx-2q",
+   "piece": "maquina",
+   "x": 1564,
+   "y": 503,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 37"
+  },
+  {
+   "id": "m-mvvjotcx-2r",
+   "piece": "maquina",
+   "x": 1698,
+   "y": 503,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 41"
+  },
+  {
+   "id": "m-mvvjotcx-2s",
+   "piece": "maquina",
+   "x": 1825,
+   "y": 503,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 8"
+  },
+  {
+   "id": "m-mvvjotcx-2t",
+   "piece": "maquina",
+   "x": 2089,
+   "y": 503,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 9"
+  },
+  {
+   "id": "m-mvvjotcx-2u",
+   "piece": "maquina",
+   "x": 2215,
+   "y": 503,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 39"
+  },
+  {
+   "id": "m-mvvjotcx-2v",
+   "piece": "maquina",
+   "x": 1400,
+   "y": 855,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 28"
+  },
+  {
+   "id": "m-mvvjotcx-2w",
+   "piece": "maquina",
+   "x": 1579,
+   "y": 850,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 27"
+  },
+  {
+   "id": "m-mvvjotcx-2x",
+   "piece": "maquina",
+   "x": 1712,
+   "y": 850,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 14"
+  },
+  {
+   "id": "m-mvvjotcx-2y",
+   "piece": "maquina",
+   "x": 1847,
+   "y": 850,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 42"
+  },
+  {
+   "id": "m-mvvjotcx-2z",
+   "piece": "maquina",
+   "x": 1979,
+   "y": 850,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 16"
+  },
+  {
+   "id": "m-mvvjotcx-30",
+   "piece": "maquina",
+   "x": 1285,
+   "y": 1005,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 17"
+  },
+  {
+   "id": "m-mvvjotcx-31",
+   "piece": "maquina",
+   "x": 1405,
+   "y": 1005,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 18"
+  },
+  {
+   "id": "m-mvvjotcx-32",
+   "piece": "maquina",
+   "x": 1585,
+   "y": 1015,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 19"
+  },
+  {
+   "id": "m-mvvjotcx-33",
+   "piece": "maquina",
+   "x": 1717,
+   "y": 1015,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 20"
+  },
+  {
+   "id": "m-mvvjotcx-34",
+   "piece": "maquina",
+   "x": 1851,
+   "y": 1015,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 21"
+  },
+  {
+   "id": "m-mvvjotcx-35",
+   "piece": "maquina",
+   "x": 1986,
+   "y": 1015,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 12"
+  },
+  {
+   "id": "m-mvvjotcx-36",
+   "piece": "maquina",
+   "x": 2135,
+   "y": 1015,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 22"
+  },
+  {
+   "id": "m-mvvjotcx-37",
+   "piece": "maquina",
+   "x": 1405,
+   "y": 1140,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 23"
+  },
+  {
+   "id": "m-mvvjotcx-38",
+   "piece": "maquina",
+   "x": 1584,
+   "y": 1141,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 3"
+  },
+  {
+   "id": "m-mvvjotcx-39",
+   "piece": "maquina",
+   "x": 1716,
+   "y": 1141,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 4"
+  },
+  {
+   "id": "m-mvvjotcx-3a",
+   "piece": "maquina",
+   "x": 1849,
+   "y": 1141,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 25"
+  },
+  {
+   "id": "m-mvvjotcx-3b",
+   "piece": "maquina",
+   "x": 2135,
+   "y": 1140,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 1"
+  },
+  {
+   "id": "m-mvvjotcx-3c",
+   "piece": "maquina",
+   "x": 1270,
+   "y": 1320,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 54"
+  },
+  {
+   "id": "m-mvvjotcx-3d",
+   "piece": "maquina",
+   "x": 1410,
+   "y": 1320,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 48"
+  },
+  {
+   "id": "m-mvvjotcx-3e",
+   "piece": "maquina",
+   "x": 1573,
+   "y": 1320,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 32"
+  },
+  {
+   "id": "m-mvvjotcx-3f",
+   "piece": "maquina",
+   "x": 1713,
+   "y": 1320,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 33"
+  },
+  {
+   "id": "m-mvvjotcx-3g",
+   "piece": "maquina",
+   "x": 1854,
+   "y": 1320,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 35"
+  },
+  {
+   "id": "m-mvvjotcx-3h",
+   "piece": "maquina",
+   "x": 2002,
+   "y": 1320,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 36"
+  },
+  {
+   "id": "m-mvvjotcx-3i",
+   "piece": "maquina",
+   "x": 1145,
+   "y": 1505,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 50"
+  },
+  {
+   "id": "m-mvvjotcx-3j",
+   "piece": "maquina",
+   "x": 1285,
+   "y": 1505,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 53"
+  },
+  {
+   "id": "m-mvvjotcx-3k",
+   "piece": "maquina",
+   "x": 1427,
+   "y": 1505,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 49"
+  },
+  {
+   "id": "m-mvvjotcx-3l",
+   "piece": "maquina",
+   "x": 1564,
+   "y": 1505,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 46"
+  },
+  {
+   "id": "m-mvvjotcx-3m",
+   "piece": "maquina",
+   "x": 1706,
+   "y": 1505,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 11"
+  },
+  {
+   "id": "m-mvvjotcx-3n",
+   "piece": "maquina",
+   "x": 1842,
+   "y": 1505,
+   "w": 114,
+   "h": 94,
+   "rot": 0,
+   "label": "DCM 51"
+  },
+  {
+   "id": "z-mvvjotcx-3q",
+   "piece": "zebra",
+   "x": 2360,
+   "y": 975,
+   "w": 32,
+   "h": 28,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw0xqziz-4",
+   "piece": "camion",
+   "x": 2489.5,
+   "y": 1530.5,
+   "w": 71,
+   "h": 250,
+   "rot": 270,
+   "label": ""
+  },
+  {
+   "id": "it-mw0xraue-5",
+   "piece": "camion",
+   "x": 2489.5,
+   "y": 1620.5,
+   "w": 71,
+   "h": 250,
+   "rot": 270,
+   "label": ""
+  },
+  {
+   "id": "it-mw0xrb8l-6",
+   "piece": "camion",
+   "x": 2489.5,
+   "y": 1705.5,
+   "w": 71,
+   "h": 250,
+   "rot": 270,
+   "label": ""
+  },
+  {
+   "id": "it-mw0xrk50-7",
+   "piece": "camion",
+   "x": 2489.5,
+   "y": 1445.5,
+   "w": 71,
+   "h": 250,
+   "rot": 270,
+   "label": ""
+  },
+  {
+   "id": "it-mw0xuqmk-9",
+   "piece": "m-sala-juntas",
+   "x": 1465,
+   "y": 1610,
+   "w": 505,
+   "h": 180,
+   "rot": 0,
+   "label": "OFICINAS",
+   "labelStyle": {
+    "size": 18
+   }
+  },
+  {
+   "id": "it-mw0xvwnv-a",
+   "piece": "m-mesa-piezas",
+   "x": 1391.5,
+   "y": 1643.5,
+   "w": 90,
+   "h": 43,
+   "rot": 270,
+   "label": ""
+  },
+  {
+   "id": "it-mw0y81px-0",
+   "piece": "m-mesa-piezas",
+   "x": 1291.5,
+   "y": 1643.5,
+   "w": 90,
+   "h": 43,
+   "rot": 270,
+   "label": ""
+  },
+  {
+   "id": "it-mw0y82x5-1",
+   "piece": "m-mesa-piezas",
+   "x": 1341.5,
+   "y": 1643.5,
+   "w": 90,
+   "h": 43,
+   "rot": 270,
+   "label": ""
+  },
+  {
+   "id": "it-mw0y8f2t-2",
+   "piece": "m-mesa-piezas",
+   "x": 1241.5,
+   "y": 1643.5,
+   "w": 90,
+   "h": 43,
+   "rot": 270,
+   "label": ""
+  },
+  {
+   "id": "it-mw0yby91-8",
+   "piece": "m-mesa-piezas",
+   "x": 1191.5,
+   "y": 1643.5,
+   "w": 90,
+   "h": 43,
+   "rot": 270,
+   "label": ""
+  },
+  {
+   "id": "it-mw0ybyut-9",
+   "piece": "m-mesa-piezas",
+   "x": 1141.5,
+   "y": 1643.5,
+   "w": 90,
+   "h": 43,
+   "rot": 270,
+   "label": ""
+  },
+  {
+   "id": "it-mw0ylyjq-2",
+   "piece": "m-celda-transportador",
+   "x": 560,
+   "y": 1945,
+   "w": 505,
+   "h": 275,
+   "rot": 270,
+   "label": "GRANALLA",
+   "labelStyle": {
+    "rot": -90,
+    "dx": 80,
+    "dy": -224,
+    "size": 20
+   }
+  },
+  {
+   "id": "it-mw0yvwve-e",
+   "piece": "almacen",
+   "x": 2355,
+   "y": 1940,
+   "w": 180,
+   "h": 100,
+   "rot": 270,
+   "label": "ALMACEN",
+   "labelStyle": {
+    "dx": -2,
+    "dy": -76,
+    "rot": -90
+   }
+  },
+  {
+   "id": "it-mw0yycmc-k",
+   "piece": "granalla",
+   "x": 715,
+   "y": 1595,
+   "w": 205,
+   "h": 265,
+   "rot": 270,
+   "label": "GRANALLA",
+   "labelStyle": {
+    "size": 21,
+    "rot": -90,
+    "dx": 23,
+    "dy": -84
+   }
+  },
+  {
+   "id": "it-mw0z0uxf-n",
+   "piece": "oficinas-azul",
+   "x": 2535,
+   "y": 1905,
+   "w": 145,
+   "h": 215,
+   "rot": 0,
+   "label": "OFICINAS",
+   "labelStyle": {
+    "size": 17,
+    "dx": 4,
+    "dy": -69
+   }
+  },
+  {
+   "id": "it-mw0z1azf-o",
+   "piece": "m-mesas",
+   "x": 2400,
+   "y": 2125,
+   "w": 290,
+   "h": 165,
+   "rot": 0,
+   "label": "MANTENMIENTO",
+   "labelStyle": {
+    "bg": "#ffffff",
+    "border": "#0f1419",
+    "color": "#000000",
+    "size": 17,
+    "dx": -11,
+    "dy": 1
+   }
+  },
+  {
+   "id": "it-mw0z2pe3-p",
+   "piece": "m-taller",
+   "x": 2400,
+   "y": 2290,
+   "w": 290,
+   "h": 180,
+   "rot": 0,
+   "label": "FIXTURES",
+   "labelStyle": {
+    "bg": "#ffffff",
+    "border": "#0f1419",
+    "color": "#000000",
+    "size": 20,
+    "dx": -36,
+    "dy": -10
+   }
+  },
+  {
+   "id": "it-mw0z3kn0-r",
+   "piece": "salida",
+   "x": 2415,
+   "y": 1415,
+   "w": 124,
+   "h": 72,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw0z3y0c-s",
+   "piece": "oficina-3",
+   "x": 2405,
+   "y": 2505,
+   "w": 265,
+   "h": 90,
+   "rot": 0,
+   "label": "OFICINA",
+   "labelStyle": {
+    "bold": true,
+    "color": "#000000",
+    "bg": "#ffffff",
+    "border": "#0f1419",
+    "dx": 11,
+    "dy": -25,
+    "size": 23
+   }
+  },
+  {
+   "id": "it-mw0zkh51-0",
+   "piece": "m-estacion",
+   "x": 787.5,
+   "y": 2357.5,
+   "w": 80,
+   "h": 55,
+   "rot": 270,
+   "label": ""
+  },
+  {
+   "id": "it-mw0zks3g-1",
+   "piece": "m-estacion",
+   "x": 727.5,
+   "y": 2357.5,
+   "w": 80,
+   "h": 55,
+   "rot": 270,
+   "label": ""
+  },
+  {
+   "id": "it-mw0zku7h-2",
+   "piece": "m-estacion",
+   "x": 667.5,
+   "y": 2357.5,
+   "w": 80,
+   "h": 55,
+   "rot": 270,
+   "label": ""
+  },
+  {
+   "id": "it-mw0zkvhp-3",
+   "piece": "m-estacion",
+   "x": 842.5,
+   "y": 2357.5,
+   "w": 80,
+   "h": 55,
+   "rot": 270,
+   "label": ""
+  },
+  {
+   "id": "it-mw0zkx7g-4",
+   "piece": "m-estacion",
+   "x": 667.5,
+   "y": 2532.5,
+   "w": 80,
+   "h": 55,
+   "rot": 270,
+   "label": ""
+  },
+  {
+   "id": "it-mw0zkzyk-5",
+   "piece": "m-estacion",
+   "x": 667.5,
+   "y": 2442.5,
+   "w": 80,
+   "h": 55,
+   "rot": 270,
+   "label": ""
+  },
+  {
+   "id": "it-mw102gso-1",
+   "piece": "m-rack-malla",
+   "x": 1200,
+   "y": 2645,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "A\nB",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19
+   }
+  },
+  {
+   "id": "it-mw102ryo-2",
+   "piece": "m-rack-malla",
+   "x": 1420,
+   "y": 2645,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "A\nB",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19
+   }
+  },
+  {
+   "id": "it-mw102tsh-3",
+   "piece": "m-rack-malla",
+   "x": 1640,
+   "y": 2645,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "A\nB",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19
+   }
+  },
+  {
+   "id": "it-mw104cpu-5",
+   "piece": "m-rack-malla",
+   "x": 1855,
+   "y": 2645,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "A\nB",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19
+   }
+  },
+  {
+   "id": "it-mw104gup-6",
+   "piece": "m-rack-malla",
+   "x": 1200,
+   "y": 2750,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "C\nD",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19
+   }
+  },
+  {
+   "id": "it-mw104jhh-7",
+   "piece": "m-rack-malla",
+   "x": 1420,
+   "y": 2750,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "C\nD",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19
+   }
+  },
+  {
+   "id": "it-mw1052oh-8",
+   "piece": "m-rack-malla",
+   "x": 1640,
+   "y": 2750,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "C\nD",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19
+   }
+  },
+  {
+   "id": "it-mw10548w-9",
+   "piece": "m-rack-malla",
+   "x": 1855,
+   "y": 2750,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "C\nD",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19
+   }
+  },
+  {
+   "id": "it-mw1057ww-a",
+   "piece": "m-rack-malla",
+   "x": 1200,
+   "y": 2845,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "E\nF",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19
+   }
+  },
+  {
+   "id": "it-mw105ckx-b",
+   "piece": "m-rack-malla",
+   "x": 1420,
+   "y": 2845,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "E\nF",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19
+   }
+  },
+  {
+   "id": "it-mw105ehc-c",
+   "piece": "m-rack-malla",
+   "x": 1640,
+   "y": 2845,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "E\nF",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19
+   }
+  },
+  {
+   "id": "it-mw105g4w-d",
+   "piece": "m-rack-malla",
+   "x": 1855,
+   "y": 2845,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "E\nF",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19
+   }
+  },
+  {
+   "id": "it-mw105hqs-e",
+   "piece": "m-rack-malla",
+   "x": 1855,
+   "y": 2945,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "G\nH",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19
+   }
+  },
+  {
+   "id": "it-mw105k8x-f",
+   "piece": "m-rack-malla",
+   "x": 1640,
+   "y": 2945,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "G\nH",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19
+   }
+  },
+  {
+   "id": "it-mw105m8g-g",
+   "piece": "m-rack-malla",
+   "x": 1420,
+   "y": 2945,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "G\nH",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19
+   }
+  },
+  {
+   "id": "it-mw105okx-h",
+   "piece": "m-rack-malla",
+   "x": 1200,
+   "y": 2945,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "G\nH",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19
+   }
+  },
+  {
+   "id": "it-mw106skg-i",
+   "piece": "m-rack-malla",
+   "x": 1200,
+   "y": 3045,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "I\nJ",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19
+   }
+  },
+  {
+   "id": "it-mw106ulc-j",
+   "piece": "m-rack-malla",
+   "x": 1420,
+   "y": 3045,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "I\nJ",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19
+   }
+  },
+  {
+   "id": "it-mw107035-k",
+   "piece": "m-rack-malla",
+   "x": 1640,
+   "y": 3045,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "I\nJ",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19
+   }
+  },
+  {
+   "id": "it-mw1071qo-l",
+   "piece": "m-rack-malla",
+   "x": 1855,
+   "y": 3045,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "I\nJ",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19
+   }
+  },
+  {
+   "id": "it-mw1073w0-m",
+   "piece": "m-rack-malla",
+   "x": 1200,
+   "y": 3145,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "K\nL",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19
+   }
+  },
+  {
+   "id": "it-mw1077sg-n",
+   "piece": "m-rack-malla",
+   "x": 1420,
+   "y": 3145,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "K\nL",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19
+   }
+  },
+  {
+   "id": "it-mw1079cy-o",
+   "piece": "m-rack-malla",
+   "x": 1640,
+   "y": 3145,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "K\nL",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19
+   }
+  },
+  {
+   "id": "it-mw107aup-p",
+   "piece": "m-rack-malla",
+   "x": 1855,
+   "y": 3145,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "K\nL",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19
+   }
+  },
+  {
+   "id": "it-mw109pj5-r",
+   "piece": "m-rack-malla",
+   "x": 1200,
+   "y": 3250,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "M",
+   "labelStyle": {
+    "size": 19,
+    "border": null,
+    "bg": null,
+    "color": "#ffffff",
+    "dx": 0,
+    "dy": -9
+   }
+  },
+  {
+   "id": "it-mw109x6a-s",
+   "piece": "m-rack-malla",
+   "x": 1420,
+   "y": 3250,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "M",
+   "labelStyle": {
+    "size": 19,
+    "border": null,
+    "bg": null,
+    "color": "#ffffff",
+    "dx": 0,
+    "dy": -9
+   }
+  },
+  {
+   "id": "it-mw109zcx-t",
+   "piece": "m-rack-malla",
+   "x": 1640,
+   "y": 3250,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "M",
+   "labelStyle": {
+    "size": 19,
+    "border": null,
+    "bg": null,
+    "color": "#ffffff",
+    "dx": 0,
+    "dy": -9
+   }
+  },
+  {
+   "id": "it-mw10a0zk-u",
+   "piece": "m-rack-malla",
+   "x": 1855,
+   "y": 3250,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "M",
+   "labelStyle": {
+    "size": 19,
+    "border": null,
+    "bg": null,
+    "color": "#ffffff",
+    "dx": 0,
+    "dy": -9
+   }
+  },
+  {
+   "id": "it-mw115c6c-2",
+   "piece": "zebra",
+   "x": 2365,
+   "y": 2085,
+   "w": 32,
+   "h": 28,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw11kphh-c",
+   "piece": "m-rack-malla",
+   "x": 2852.5,
+   "y": 2667.5,
+   "w": 220,
+   "h": 55,
+   "rot": 270,
+   "label": "AD21",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19,
+    "dx": 1,
+    "dy": -82
+   }
+  },
+  {
+   "id": "it-mw11lmed-d",
+   "piece": "m-rack-malla",
+   "x": 2852.5,
+   "y": 2887.5,
+   "w": 220,
+   "h": 55,
+   "rot": 270,
+   "label": "AD21",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19,
+    "dx": 4,
+    "dy": -75
+   }
+  },
+  {
+   "id": "it-mw11lo8n-e",
+   "piece": "m-rack-malla",
+   "x": 2852.5,
+   "y": 3102.5,
+   "w": 220,
+   "h": 55,
+   "rot": 270,
+   "label": "AD21",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19,
+    "dx": 1,
+    "dy": -90
+   }
+  },
+  {
+   "id": "it-mw11lso5-f",
+   "piece": "m-rack-malla",
+   "x": 2617.5,
+   "y": 2887.5,
+   "w": 220,
+   "h": 55,
+   "rot": 270,
+   "label": "AD21",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19,
+    "dx": 1,
+    "dy": -90
+   }
+  },
+  {
+   "id": "it-mw11lupy-g",
+   "piece": "m-rack-malla",
+   "x": 2617.5,
+   "y": 3112.5,
+   "w": 220,
+   "h": 55,
+   "rot": 270,
+   "label": "AD21",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19,
+    "dx": 1,
+    "dy": -97
+   }
+  },
+  {
+   "id": "it-mw11lwti-h",
+   "piece": "m-rack-malla",
+   "x": 2647.5,
+   "y": 2697.5,
+   "w": 160,
+   "h": 55,
+   "rot": 270,
+   "label": "AD21",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19,
+    "dx": 1,
+    "dy": -61
+   }
+  },
+  {
+   "id": "it-mw11s0na-m",
+   "piece": "m-cnc",
+   "x": 1480,
+   "y": 1875,
+   "w": 120,
+   "h": 61,
+   "rot": 0,
+   "label": "CN114"
+  },
+  {
+   "id": "it-mw11sb2e-0",
+   "piece": "m-cnc",
+   "x": 1620,
+   "y": 1875,
+   "w": 120,
+   "h": 61,
+   "rot": 0,
+   "label": "CN170",
+   "labelStyle": {
+    "dx": 1,
+    "dy": 0
+   }
+  },
+  {
+   "id": "it-mw11sdae-1",
+   "piece": "m-cnc",
+   "x": 1765,
+   "y": 1875,
+   "w": 120,
+   "h": 61,
+   "rot": 0,
+   "label": "CN117"
+  },
+  {
+   "id": "it-mw11sl2e-2",
+   "piece": "m-cnc",
+   "x": 1480,
+   "y": 1985,
+   "w": 120,
+   "h": 61,
+   "rot": 0,
+   "label": "CN125"
+  },
+  {
+   "id": "it-mw11sl2e-3",
+   "piece": "m-cnc",
+   "x": 1620,
+   "y": 1985,
+   "w": 120,
+   "h": 61,
+   "rot": 0,
+   "label": "CN156"
+  },
+  {
+   "id": "it-mw11sl2e-4",
+   "piece": "m-cnc",
+   "x": 1765,
+   "y": 1985,
+   "w": 120,
+   "h": 61,
+   "rot": 0,
+   "label": "CN159"
+  },
+  {
+   "id": "it-mw11tana-b",
+   "piece": "m-cnc",
+   "x": 1480,
+   "y": 2145,
+   "w": 120,
+   "h": 61,
+   "rot": 0,
+   "label": "CN150"
+  },
+  {
+   "id": "it-mw11tana-c",
+   "piece": "m-cnc",
+   "x": 1615,
+   "y": 2145,
+   "w": 120,
+   "h": 61,
+   "rot": 0,
+   "label": "CN151"
+  },
+  {
+   "id": "it-mw11tana-d",
+   "piece": "m-cnc",
+   "x": 1760,
+   "y": 2145,
+   "w": 120,
+   "h": 61,
+   "rot": 0,
+   "label": "CN118"
+  },
+  {
+   "id": "it-mw11tana-e",
+   "piece": "m-cnc",
+   "x": 1480,
+   "y": 2290,
+   "w": 120,
+   "h": 61,
+   "rot": 0,
+   "label": "DT012"
+  },
+  {
+   "id": "it-mw11tana-f",
+   "piece": "m-cnc",
+   "x": 1615,
+   "y": 2290,
+   "w": 120,
+   "h": 61,
+   "rot": 0,
+   "label": "CN135"
+  },
+  {
+   "id": "it-mw11tana-g",
+   "piece": "m-cnc",
+   "x": 1760,
+   "y": 2290,
+   "w": 120,
+   "h": 61,
+   "rot": 0,
+   "label": "BR002",
+   "labelStyle": {
+    "dx": 1,
+    "dy": 0
+   }
+  },
+  {
+   "id": "it-mw11tmzq-h",
+   "piece": "m-cnc",
+   "x": 1980,
+   "y": 1890,
+   "w": 120,
+   "h": 61,
+   "rot": 0,
+   "label": "CN161"
+  },
+  {
+   "id": "it-mw11ttif-j",
+   "piece": "m-cnc",
+   "x": 2180,
+   "y": 1990,
+   "w": 120,
+   "h": 61,
+   "rot": 0,
+   "label": "CN162"
+  },
+  {
+   "id": "it-mw11z6xy-8",
+   "piece": "m-cnc",
+   "x": 1025,
+   "y": 2145,
+   "w": 120,
+   "h": 61,
+   "rot": 0,
+   "label": "CN149"
+  },
+  {
+   "id": "it-mw11z6xy-9",
+   "piece": "m-cnc",
+   "x": 1155,
+   "y": 2145,
+   "w": 120,
+   "h": 61,
+   "rot": 0,
+   "label": "CN146"
+  },
+  {
+   "id": "it-mw11z6xy-a",
+   "piece": "m-cnc",
+   "x": 1025,
+   "y": 2300,
+   "w": 120,
+   "h": 61,
+   "rot": 0,
+   "label": "CN167"
+  },
+  {
+   "id": "it-mw11z6xy-b",
+   "piece": "m-cnc",
+   "x": 1155,
+   "y": 2300,
+   "w": 120,
+   "h": 61,
+   "rot": 0,
+   "label": "CN165"
+  },
+  {
+   "id": "it-mw11ze3r-c",
+   "piece": "m-cnc",
+   "x": 1025,
+   "y": 2220,
+   "w": 120,
+   "h": 61,
+   "rot": 0,
+   "label": "CN148"
+  },
+  {
+   "id": "it-mw14vl5h-1",
+   "piece": "m-prensa",
+   "x": 685,
+   "y": 2770,
+   "w": 200,
+   "h": 123,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw14vukc-2",
+   "piece": "m-estacion",
+   "x": 683,
+   "y": 2662,
+   "w": 90,
+   "h": 66,
+   "rot": 270,
+   "label": ""
+  },
+  {
+   "id": "it-mw14wj8k-5",
+   "piece": "m-rack-corto",
+   "x": 787,
+   "y": 2668,
+   "w": 121,
+   "h": 85,
+   "rot": 270,
+   "label": ""
+  },
+  {
+   "id": "it-mw14x21o-6",
+   "piece": "m-dcm-zinc",
+   "x": 603.5,
+   "y": 2971.5,
+   "w": 260,
+   "h": 117,
+   "rot": 270,
+   "label": "",
+   "labelStyle": {
+    "rot": 0
+   }
+  },
+  {
+   "id": "it-mw14xep3-7",
+   "piece": "m-dcm-zinc",
+   "x": 723.5,
+   "y": 2971.5,
+   "w": 260,
+   "h": 117,
+   "rot": 270,
+   "label": "",
+   "labelStyle": {
+    "rot": 0
+   }
+  },
+  {
+   "id": "it-mw14xrg4-8",
+   "piece": "m-cuarentena-chica",
+   "x": 787,
+   "y": 3203,
+   "w": 145,
+   "h": 89,
+   "rot": 90,
+   "label": ""
+  },
+  {
+   "id": "it-mw14y9lo-9",
+   "piece": "m-mesa-piezas",
+   "x": 705,
+   "y": 3180,
+   "w": 90,
+   "h": 43,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw14yckc-a",
+   "piece": "m-mesa-piezas",
+   "x": 705,
+   "y": 3230,
+   "w": 90,
+   "h": 43,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw14yuk4-b",
+   "piece": "m-estacion",
+   "x": 818,
+   "y": 3342,
+   "w": 90,
+   "h": 66,
+   "rot": 90,
+   "label": ""
+  },
+  {
+   "id": "it-mw14z078-c",
+   "piece": "m-estacion",
+   "x": 748,
+   "y": 3342,
+   "w": 90,
+   "h": 66,
+   "rot": 90,
+   "label": ""
+  },
+  {
+   "id": "it-mw14z352-d",
+   "piece": "m-estacion",
+   "x": 678,
+   "y": 3342,
+   "w": 90,
+   "h": 66,
+   "rot": 90,
+   "label": ""
+  },
+  {
+   "id": "it-mw2gmqwb-4",
+   "piece": "m-rack-malla",
+   "x": 1800,
+   "y": 3530,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19,
+    "dx": 463,
+    "dy": 85
+   }
+  },
+  {
+   "id": "it-mw2gmvgs-5",
+   "piece": "m-rack-malla",
+   "x": 1575,
+   "y": 3530,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19,
+    "dx": 463,
+    "dy": 85
+   }
+  },
+  {
+   "id": "it-mw2gn17v-7",
+   "piece": "m-rack-malla",
+   "x": 1800,
+   "y": 3370,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19,
+    "dx": 463,
+    "dy": 85
+   }
+  },
+  {
+   "id": "it-mw2gn5e4-8",
+   "piece": "m-rack-malla",
+   "x": 1575,
+   "y": 3370,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19,
+    "dx": 463,
+    "dy": 85
+   }
+  },
+  {
+   "id": "it-mw2gn7cc-9",
+   "piece": "m-rack-malla",
+   "x": 1350,
+   "y": 3370,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "MOLDES",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 40,
+    "dx": 101,
+    "dy": 3
+   }
+  },
+  {
+   "id": "it-mw2jmf6l-6",
+   "piece": "m-rack-malla",
+   "x": 2710,
+   "y": 2535,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "AD21",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19,
+    "dx": -2,
+    "dy": -12
+   }
+  },
+  {
+   "id": "it-mw2jnx7v-7",
+   "piece": "m-rack-malla",
+   "x": 2810,
+   "y": 3365,
+   "w": 305,
+   "h": 55,
+   "rot": 270,
+   "label": "AD21",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19,
+    "dx": -1,
+    "dy": -133
+   }
+  },
+  {
+   "id": "it-mw2jo6z0-8",
+   "piece": "m-rack-malla",
+   "x": 2770,
+   "y": 3545,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "AD21",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19,
+    "dx": 8,
+    "dy": -8
+   }
+  },
+  {
+   "id": "it-mw2kn2yk-9",
+   "piece": "m-cnc",
+   "x": 1160,
+   "y": 2220,
+   "w": 120,
+   "h": 61,
+   "rot": 0,
+   "label": "CN163"
+  },
+  {
+   "id": "it-mw2kossq-a",
+   "piece": "m-cnc",
+   "x": 1760,
+   "y": 2215,
+   "w": 120,
+   "h": 61,
+   "rot": 0,
+   "label": "CN124"
+  },
+  {
+   "id": "it-mw2kzs7a-g",
+   "piece": "m-caja-piezas",
+   "x": 2035,
+   "y": 1840,
+   "w": 30,
+   "h": 29,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw2l05c6-h",
+   "piece": "m-caja-piezas",
+   "x": 2035,
+   "y": 1815,
+   "w": 30,
+   "h": 29,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw2l078m-i",
+   "piece": "m-caja-piezas",
+   "x": 2035,
+   "y": 1790,
+   "w": 30,
+   "h": 29,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw2l099h-j",
+   "piece": "m-caja-piezas",
+   "x": 2060,
+   "y": 1840,
+   "w": 30,
+   "h": 29,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw2l0c4e-k",
+   "piece": "m-caja-vacia",
+   "x": 2060,
+   "y": 1815,
+   "w": 30,
+   "h": 29,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw2l0x8m-m",
+   "piece": "m-caja-vacia",
+   "x": 2060,
+   "y": 1790,
+   "w": 30,
+   "h": 29,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw2l25el-p",
+   "piece": "m-mesa-piezas",
+   "x": 2246.5,
+   "y": 1923.5,
+   "w": 85,
+   "h": 38,
+   "rot": 90,
+   "label": ""
+  },
+  {
+   "id": "it-mw3nmmi1-0",
+   "piece": "m-estacion",
+   "x": 2125,
+   "y": 1915,
+   "w": 90,
+   "h": 66,
+   "rot": 180,
+   "label": ""
+  },
+  {
+   "id": "it-mw3nnmo3-1",
+   "piece": "m-caja-carton",
+   "x": 2280,
+   "y": 1500,
+   "w": 30,
+   "h": 24,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw3nnrk1-2",
+   "piece": "m-caja-carton",
+   "x": 2280,
+   "y": 1525,
+   "w": 30,
+   "h": 24,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw3no2cl-3",
+   "piece": "m-caja-carton",
+   "x": 2280,
+   "y": 1550,
+   "w": 30,
+   "h": 24,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw3no435-4",
+   "piece": "m-caja-carton",
+   "x": 2280,
+   "y": 1575,
+   "w": 30,
+   "h": 24,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw3no6q1-5",
+   "piece": "m-tarima",
+   "x": 2220,
+   "y": 1500,
+   "w": 30,
+   "h": 30,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw3noaqp-6",
+   "piece": "m-tarima",
+   "x": 2220,
+   "y": 1530,
+   "w": 30,
+   "h": 30,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw3noi0h-8",
+   "piece": "m-caja-carton",
+   "x": 2220,
+   "y": 1590,
+   "w": 30,
+   "h": 24,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw3now0h-a",
+   "piece": "m-caja-piezas",
+   "x": 2220,
+   "y": 1560,
+   "w": 30,
+   "h": 29,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw3npe94-b",
+   "piece": "m-tarima",
+   "x": 2180,
+   "y": 1820,
+   "w": 30,
+   "h": 30,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw3nph8y-c",
+   "piece": "m-tarima",
+   "x": 2180,
+   "y": 1790,
+   "w": 30,
+   "h": 30,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw3npkeo-d",
+   "piece": "m-caja-carton",
+   "x": 2180,
+   "y": 1765,
+   "w": 30,
+   "h": 24,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw3nplvl-e",
+   "piece": "m-caja-carton",
+   "x": 2180,
+   "y": 1740,
+   "w": 30,
+   "h": 24,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw9gblq8-5",
+   "piece": "zebra",
+   "x": 2360,
+   "y": 640,
+   "w": 32,
+   "h": 28,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw9gd3eq-8",
+   "piece": "zebra",
+   "x": 2365,
+   "y": 1265,
+   "w": 32,
+   "h": 28,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw9gdday-9",
+   "piece": "zebra",
+   "x": 2365,
+   "y": 1455,
+   "w": 32,
+   "h": 28,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw9h3t2q-g",
+   "piece": "zebra",
+   "x": 1520,
+   "y": 975,
+   "w": 32,
+   "h": 28,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw9h4lfv-h",
+   "piece": "zebra",
+   "x": 1520,
+   "y": 640,
+   "w": 32,
+   "h": 28,
+   "rot": 180,
+   "label": ""
+  },
+  {
+   "id": "it-mw9hak49-j",
+   "piece": "zebra",
+   "x": 1520,
+   "y": 1265,
+   "w": 32,
+   "h": 28,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw9he82o-n",
+   "piece": "zebra",
+   "x": 1543,
+   "y": 1437,
+   "w": 32,
+   "h": 28,
+   "rot": 90,
+   "label": ""
+  },
+  {
+   "id": "it-mw9hokwx-7",
+   "piece": "zebra",
+   "x": 1918,
+   "y": 2372,
+   "w": 32,
+   "h": 28,
+   "rot": 90,
+   "label": ""
+  },
+  {
+   "id": "it-mw9holx2-8",
+   "piece": "zebra",
+   "x": 2338,
+   "y": 2372,
+   "w": 32,
+   "h": 28,
+   "rot": 90,
+   "label": ""
+  },
+  {
+   "id": "it-mw9hrbtu-b",
+   "piece": "zebra",
+   "x": 1918,
+   "y": 2057,
+   "w": 32,
+   "h": 28,
+   "rot": 90,
+   "label": ""
+  },
+  {
+   "id": "it-mw9hriii-c",
+   "piece": "zebra",
+   "x": 1893,
+   "y": 2087,
+   "w": 32,
+   "h": 28,
+   "rot": 180,
+   "label": ""
+  },
+  {
+   "id": "it-mw9hvkkw-g",
+   "piece": "zebra",
+   "x": 1433,
+   "y": 1827,
+   "w": 32,
+   "h": 28,
+   "rot": 90,
+   "label": ""
+  },
+  {
+   "id": "it-mw9hw26a-h",
+   "piece": "zebra",
+   "x": 1410,
+   "y": 2085,
+   "w": 30,
+   "h": 28,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw9hw8l8-i",
+   "piece": "zebra",
+   "x": 1433,
+   "y": 2372,
+   "w": 32,
+   "h": 28,
+   "rot": 90,
+   "label": ""
+  },
+  {
+   "id": "it-mw9ibdak-y",
+   "piece": "zebra",
+   "x": 975,
+   "y": 2395,
+   "w": 32,
+   "h": 28,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mw9jyvng-q",
+   "piece": "m-rack-malla",
+   "x": 2545,
+   "y": 3545,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "AD21",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19,
+    "dx": 1,
+    "dy": -8
+   }
+  },
+  {
+   "id": "it-mw9kaj5u-18",
+   "piece": "almacen",
+   "x": 2185,
+   "y": 1300,
+   "w": 180,
+   "h": 100,
+   "rot": 0,
+   "label": "ALMACEN",
+   "labelStyle": {
+    "dx": -1,
+    "dy": -38
+   }
+  },
+  {
+   "id": "it-mw9kam6r-19",
+   "piece": "cuarentena",
+   "x": 2240,
+   "y": 1365,
+   "w": 125,
+   "h": 90,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwf83ykh-0",
+   "piece": "m-cnc",
+   "x": 1275,
+   "y": 2180,
+   "w": 120,
+   "h": 61,
+   "rot": 0,
+   "label": "CN164"
+  },
+  {
+   "id": "it-mwf8424v-1",
+   "piece": "m-cnc",
+   "x": 1275,
+   "y": 2260,
+   "w": 120,
+   "h": 61,
+   "rot": 0,
+   "label": "CN166"
+  },
+  {
+   "id": "it-mwfavzo6-0",
+   "piece": "m-okuma",
+   "x": 1280,
+   "y": 2475,
+   "w": 122,
+   "h": 76,
+   "rot": 180,
+   "label": "MC138"
+  },
+  {
+   "id": "it-mwfaw5vr-1",
+   "piece": "m-okuma",
+   "x": 1410,
+   "y": 2475,
+   "w": 122,
+   "h": 76,
+   "rot": 180,
+   "label": "MC139"
+  },
+  {
+   "id": "it-mwfawfqv-2",
+   "piece": "m-okuma",
+   "x": 1540,
+   "y": 2475,
+   "w": 122,
+   "h": 76,
+   "rot": 180,
+   "label": "MC140"
+  },
+  {
+   "id": "it-mwfawfqv-3",
+   "piece": "m-okuma",
+   "x": 1670,
+   "y": 2475,
+   "w": 122,
+   "h": 76,
+   "rot": 180,
+   "label": "MC141"
+  },
+  {
+   "id": "it-mwfawojc-4",
+   "piece": "m-okuma",
+   "x": 1800,
+   "y": 2475,
+   "w": 122,
+   "h": 76,
+   "rot": 180,
+   "label": "CN127"
+  },
+  {
+   "id": "it-mwfawojc-5",
+   "piece": "m-okuma",
+   "x": 1930,
+   "y": 2475,
+   "w": 122,
+   "h": 76,
+   "rot": 180,
+   "label": "MC143"
+  },
+  {
+   "id": "it-mwfawojc-6",
+   "piece": "m-okuma",
+   "x": 2060,
+   "y": 2475,
+   "w": 122,
+   "h": 76,
+   "rot": 180,
+   "label": "MC136"
+  },
+  {
+   "id": "it-mwfawojc-7",
+   "piece": "m-okuma",
+   "x": 2190,
+   "y": 2475,
+   "w": 122,
+   "h": 76,
+   "rot": 180,
+   "label": "MC137"
+  },
+  {
+   "id": "it-mwfaxoia-8",
+   "piece": "m-okuma",
+   "x": 1150,
+   "y": 2475,
+   "w": 122,
+   "h": 76,
+   "rot": 180,
+   "label": "MC145"
+  },
+  {
+   "id": "it-mwfaxu9f-9",
+   "piece": "m-okuma",
+   "x": 1020,
+   "y": 2475,
+   "w": 122,
+   "h": 76,
+   "rot": 180,
+   "label": "MC144"
+  },
+  {
+   "id": "it-mwfb1m07-a",
+   "piece": "m-rack-malla",
+   "x": 1050,
+   "y": 2645,
+   "w": 150,
+   "h": 55,
+   "rot": 0,
+   "label": "A\nB",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19
+   }
+  },
+  {
+   "id": "it-mwfb4vhi-b",
+   "piece": "m-rack-malla",
+   "x": 1050,
+   "y": 2750,
+   "w": 150,
+   "h": 55,
+   "rot": 0,
+   "label": "C\nD",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19,
+    "dx": 3,
+    "dy": 2
+   }
+  },
+  {
+   "id": "it-mwfb5lef-c",
+   "piece": "m-rack-malla",
+   "x": 1050,
+   "y": 2845,
+   "w": 150,
+   "h": 55,
+   "rot": 0,
+   "label": "E\nF",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19,
+    "dx": 3,
+    "dy": 2
+   }
+  },
+  {
+   "id": "it-mwfb5q6f-d",
+   "piece": "m-rack-malla",
+   "x": 1050,
+   "y": 2945,
+   "w": 150,
+   "h": 55,
+   "rot": 0,
+   "label": "G\nH",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19,
+    "dx": 3,
+    "dy": 2
+   }
+  },
+  {
+   "id": "it-mwfb5w0l-e",
+   "piece": "m-rack-malla",
+   "x": 1050,
+   "y": 3045,
+   "w": 150,
+   "h": 55,
+   "rot": 0,
+   "label": "I\nJ",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19,
+    "dx": 3,
+    "dy": 2
+   }
+  },
+  {
+   "id": "it-mwfb5zdz-f",
+   "piece": "m-rack-malla",
+   "x": 1050,
+   "y": 3145,
+   "w": 150,
+   "h": 55,
+   "rot": 0,
+   "label": "K\nL",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19,
+    "dx": 3,
+    "dy": 2
+   }
+  },
+  {
+   "id": "it-mwfb6312-g",
+   "piece": "m-rack-malla",
+   "x": 1050,
+   "y": 3250,
+   "w": 150,
+   "h": 55,
+   "rot": 0,
+   "label": "M",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19,
+    "dx": 0,
+    "dy": -9
+   }
+  },
+  {
+   "id": "it-mwfba8rb-n",
+   "piece": "m-rack-malla",
+   "x": 1130,
+   "y": 3370,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19,
+    "dx": 463,
+    "dy": 85
+   }
+  },
+  {
+   "id": "it-mwfbafef-o",
+   "piece": "m-rack-malla",
+   "x": 1130,
+   "y": 3530,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 19,
+    "dx": 463,
+    "dy": 85
+   }
+  },
+  {
+   "id": "it-mwfbckk8-t",
+   "piece": "zebra",
+   "x": 1434,
+   "y": 2061,
+   "w": 30,
+   "h": 28,
+   "rot": 90,
+   "label": ""
+  },
+  {
+   "id": "it-mwfbdk4m-u",
+   "piece": "m-maquina-azul",
+   "x": 1315,
+   "y": 1870,
+   "w": 80,
+   "h": 70,
+   "rot": 0,
+   "label": "LA006"
+  },
+  {
+   "id": "it-mwfbeg9n-y",
+   "piece": "m-maquina-azul",
+   "x": 1220,
+   "y": 1870,
+   "w": 80,
+   "h": 70,
+   "rot": 0,
+   "label": "LA031"
+  },
+  {
+   "id": "it-mwfbekc7-z",
+   "piece": "m-maquina-azul",
+   "x": 1125,
+   "y": 1870,
+   "w": 80,
+   "h": 70,
+   "rot": 0,
+   "label": "LA005"
+  },
+  {
+   "id": "it-mwfbekc7-10",
+   "piece": "m-maquina-azul",
+   "x": 1030,
+   "y": 1870,
+   "w": 80,
+   "h": 70,
+   "rot": 0,
+   "label": "LA004"
+  },
+  {
+   "id": "it-mwfbepd4-11",
+   "piece": "m-maquina-azul",
+   "x": 1315,
+   "y": 1965,
+   "w": 80,
+   "h": 70,
+   "rot": 0,
+   "label": "LA018"
+  },
+  {
+   "id": "it-mwfbepd4-12",
+   "piece": "m-maquina-azul",
+   "x": 1220,
+   "y": 1965,
+   "w": 80,
+   "h": 70,
+   "rot": 0,
+   "label": "LA022"
+  },
+  {
+   "id": "it-mwfbepd4-13",
+   "piece": "m-maquina-azul",
+   "x": 1125,
+   "y": 1965,
+   "w": 80,
+   "h": 70,
+   "rot": 0,
+   "label": "LA021"
+  },
+  {
+   "id": "it-mwfbepd4-14",
+   "piece": "m-maquina-azul",
+   "x": 1030,
+   "y": 1965,
+   "w": 80,
+   "h": 70,
+   "rot": 0,
+   "label": "LA013"
+  },
+  {
+   "id": "it-mwfbrq1l-1e",
+   "piece": "m-caja-piezas",
+   "x": 990,
+   "y": 1770,
+   "w": 30,
+   "h": 29,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwfbrtwi-1f",
+   "piece": "m-tarima",
+   "x": 990,
+   "y": 1740,
+   "w": 30,
+   "h": 30,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwfbrx9l-1g",
+   "piece": "m-tarima",
+   "x": 1020,
+   "y": 1740,
+   "w": 30,
+   "h": 30,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwfbryux-1h",
+   "piece": "m-tarima",
+   "x": 1050,
+   "y": 1740,
+   "w": 30,
+   "h": 30,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwfbs0oq-1i",
+   "piece": "m-caja-piezas",
+   "x": 1020,
+   "y": 1770,
+   "w": 30,
+   "h": 29,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwfbs1s7-1j",
+   "piece": "m-caja-piezas",
+   "x": 1050,
+   "y": 1770,
+   "w": 30,
+   "h": 29,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwfbs4q0-1k",
+   "piece": "m-caja-piezas",
+   "x": 1080,
+   "y": 1740,
+   "w": 30,
+   "h": 29,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwfbs6ga-1l",
+   "piece": "m-caja-piezas",
+   "x": 1080,
+   "y": 1770,
+   "w": 30,
+   "h": 29,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwfbsfqv-1o",
+   "piece": "m-caja-piezas",
+   "x": 1080,
+   "y": 1710,
+   "w": 30,
+   "h": 29,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwfbsik8-1q",
+   "piece": "m-caja-piezas",
+   "x": 1050,
+   "y": 1710,
+   "w": 30,
+   "h": 29,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwkzmxg3-0",
+   "piece": "m-rack-malla",
+   "x": 1350,
+   "y": 3530,
+   "w": 220,
+   "h": 55,
+   "rot": 0,
+   "label": "MOLDES",
+   "labelStyle": {
+    "color": "#ffffff",
+    "bg": null,
+    "border": null,
+    "size": 40,
+    "dx": 101,
+    "dy": 3
+   }
+  },
+  {
+   "id": "it-mwkzxskz-4",
+   "piece": "m-maquina-azul",
+   "x": 2245,
+   "y": 2285,
+   "w": 75,
+   "h": 73,
+   "rot": 0,
+   "label": "LT 011",
+   "labelStyle": {
+    "dx": -1,
+    "dy": 0
+   }
+  },
+  {
+   "id": "it-mwkzy12r-5",
+   "piece": "m-torno",
+   "x": 2085,
+   "y": 2290,
+   "w": 140,
+   "h": 67,
+   "rot": 0,
+   "label": "DT016"
+  },
+  {
+   "id": "it-mwkzycv7-8",
+   "piece": "m-maquina-azul",
+   "x": 1980,
+   "y": 2210,
+   "w": 75,
+   "h": 73,
+   "rot": 0,
+   "label": "LT 005"
+  },
+  {
+   "id": "it-mwkzzf0r-a",
+   "piece": "m-estacion-fixture",
+   "x": 2250,
+   "y": 2140,
+   "w": 65,
+   "h": 70,
+   "rot": 0,
+   "label": "DL 043"
+  },
+  {
+   "id": "it-mwl004f7-f",
+   "piece": "m-estacion-fixture",
+   "x": 2170,
+   "y": 2210,
+   "w": 65,
+   "h": 70,
+   "rot": 0,
+   "label": "DR 058"
+  },
+  {
+   "id": "it-mwl009ub-g",
+   "piece": "m-taladro",
+   "x": 2095,
+   "y": 2160,
+   "w": 36,
+   "h": 116,
+   "rot": 0,
+   "label": "DR 065"
+  },
+  {
+   "id": "it-mwl01j7n-h",
+   "piece": "m-estacion-fixture",
+   "x": 1980,
+   "y": 2140,
+   "w": 75,
+   "h": 65,
+   "rot": 0,
+   "label": "DT 014",
+   "labelStyle": {
+    "dx": 1,
+    "dy": 0
+   }
+  },
+  {
+   "id": "it-mwl01v7n-i",
+   "piece": "m-estacion-fixture",
+   "x": 1980,
+   "y": 2290,
+   "w": 75,
+   "h": 65,
+   "rot": 0,
+   "label": "DT 044"
+  },
+  {
+   "id": "it-mwl02pzn-j",
+   "piece": "m-maquina-azul",
+   "x": 2170,
+   "y": 2140,
+   "w": 65,
+   "h": 65,
+   "rot": 0,
+   "label": "LT 013",
+   "labelStyle": {
+    "dx": 0,
+    "dy": 7
+   }
+  },
+  {
+   "id": "it-mwl03nfm-k",
+   "piece": "m-maquina-azul",
+   "x": 2250,
+   "y": 2210,
+   "w": 65,
+   "h": 65,
+   "rot": 0,
+   "label": "LT 014",
+   "labelStyle": {
+    "dx": 0,
+    "dy": 7
+   }
+  },
+  {
+   "id": "it-mwl0iz3z-s",
+   "piece": "m-mesa-piezas",
+   "x": 1091.5,
+   "y": 1643.5,
+   "w": 90,
+   "h": 43,
+   "rot": 270,
+   "label": ""
+  },
+  {
+   "id": "it-mwl1gicq-0",
+   "piece": "m-maquina-azul",
+   "x": 1340,
+   "y": 1725,
+   "w": 75,
+   "h": 73,
+   "rot": 0,
+   "label": "LA 001"
+  },
+  {
+   "id": "it-mwl1gleh-1",
+   "piece": "m-maquina-azul",
+   "x": 1240,
+   "y": 1725,
+   "w": 75,
+   "h": 73,
+   "rot": 0,
+   "label": "LA 012"
+  },
+  {
+   "id": "it-mwl1goxl-2",
+   "piece": "m-maquina-azul",
+   "x": 1140,
+   "y": 1725,
+   "w": 75,
+   "h": 73,
+   "rot": 0,
+   "label": "LA 003"
+  },
+  {
+   "id": "it-mwl5ckcb-3",
+   "piece": "m-tarima",
+   "x": 830,
+   "y": 2505,
+   "w": 30,
+   "h": 30,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5cn2k-4",
+   "piece": "m-tarima",
+   "x": 830,
+   "y": 2535,
+   "w": 30,
+   "h": 30,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5coxn-5",
+   "piece": "m-tarima",
+   "x": 830,
+   "y": 2565,
+   "w": 30,
+   "h": 30,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5d0gb-6",
+   "piece": "m-tarima",
+   "x": 860,
+   "y": 2505,
+   "w": 30,
+   "h": 30,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5d0gb-7",
+   "piece": "m-tarima",
+   "x": 860,
+   "y": 2535,
+   "w": 30,
+   "h": 30,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5d0gb-8",
+   "piece": "m-tarima",
+   "x": 860,
+   "y": 2565,
+   "w": 30,
+   "h": 30,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5d54j-9",
+   "piece": "m-caja-carton",
+   "x": 830,
+   "y": 2585,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5dd0b-a",
+   "piece": "m-caja-carton",
+   "x": 840,
+   "y": 2585,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5dj23-c",
+   "piece": "m-caja-carton",
+   "x": 830,
+   "y": 2575,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5dkrf-d",
+   "piece": "m-caja-carton",
+   "x": 840,
+   "y": 2575,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5dlxn-e",
+   "piece": "m-caja-carton",
+   "x": 840,
+   "y": 2565,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5dn4b-f",
+   "piece": "m-caja-carton",
+   "x": 830,
+   "y": 2565,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5doff-g",
+   "piece": "m-caja-carton",
+   "x": 830,
+   "y": 2555,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5dpjg-h",
+   "piece": "m-caja-carton",
+   "x": 830,
+   "y": 2545,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5dtl7-i",
+   "piece": "m-caja-carton",
+   "x": 860,
+   "y": 2575,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5dux7-j",
+   "piece": "m-caja-carton",
+   "x": 860,
+   "y": 2585,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5dvx7-k",
+   "piece": "m-caja-carton",
+   "x": 870,
+   "y": 2585,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5dwx7-l",
+   "piece": "m-caja-carton",
+   "x": 870,
+   "y": 2575,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5dywr-m",
+   "piece": "m-caja-carton",
+   "x": 880,
+   "y": 2585,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5dzuj-n",
+   "piece": "m-caja-carton",
+   "x": 880,
+   "y": 2575,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5e157-o",
+   "piece": "m-caja-carton",
+   "x": 860,
+   "y": 2565,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5e2y4-p",
+   "piece": "m-caja-carton",
+   "x": 870,
+   "y": 2565,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5e47f-q",
+   "piece": "m-caja-carton",
+   "x": 880,
+   "y": 2565,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5e6jf-r",
+   "piece": "m-caja-carton",
+   "x": 840,
+   "y": 2555,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5e7l7-s",
+   "piece": "m-caja-carton",
+   "x": 840,
+   "y": 2555,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5eawb-t",
+   "piece": "m-caja-carton",
+   "x": 850,
+   "y": 2565,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5ebwb-u",
+   "piece": "m-caja-carton",
+   "x": 850,
+   "y": 2575,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5ej3v-v",
+   "piece": "m-caja-carton",
+   "x": 870,
+   "y": 2555,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5ek3f-w",
+   "piece": "m-caja-carton",
+   "x": 880,
+   "y": 2555,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5ekvf-x",
+   "piece": "m-caja-carton",
+   "x": 870,
+   "y": 2545,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5em4b-y",
+   "piece": "m-caja-carton",
+   "x": 870,
+   "y": 2535,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5enl7-z",
+   "piece": "m-caja-carton",
+   "x": 880,
+   "y": 2545,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5eq6j-10",
+   "piece": "m-caja-carton",
+   "x": 870,
+   "y": 2525,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5er3g-11",
+   "piece": "m-caja-carton",
+   "x": 870,
+   "y": 2515,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5esbv-12",
+   "piece": "m-caja-carton",
+   "x": 880,
+   "y": 2525,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5esyj-13",
+   "piece": "m-caja-carton",
+   "x": 880,
+   "y": 2535,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5ew6z-14",
+   "piece": "m-caja-carton",
+   "x": 850,
+   "y": 2585,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5f06z-15",
+   "piece": "m-caja-piezas",
+   "x": 830,
+   "y": 2505,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5fe63-16",
+   "piece": "m-caja-piezas",
+   "x": 840,
+   "y": 2505,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5ff7g-17",
+   "piece": "m-caja-piezas",
+   "x": 850,
+   "y": 2505,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5fg63-18",
+   "piece": "m-caja-piezas",
+   "x": 830,
+   "y": 2515,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5fh5n-19",
+   "piece": "m-caja-piezas",
+   "x": 840,
+   "y": 2515,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5fi23-1a",
+   "piece": "m-caja-piezas",
+   "x": 850,
+   "y": 2515,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5fiyz-1b",
+   "piece": "m-caja-piezas",
+   "x": 830,
+   "y": 2525,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5fkdo-1c",
+   "piece": "m-caja-piezas",
+   "x": 840,
+   "y": 2525,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5fli3-1d",
+   "piece": "m-caja-piezas",
+   "x": 850,
+   "y": 2525,
+   "w": 10,
+   "h": 10,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5ftxf-1e",
+   "piece": "m-tarima",
+   "x": 890,
+   "y": 2505,
+   "w": 30,
+   "h": 30,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5fwm3-1f",
+   "piece": "m-tarima",
+   "x": 890,
+   "y": 2535,
+   "w": 30,
+   "h": 30,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5fxy3-1g",
+   "piece": "m-tarima",
+   "x": 890,
+   "y": 2565,
+   "w": 30,
+   "h": 30,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5j1zf-1h",
+   "piece": "m-okuma",
+   "x": 1980,
+   "y": 1980,
+   "w": 122,
+   "h": 76,
+   "rot": 180,
+   "label": "MC 160"
+  },
+  {
+   "id": "it-mwl5khq3-1i",
+   "piece": "m-caja-carton",
+   "x": 815,
+   "y": 2400,
+   "w": 20,
+   "h": 20,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5kudn-1j",
+   "piece": "m-caja-carton",
+   "x": 870,
+   "y": 2400,
+   "w": 20,
+   "h": 20,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5lbob-1k",
+   "piece": "m-caja-carton",
+   "x": 890,
+   "y": 2565,
+   "w": 15,
+   "h": 15,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5lk58-1l",
+   "piece": "m-caja-carton",
+   "x": 905,
+   "y": 2565,
+   "w": 15,
+   "h": 15,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5llh8-1m",
+   "piece": "m-caja-carton",
+   "x": 890,
+   "y": 2580,
+   "w": 15,
+   "h": 15,
+   "rot": 0,
+   "label": ""
+  },
+  {
+   "id": "it-mwl5lncb-1n",
+   "piece": "m-caja-carton",
+   "x": 905,
+   "y": 2580,
+   "w": 15,
+   "h": 15,
+   "rot": 0,
+   "label": ""
+  }
+ ],
+ "paths": [
+  {
+   "id": "p-mw0xpr6r-1",
+   "kind": "walk",
+   "points": [
+    {
+     "x": 2180,
+     "y": 1505
+    },
+    {
+     "x": 2180,
+     "y": 1620
+    },
+    {
+     "x": 1995,
+     "y": 1620
+    },
+    {
+     "x": 1995,
+     "y": 1815
+    },
+    {
+     "x": 990,
+     "y": 1815
+    }
+   ]
+  },
+  {
+   "id": "p-mw0ykl48-0",
+   "kind": "wall",
+   "points": [
+    {
+     "x": 1445,
+     "y": 1610
+    },
+    {
+     "x": 1150,
+     "y": 1610
+    }
+   ]
+  },
+  {
+   "id": "p-mw0yv9ey-d",
+   "kind": "wall",
+   "points": [
+    {
+     "x": 2320,
+     "y": 1500
+    },
+    {
+     "x": 2320,
+     "y": 1935
+    }
+   ]
+  },
+  {
+   "id": "p-mw0z35t8-q",
+   "kind": "wall",
+   "points": [
+    {
+     "x": 2410,
+     "y": 2490
+    },
+    {
+     "x": 2675,
+     "y": 2490
+    }
+   ]
+  },
+  {
+   "id": "p-mw0zaoa4-u",
+   "kind": "walk",
+   "points": [
+    {
+     "x": 1935,
+     "y": 1840
+    },
+    {
+     "x": 1935,
+     "y": 2360
+    }
+   ]
+  },
+  {
+   "id": "p-mw0zbi1o-v",
+   "kind": "walk",
+   "points": [
+    {
+     "x": 2335,
+     "y": 2410
+    },
+    {
+     "x": 990,
+     "y": 2410
+    }
+   ]
+  },
+  {
+   "id": "p-mw14hom5-19",
+   "kind": "forklift",
+   "points": [
+    {
+     "x": 2345,
+     "y": 1120
+    },
+    {
+     "x": 1335,
+     "y": 1120
+    }
+   ]
+  },
+  {
+   "id": "p-mw14ipyk-1d",
+   "kind": "forklift",
+   "points": [
+    {
+     "x": 2345,
+     "y": 960
+    },
+    {
+     "x": 1355,
+     "y": 960
+    }
+   ]
+  },
+  {
+   "id": "p-mw153jdp-f",
+   "kind": "building",
+   "points": [
+    {
+     "x": 675,
+     "y": 2635
+    },
+    {
+     "x": 925,
+     "y": 2635
+    },
+    {
+     "x": 930,
+     "y": 3450
+    },
+    {
+     "x": 670,
+     "y": 3450
+    }
+   ],
+   "fill": "#64748b",
+   "stroke": "#1e293b",
+   "opacity": 0.85,
+   "nameColor": "#ffffff",
+   "nameSize": 37,
+   "name": "ZINC",
+   "above": false
+  },
+  {
+   "id": "p-mw2kxliu-e",
+   "kind": "building",
+   "points": [
+    {
+     "x": 2220,
+     "y": 1660
+    },
+    {
+     "x": 2220,
+     "y": 1985
+    },
+    {
+     "x": 2310,
+     "y": 1985
+    },
+    {
+     "x": 2310,
+     "y": 1500
+    },
+    {
+     "x": 2220,
+     "y": 1500
+    }
+   ],
+   "fill": "#1d4ed8",
+   "stroke": "#1e293b",
+   "opacity": 0.85,
+   "nameColor": "#ffffff",
+   "nameSize": 15,
+   "name": "MATERIAL \nPINTADO"
+  },
+  {
+   "id": "p-mw2kykyu-f",
+   "kind": "building",
+   "points": [
+    {
+     "x": 2220,
+     "y": 1655
+    },
+    {
+     "x": 2035,
+     "y": 1655
+    },
+    {
+     "x": 2035,
+     "y": 1870
+    },
+    {
+     "x": 2115,
+     "y": 1870
+    },
+    {
+     "x": 2115,
+     "y": 1985
+    },
+    {
+     "x": 2220,
+     "y": 1985
+    }
+   ],
+   "fill": "#64748b",
+   "stroke": "#1e293b",
+   "opacity": 0.85,
+   "nameColor": "#ffffff",
+   "nameSize": 22,
+   "name": "MATERIAL \nSIN \nPINTAR\n\n\n\n\n\n\n\n\n"
+  },
+  {
+   "id": "p-mw2lenay-0",
+   "kind": "railing",
+   "points": [
+    {
+     "x": 2210,
+     "y": 1500
+    },
+    {
+     "x": 2210,
+     "y": 1645
+    },
+    {
+     "x": 2025,
+     "y": 1645
+    },
+    {
+     "x": 2025,
+     "y": 1855
+    }
+   ]
+  },
+  {
+   "id": "p-mw2lf4mi-1",
+   "kind": "railing",
+   "points": [
+    {
+     "x": 2335,
+     "y": 2430
+    },
+    {
+     "x": 2335,
+     "y": 2600
+    }
+   ]
+  },
+  {
+   "id": "p-mw2lfbiz-2",
+   "kind": "railing",
+   "points": [
+    {
+     "x": 2415,
+     "y": 2605
+    },
+    {
+     "x": 2670,
+     "y": 2605
+    }
+   ]
+  },
+  {
+   "id": "p-mw2lgkai-4",
+   "kind": "fence",
+   "points": [
+    {
+     "x": 2315,
+     "y": 2595
+    },
+    {
+     "x": 1030,
+     "y": 2595
+    }
+   ]
+  },
+  {
+   "id": "p-mw2lgt8q-5",
+   "kind": "fence",
+   "points": [
+    {
+     "x": 1025,
+     "y": 2615
+    },
+    {
+     "x": 1025,
+     "y": 3340
+    },
+    {
+     "x": 2020,
+     "y": 3340
+    },
+    {
+     "x": 2055,
+     "y": 3370
+    },
+    {
+     "x": 2050,
+     "y": 3605
+    }
+   ]
+  },
+  {
+   "id": "p-mw2liuvu-8",
+   "kind": "railing",
+   "points": [
+    {
+     "x": 2335,
+     "y": 2140
+    },
+    {
+     "x": 2335,
+     "y": 2365
+    }
+   ]
+  },
+  {
+   "id": "p-mw3n55ck-b",
+   "kind": "railing",
+   "points": [
+    {
+     "x": 2215,
+     "y": 1655
+    },
+    {
+     "x": 2215,
+     "y": 1850
+    }
+   ]
+  },
+  {
+   "id": "p-mw3nvfxd-f",
+   "kind": "building",
+   "points": [
+    {
+     "x": 1110,
+     "y": 1615
+    },
+    {
+     "x": 1465,
+     "y": 1615
+    },
+    {
+     "x": 1465,
+     "y": 1720
+    },
+    {
+     "x": 1110,
+     "y": 1720
+    }
+   ],
+   "fill": "#64748b",
+   "stroke": "#1e293b",
+   "opacity": 0.85,
+   "nameColor": "#ffffff",
+   "nameSize": 22,
+   "name": ""
+  },
+  {
+   "id": "p-mw9gbb1v-4",
+   "kind": "walk",
+   "points": [
+    {
+     "x": 2400,
+     "y": 655
+    },
+    {
+     "x": 2400,
+     "y": 1470
+    }
+   ]
+  },
+  {
+   "id": "p-mw9gcuof-6",
+   "kind": "railing",
+   "points": [
+    {
+     "x": 2390,
+     "y": 1015
+    },
+    {
+     "x": 2390,
+     "y": 1260
+    }
+   ]
+  },
+  {
+   "id": "p-mw9gczj6-7",
+   "kind": "railing",
+   "points": [
+    {
+     "x": 2390,
+     "y": 1300
+    },
+    {
+     "x": 2390,
+     "y": 1455
+    }
+   ]
+  },
+  {
+   "id": "p-mw9gewqf-b",
+   "kind": "walk",
+   "points": [
+    {
+     "x": 2350,
+     "y": 990
+    },
+    {
+     "x": 1330,
+     "y": 990
+    }
+   ]
+  },
+  {
+   "id": "p-mw9h0wio-e",
+   "kind": "walk",
+   "points": [
+    {
+     "x": 2375,
+     "y": 1280
+    },
+    {
+     "x": 1415,
+     "y": 1280
+    }
+   ]
+  },
+  {
+   "id": "p-mw9h6vjh-i",
+   "kind": "walk",
+   "points": [
+    {
+     "x": 1560,
+     "y": 680
+    },
+    {
+     "x": 1560,
+     "y": 1475
+    }
+   ]
+  },
+  {
+   "id": "p-mw9hct56-k",
+   "kind": "walk",
+   "points": [
+    {
+     "x": 2375,
+     "y": 1470
+    },
+    {
+     "x": 2180,
+     "y": 1470
+    },
+    {
+     "x": 2180,
+     "y": 1620
+    }
+   ]
+  },
+  {
+   "id": "p-mw9hduem-m",
+   "kind": "walk",
+   "points": [
+    {
+     "x": 2155,
+     "y": 1480
+    },
+    {
+     "x": 1155,
+     "y": 1480
+    }
+   ]
+  },
+  {
+   "id": "p-mw9hkhs1-4",
+   "kind": "walk",
+   "points": [
+    {
+     "x": 2400,
+     "y": 655
+    },
+    {
+     "x": 1190,
+     "y": 655
+    }
+   ]
+  },
+  {
+   "id": "p-mw9hmbwk-5",
+   "kind": "walk",
+   "points": [
+    {
+     "x": 2355,
+     "y": 2125
+    },
+    {
+     "x": 2355,
+     "y": 2595
+    }
+   ]
+  },
+  {
+   "id": "p-mw9hqrm8-a",
+   "kind": "walk",
+   "points": [
+    {
+     "x": 990,
+     "y": 2100
+    },
+    {
+     "x": 2515,
+     "y": 2100
+    },
+    {
+     "x": 2515,
+     "y": 1930
+    }
+   ]
+  },
+  {
+   "id": "p-mw9hvi6i-f",
+   "kind": "walk",
+   "points": [
+    {
+     "x": 1450,
+     "y": 1760
+    },
+    {
+     "x": 1450,
+     "y": 2385
+    }
+   ]
+  },
+  {
+   "id": "p-mw9hz0bq-k",
+   "kind": "wall",
+   "points": [
+    {
+     "x": 2405,
+     "y": 1510
+    },
+    {
+     "x": 2525,
+     "y": 1510
+    }
+   ]
+  },
+  {
+   "id": "p-mw9hz5km-l",
+   "kind": "wall",
+   "points": [
+    {
+     "x": 2530,
+     "y": 1400
+    },
+    {
+     "x": 2440,
+     "y": 1400
+    },
+    {
+     "x": 2440,
+     "y": 955
+    },
+    {
+     "x": 2530,
+     "y": 955
+    }
+   ]
+  },
+  {
+   "id": "p-mw9hzasm-m",
+   "kind": "wall",
+   "points": [
+    {
+     "x": 2075,
+     "y": 490
+    },
+    {
+     "x": 2440,
+     "y": 490
+    },
+    {
+     "x": 2440,
+     "y": 845
+    },
+    {
+     "x": 2515,
+     "y": 845
+    }
+   ]
+  },
+  {
+   "id": "p-mw9i6gzh-o",
+   "kind": "forklift",
+   "points": [
+    {
+     "x": 2030,
+     "y": 530
+    },
+    {
+     "x": 2030,
+     "y": 630
+    },
+    {
+     "x": 1880,
+     "y": 630
+    },
+    {
+     "x": 1880,
+     "y": 605
+    },
+    {
+     "x": 1880,
+     "y": 630
+    },
+    {
+     "x": 1740,
+     "y": 630
+    },
+    {
+     "x": 1740,
+     "y": 600
+    },
+    {
+     "x": 1740,
+     "y": 630
+    },
+    {
+     "x": 1620,
+     "y": 630
+    },
+    {
+     "x": 1620,
+     "y": 605
+    },
+    {
+     "x": 1620,
+     "y": 630
+    },
+    {
+     "x": 1465,
+     "y": 630
+    },
+    {
+     "x": 1465,
+     "y": 600
+    },
+    {
+     "x": 1465,
+     "y": 630
+    },
+    {
+     "x": 1330,
+     "y": 630
+    },
+    {
+     "x": 1330,
+     "y": 595
+    },
+    {
+     "x": 1330,
+     "y": 630
+    },
+    {
+     "x": 2150,
+     "y": 630
+    },
+    {
+     "x": 2150,
+     "y": 600
+    },
+    {
+     "x": 2150,
+     "y": 630
+    },
+    {
+     "x": 2280,
+     "y": 630
+    },
+    {
+     "x": 2280,
+     "y": 605
+    },
+    {
+     "x": 2280,
+     "y": 630
+    },
+    {
+     "x": 2380,
+     "y": 630
+    },
+    {
+     "x": 2380,
+     "y": 965
+    },
+    {
+     "x": 1295,
+     "y": 965
+    },
+    {
+     "x": 1535,
+     "y": 965
+    },
+    {
+     "x": 1535,
+     "y": 630
+    }
+   ]
+  },
+  {
+   "id": "p-mw9i7bsu-p",
+   "kind": "forklift",
+   "points": [
+    {
+     "x": 1535,
+     "y": 965
+    },
+    {
+     "x": 1535,
+     "y": 1120
+    },
+    {
+     "x": 1325,
+     "y": 1120
+    },
+    {
+     "x": 2380,
+     "y": 1120
+    },
+    {
+     "x": 2380,
+     "y": 940
+    },
+    {
+     "x": 2380,
+     "y": 1255
+    },
+    {
+     "x": 1420,
+     "y": 1255
+    },
+    {
+     "x": 1530,
+     "y": 1255
+    },
+    {
+     "x": 1530,
+     "y": 1125
+    },
+    {
+     "x": 1530,
+     "y": 1460
+    },
+    {
+     "x": 1190,
+     "y": 1460
+    },
+    {
+     "x": 1190,
+     "y": 1260
+    },
+    {
+     "x": 1190,
+     "y": 1460
+    },
+    {
+     "x": 2165,
+     "y": 1460
+    },
+    {
+     "x": 2380,
+     "y": 1460
+    },
+    {
+     "x": 2380,
+     "y": 1245
+    }
+   ]
+  },
+  {
+   "id": "p-mw9i7qvj-q",
+   "kind": "forklift",
+   "points": [
+    {
+     "x": 2380,
+     "y": 1450
+    },
+    {
+     "x": 2380,
+     "y": 2075
+    },
+    {
+     "x": 2380,
+     "y": 1835
+    },
+    {
+     "x": 2430,
+     "y": 1835
+    },
+    {
+     "x": 2375,
+     "y": 1835
+    },
+    {
+     "x": 2375,
+     "y": 1740
+    },
+    {
+     "x": 2470,
+     "y": 1740
+    },
+    {
+     "x": 2380,
+     "y": 1740
+    },
+    {
+     "x": 2380,
+     "y": 1655
+    },
+    {
+     "x": 2470,
+     "y": 1655
+    },
+    {
+     "x": 2380,
+     "y": 1655
+    },
+    {
+     "x": 2380,
+     "y": 1580
+    },
+    {
+     "x": 2490,
+     "y": 1580
+    },
+    {
+     "x": 2385,
+     "y": 1580
+    }
+   ]
+  },
+  {
+   "id": "p-mw9i8djz-r",
+   "kind": "forklift",
+   "points": [
+    {
+     "x": 2380,
+     "y": 2070
+    },
+    {
+     "x": 1905,
+     "y": 2070
+    },
+    {
+     "x": 1905,
+     "y": 1840
+    },
+    {
+     "x": 980,
+     "y": 1840
+    },
+    {
+     "x": 1905,
+     "y": 1840
+    },
+    {
+     "x": 1905,
+     "y": 1980
+    },
+    {
+     "x": 2110,
+     "y": 1980
+    },
+    {
+     "x": 2110,
+     "y": 1795
+    }
+   ]
+  },
+  {
+   "id": "p-mw9i8iov-s",
+   "kind": "forklift",
+   "points": [
+    {
+     "x": 2265,
+     "y": 1460
+    },
+    {
+     "x": 2265,
+     "y": 1615
+    }
+   ]
+  },
+  {
+   "id": "p-mw9i91ek-t",
+   "kind": "forklift",
+   "points": [
+    {
+     "x": 1425,
+     "y": 1835
+    },
+    {
+     "x": 1425,
+     "y": 2075
+    },
+    {
+     "x": 975,
+     "y": 2075
+    },
+    {
+     "x": 1915,
+     "y": 2075
+    },
+    {
+     "x": 1425,
+     "y": 2075
+    },
+    {
+     "x": 1425,
+     "y": 2385
+    },
+    {
+     "x": 975,
+     "y": 2385
+    },
+    {
+     "x": 2380,
+     "y": 2385
+    },
+    {
+     "x": 2380,
+     "y": 2065
+    }
+   ]
+  },
+  {
+   "id": "p-mw9i9434-u",
+   "kind": "forklift",
+   "points": [
+    {
+     "x": 1905,
+     "y": 2075
+    },
+    {
+     "x": 1905,
+     "y": 2380
+    }
+   ]
+  },
+  {
+   "id": "p-mw9iyjit-0",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1965,
+     "y": 2135
+    },
+    {
+     "x": 2320,
+     "y": 2135
+    },
+    {
+     "x": 2320,
+     "y": 2365
+    },
+    {
+     "x": 1965,
+     "y": 2365
+    },
+    {
+     "x": 1965,
+     "y": 2135
+    }
+   ]
+  },
+  {
+   "id": "p-mw9iz147-1",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1480,
+     "y": 2135
+    },
+    {
+     "x": 1890,
+     "y": 2135
+    },
+    {
+     "x": 1890,
+     "y": 2365
+    },
+    {
+     "x": 1480,
+     "y": 2365
+    },
+    {
+     "x": 1480,
+     "y": 2135
+    }
+   ]
+  },
+  {
+   "id": "p-mw9izri8-2",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1020,
+     "y": 2135
+    },
+    {
+     "x": 1400,
+     "y": 2135
+    },
+    {
+     "x": 1400,
+     "y": 2365
+    },
+    {
+     "x": 1020,
+     "y": 2365
+    },
+    {
+     "x": 1020,
+     "y": 2135
+    }
+   ]
+  },
+  {
+   "id": "p-mw9j3slz-5",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1475,
+     "y": 1865
+    },
+    {
+     "x": 1890,
+     "y": 1865
+    },
+    {
+     "x": 1890,
+     "y": 2055
+    },
+    {
+     "x": 1475,
+     "y": 2055
+    },
+    {
+     "x": 1475,
+     "y": 1865
+    }
+   ]
+  },
+  {
+   "id": "p-mw9j97ny-7",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1575,
+     "y": 1310
+    },
+    {
+     "x": 2200,
+     "y": 1310
+    }
+   ]
+  },
+  {
+   "id": "p-mw9j9cw4-8",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1575,
+     "y": 1425
+    },
+    {
+     "x": 2240,
+     "y": 1425
+    }
+   ]
+  },
+  {
+   "id": "p-mw9j9oxc-9",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1520,
+     "y": 1425
+    },
+    {
+     "x": 1250,
+     "y": 1425
+    },
+    {
+     "x": 1250,
+     "y": 1310
+    },
+    {
+     "x": 1520,
+     "y": 1310
+    }
+   ]
+  },
+  {
+   "id": "p-mw9ja6f1-a",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1580,
+     "y": 1135
+    },
+    {
+     "x": 2255,
+     "y": 1135
+    },
+    {
+     "x": 2255,
+     "y": 1240
+    },
+    {
+     "x": 1580,
+     "y": 1240
+    }
+   ]
+  },
+  {
+   "id": "p-mw9jaf88-b",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1520,
+     "y": 1135
+    },
+    {
+     "x": 1395,
+     "y": 1135
+    },
+    {
+     "x": 1395,
+     "y": 1240
+    },
+    {
+     "x": 1520,
+     "y": 1240
+    }
+   ]
+  },
+  {
+   "id": "p-mw9jobcz-c",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1965,
+     "y": 1500
+    },
+    {
+     "x": 1135,
+     "y": 1500
+    },
+    {
+     "x": 1135,
+     "y": 1610
+    },
+    {
+     "x": 1150,
+     "y": 1610
+    }
+   ]
+  },
+  {
+   "id": "p-mw9jp45k-d",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1965,
+     "y": 1500
+    },
+    {
+     "x": 1965,
+     "y": 1600
+    },
+    {
+     "x": 2160,
+     "y": 1600
+    },
+    {
+     "x": 2160,
+     "y": 1500
+    }
+   ]
+  },
+  {
+   "id": "p-mw9jqhii-e",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1575,
+     "y": 795
+    },
+    {
+     "x": 2180,
+     "y": 795
+    },
+    {
+     "x": 2180,
+     "y": 855
+    }
+   ]
+  },
+  {
+   "id": "p-mw9jqu9l-f",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1585,
+     "y": 845
+    },
+    {
+     "x": 2105,
+     "y": 845
+    },
+    {
+     "x": 2105,
+     "y": 950
+    },
+    {
+     "x": 1575,
+     "y": 950
+    },
+    {
+     "x": 1575,
+     "y": 845
+    },
+    {
+     "x": 1615,
+     "y": 845
+    }
+   ]
+  },
+  {
+   "id": "p-mw9jrr67-g",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1390,
+     "y": 850
+    },
+    {
+     "x": 1390,
+     "y": 950
+    },
+    {
+     "x": 1525,
+     "y": 950
+    },
+    {
+     "x": 1525,
+     "y": 850
+    },
+    {
+     "x": 1390,
+     "y": 850
+    }
+   ]
+  },
+  {
+   "id": "p-mw9js6d0-h",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1305,
+     "y": 950
+    },
+    {
+     "x": 1305,
+     "y": 770
+    },
+    {
+     "x": 1525,
+     "y": 770
+    }
+   ]
+  },
+  {
+   "id": "p-mw9jsln7-j",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1295,
+     "y": 1100
+    },
+    {
+     "x": 1525,
+     "y": 1100
+    },
+    {
+     "x": 1525,
+     "y": 1005
+    }
+   ]
+  },
+  {
+   "id": "p-mw9jtd8j-k",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2620,
+     "y": 1530
+    },
+    {
+     "x": 2395,
+     "y": 1530
+    },
+    {
+     "x": 2395,
+     "y": 1875
+    },
+    {
+     "x": 2625,
+     "y": 1875
+    }
+   ]
+  },
+  {
+   "id": "p-mw9jx4ng-n",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2690,
+     "y": 2640
+    },
+    {
+     "x": 2690,
+     "y": 3255
+    },
+    {
+     "x": 2765,
+     "y": 3255
+    },
+    {
+     "x": 2765,
+     "y": 2640
+    },
+    {
+     "x": 2690,
+     "y": 2640
+    }
+   ]
+  },
+  {
+   "id": "p-mw9jzc2e-r",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2710,
+     "y": 2595
+    },
+    {
+     "x": 2920,
+     "y": 2595
+    },
+    {
+     "x": 2920,
+     "y": 3535
+    },
+    {
+     "x": 2535,
+     "y": 3535
+    },
+    {
+     "x": 2535,
+     "y": 3610
+    }
+   ]
+  },
+  {
+   "id": "p-mw9k0vgx-s",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2080,
+     "y": 2640
+    },
+    {
+     "x": 1045,
+     "y": 2640
+    },
+    {
+     "x": 1045,
+     "y": 2705
+    },
+    {
+     "x": 2080,
+     "y": 2705
+    },
+    {
+     "x": 2080,
+     "y": 2640
+    }
+   ]
+  },
+  {
+   "id": "p-mw9k500c-14",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2330,
+     "y": 670
+    },
+    {
+     "x": 2330,
+     "y": 850
+    }
+   ]
+  },
+  {
+   "id": "p-mw9k5hxy-15",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2080,
+     "y": 490
+    },
+    {
+     "x": 2080,
+     "y": 605
+    },
+    {
+     "x": 2435,
+     "y": 605
+    }
+   ]
+  },
+  {
+   "id": "p-mw9k5pnj-16",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1950,
+     "y": 490
+    },
+    {
+     "x": 1950,
+     "y": 605
+    },
+    {
+     "x": 1420,
+     "y": 605
+    }
+   ]
+  },
+  {
+   "id": "p-mw9k5thz-17",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1425,
+     "y": 605
+    },
+    {
+     "x": 1175,
+     "y": 605
+    }
+   ]
+  },
+  {
+   "id": "p-mw9kc1zq-1a",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2330,
+     "y": 850
+    },
+    {
+     "x": 2330,
+     "y": 860
+    },
+    {
+     "x": 2275,
+     "y": 860
+    },
+    {
+     "x": 2275,
+     "y": 950
+    }
+   ]
+  },
+  {
+   "id": "p-mw9kcdgm-1b",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2135,
+     "y": 950
+    },
+    {
+     "x": 2135,
+     "y": 855
+    },
+    {
+     "x": 2180,
+     "y": 855
+    }
+   ]
+  },
+  {
+   "id": "p-mw9kdll1-1d",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2275,
+     "y": 950
+    },
+    {
+     "x": 2135,
+     "y": 950
+    }
+   ]
+  },
+  {
+   "id": "p-mw9kfcuc-1e",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1580,
+     "y": 1135
+    },
+    {
+     "x": 1580,
+     "y": 1240
+    }
+   ]
+  },
+  {
+   "id": "p-mw9kg6tf-1f",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1580,
+     "y": 1010
+    },
+    {
+     "x": 2255,
+     "y": 1010
+    },
+    {
+     "x": 2255,
+     "y": 1115
+    },
+    {
+     "x": 1580,
+     "y": 1115
+    }
+   ]
+  },
+  {
+   "id": "p-mw9kgo77-1g",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1580,
+     "y": 1010
+    },
+    {
+     "x": 1580,
+     "y": 1115
+    }
+   ]
+  },
+  {
+   "id": "p-mwceuqcf-1",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2365,
+     "y": 670
+    },
+    {
+     "x": 2365,
+     "y": 950
+    },
+    {
+     "x": 2275,
+     "y": 950
+    }
+   ]
+  },
+  {
+   "id": "p-mwcev026-2",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2365,
+     "y": 1005
+    },
+    {
+     "x": 2365,
+     "y": 1115
+    },
+    {
+     "x": 2255,
+     "y": 1115
+    }
+   ]
+  },
+  {
+   "id": "p-mwcev9h2-3",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2255,
+     "y": 1135
+    },
+    {
+     "x": 2365,
+     "y": 1135
+    },
+    {
+     "x": 2365,
+     "y": 1240
+    },
+    {
+     "x": 2250,
+     "y": 1240
+    }
+   ]
+  },
+  {
+   "id": "p-mwcevl7j-4",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2370,
+     "y": 1295
+    },
+    {
+     "x": 2370,
+     "y": 1460
+    }
+   ]
+  },
+  {
+   "id": "p-mwcevxjk-5",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2335,
+     "y": 1485
+    },
+    {
+     "x": 2335,
+     "y": 2060
+    },
+    {
+     "x": 1950,
+     "y": 2060
+    }
+   ]
+  },
+  {
+   "id": "p-mwcew7un-6",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2390,
+     "y": 2115
+    },
+    {
+     "x": 2390,
+     "y": 2610
+    }
+   ]
+  },
+  {
+   "id": "p-mwcewqix-7",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2240,
+     "y": 1440
+    },
+    {
+     "x": 1575,
+     "y": 1440
+    }
+   ]
+  },
+  {
+   "id": "p-mwcewvq2-8",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1520,
+     "y": 1425
+    },
+    {
+     "x": 1520,
+     "y": 1445
+    },
+    {
+     "x": 1310,
+     "y": 1445
+    }
+   ]
+  },
+  {
+   "id": "p-mwcex3ip-9",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1310,
+     "y": 1445
+    },
+    {
+     "x": 1200,
+     "y": 1445
+    }
+   ]
+  },
+  {
+   "id": "p-mwcexeyp-a",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1525,
+     "y": 665
+    },
+    {
+     "x": 1525,
+     "y": 850
+    }
+   ]
+  },
+  {
+   "id": "p-mwcexn35-b",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1390,
+     "y": 950
+    },
+    {
+     "x": 1305,
+     "y": 950
+    }
+   ]
+  },
+  {
+   "id": "p-mwcez6vk-c",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1525,
+     "y": 1100
+    },
+    {
+     "x": 1525,
+     "y": 1115
+    },
+    {
+     "x": 1290,
+     "y": 1115
+    },
+    {
+     "x": 1290,
+     "y": 1100
+    },
+    {
+     "x": 1320,
+     "y": 1100
+    }
+   ]
+  },
+  {
+   "id": "p-mwcezfc1-d",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1520,
+     "y": 1135
+    },
+    {
+     "x": 1290,
+     "y": 1135
+    }
+   ]
+  },
+  {
+   "id": "p-mwceznq9-e",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1520,
+     "y": 1135
+    },
+    {
+     "x": 1520,
+     "y": 1240
+    }
+   ]
+  },
+  {
+   "id": "p-mwcf1awi-f",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1200,
+     "y": 1445
+    },
+    {
+     "x": 1200,
+     "y": 1260
+    }
+   ]
+  },
+  {
+   "id": "p-mwcf25xe-h",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1465,
+     "y": 1850
+    },
+    {
+     "x": 1900,
+     "y": 1850
+    },
+    {
+     "x": 1900,
+     "y": 2065
+    },
+    {
+     "x": 1465,
+     "y": 2065
+    }
+   ]
+  },
+  {
+   "id": "p-mwcfbhap-o",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 945,
+     "y": 2435
+    },
+    {
+     "x": 945,
+     "y": 3375
+    }
+   ]
+  },
+  {
+   "id": "p-mwcfhf5t-p",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1005,
+     "y": 2375
+    },
+    {
+     "x": 1415,
+     "y": 2375
+    },
+    {
+     "x": 1415,
+     "y": 2125
+    },
+    {
+     "x": 1005,
+     "y": 2125
+    }
+   ]
+  },
+  {
+   "id": "p-mwcfhope-q",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1460,
+     "y": 2375
+    },
+    {
+     "x": 1900,
+     "y": 2375
+    },
+    {
+     "x": 1900,
+     "y": 2125
+    },
+    {
+     "x": 1465,
+     "y": 2125
+    }
+   ]
+  },
+  {
+   "id": "p-mwcfl1jl-t",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2340,
+     "y": 2375
+    },
+    {
+     "x": 1955,
+     "y": 2375
+    },
+    {
+     "x": 1955,
+     "y": 2120
+    },
+    {
+     "x": 2340,
+     "y": 2120
+    }
+   ]
+  },
+  {
+   "id": "p-mwcfork1-u",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2390,
+     "y": 640
+    },
+    {
+     "x": 2390,
+     "y": 620
+    },
+    {
+     "x": 2065,
+     "y": 620
+    },
+    {
+     "x": 2065,
+     "y": 525
+    }
+   ]
+  },
+  {
+   "id": "p-mwcfpdvl-v",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1965,
+     "y": 525
+    },
+    {
+     "x": 1965,
+     "y": 620
+    },
+    {
+     "x": 1175,
+     "y": 620
+    }
+   ]
+  },
+  {
+   "id": "p-mwcft0zz-x",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1520,
+     "y": 1310
+    },
+    {
+     "x": 1520,
+     "y": 1295
+    }
+   ]
+  },
+  {
+   "id": "p-mwfb6xgm-h",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2080,
+     "y": 2745
+    },
+    {
+     "x": 1045,
+     "y": 2745
+    },
+    {
+     "x": 1045,
+     "y": 2810
+    },
+    {
+     "x": 2080,
+     "y": 2810
+    },
+    {
+     "x": 2080,
+     "y": 2745
+    }
+   ]
+  },
+  {
+   "id": "p-mwfb72vp-i",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2080,
+     "y": 2840
+    },
+    {
+     "x": 1045,
+     "y": 2840
+    },
+    {
+     "x": 1045,
+     "y": 2905
+    },
+    {
+     "x": 2080,
+     "y": 2905
+    },
+    {
+     "x": 2080,
+     "y": 2840
+    }
+   ]
+  },
+  {
+   "id": "p-mwfb7ryv-j",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2080,
+     "y": 2940
+    },
+    {
+     "x": 1045,
+     "y": 2940
+    },
+    {
+     "x": 1045,
+     "y": 3005
+    },
+    {
+     "x": 2080,
+     "y": 3005
+    },
+    {
+     "x": 2080,
+     "y": 2940
+    }
+   ]
+  },
+  {
+   "id": "p-mwfb7w2t-k",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2080,
+     "y": 3040
+    },
+    {
+     "x": 1045,
+     "y": 3040
+    },
+    {
+     "x": 1045,
+     "y": 3105
+    },
+    {
+     "x": 2080,
+     "y": 3105
+    },
+    {
+     "x": 2080,
+     "y": 3040
+    }
+   ]
+  },
+  {
+   "id": "p-mwfb7zon-l",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2080,
+     "y": 3140
+    },
+    {
+     "x": 1045,
+     "y": 3140
+    },
+    {
+     "x": 1045,
+     "y": 3205
+    },
+    {
+     "x": 2080,
+     "y": 3205
+    },
+    {
+     "x": 2080,
+     "y": 3140
+    }
+   ]
+  },
+  {
+   "id": "p-mwfb83ev-m",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2080,
+     "y": 3245
+    },
+    {
+     "x": 1045,
+     "y": 3245
+    },
+    {
+     "x": 1045,
+     "y": 3310
+    },
+    {
+     "x": 2080,
+     "y": 3310
+    },
+    {
+     "x": 2080,
+     "y": 3245
+    }
+   ]
+  },
+  {
+   "id": "p-mwfbakid-p",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2025,
+     "y": 3525
+    },
+    {
+     "x": 1125,
+     "y": 3525
+    },
+    {
+     "x": 1125,
+     "y": 3590
+    },
+    {
+     "x": 2025,
+     "y": 3590
+    },
+    {
+     "x": 2025,
+     "y": 3525
+    }
+   ]
+  },
+  {
+   "id": "p-mwfbay7s-q",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2025,
+     "y": 3365
+    },
+    {
+     "x": 1125,
+     "y": 3365
+    },
+    {
+     "x": 1125,
+     "y": 3430
+    },
+    {
+     "x": 2025,
+     "y": 3430
+    },
+    {
+     "x": 2025,
+     "y": 3365
+    }
+   ]
+  },
+  {
+   "id": "p-mwfbbtfa-r",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2320,
+     "y": 2585
+    },
+    {
+     "x": 2320,
+     "y": 2450
+    },
+    {
+     "x": 1005,
+     "y": 2450
+    },
+    {
+     "x": 1005,
+     "y": 2585
+    }
+   ]
+  },
+  {
+   "id": "p-mwfbbxyd-s",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1005,
+     "y": 2585
+    },
+    {
+     "x": 2320,
+     "y": 2585
+    }
+   ]
+  },
+  {
+   "id": "p-mwfbmd87-16",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1005,
+     "y": 2125
+    },
+    {
+     "x": 1005,
+     "y": 2375
+    }
+   ]
+  },
+  {
+   "id": "p-mwfbn1eh-17",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1020,
+     "y": 1865
+    },
+    {
+     "x": 1400,
+     "y": 1865
+    },
+    {
+     "x": 1400,
+     "y": 2050
+    },
+    {
+     "x": 1020,
+     "y": 2050
+    },
+    {
+     "x": 1020,
+     "y": 1865
+    }
+   ]
+  },
+  {
+   "id": "p-mwfbp34n-1a",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1005,
+     "y": 1850
+    },
+    {
+     "x": 1415,
+     "y": 1850
+    },
+    {
+     "x": 1415,
+     "y": 2065
+    },
+    {
+     "x": 1005,
+     "y": 2065
+    }
+   ]
+  },
+  {
+   "id": "p-mwfbpzrb-1b",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 1005,
+     "y": 1850
+    },
+    {
+     "x": 1005,
+     "y": 2065
+    }
+   ]
+  },
+  {
+   "id": "p-mwfbv9vb-1r",
+   "kind": "forklift",
+   "points": [
+    {
+     "x": 975,
+     "y": 2385
+    },
+    {
+     "x": 960,
+     "y": 2385
+    },
+    {
+     "x": 960,
+     "y": 3495
+    },
+    {
+     "x": 2005,
+     "y": 3495
+    },
+    {
+     "x": 2005,
+     "y": 3455
+    },
+    {
+     "x": 965,
+     "y": 3455
+    }
+   ]
+  },
+  {
+   "id": "p-mwfc7l7e-1s",
+   "kind": "wall",
+   "points": [
+    {
+     "x": 1975,
+     "y": 490
+    },
+    {
+     "x": 1145,
+     "y": 490
+    },
+    {
+     "x": 1100,
+     "y": 490
+    },
+    {
+     "x": 1100,
+     "y": 1585
+    },
+    {
+     "x": 645,
+     "y": 1585
+    },
+    {
+     "x": 645,
+     "y": 3455
+    }
+   ]
+  },
+  {
+   "id": "p-mwfc8uu1-1t",
+   "kind": "wall",
+   "points": [
+    {
+     "x": 645,
+     "y": 3455
+    },
+    {
+     "x": 645,
+     "y": 3460
+    },
+    {
+     "x": 645,
+     "y": 3615
+    },
+    {
+     "x": 3005,
+     "y": 3615
+    },
+    {
+     "x": 3005,
+     "y": 2500
+    },
+    {
+     "x": 2730,
+     "y": 2500
+    },
+    {
+     "x": 2730,
+     "y": 1890
+    },
+    {
+     "x": 2400,
+     "y": 1890
+    }
+   ]
+  },
+  {
+   "id": "p-mwkz3c8r-0",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2300,
+     "y": 2640
+    },
+    {
+     "x": 2100,
+     "y": 2640
+    },
+    {
+     "x": 2100,
+     "y": 2705
+    },
+    {
+     "x": 2300,
+     "y": 2705
+    },
+    {
+     "x": 2300,
+     "y": 2640
+    }
+   ]
+  },
+  {
+   "id": "p-mwkz52ff-1",
+   "kind": "building",
+   "points": [
+    {
+     "x": 2105,
+     "y": 2645
+    },
+    {
+     "x": 2295,
+     "y": 2645
+    },
+    {
+     "x": 2295,
+     "y": 2700
+    },
+    {
+     "x": 2105,
+     "y": 2700
+    }
+   ],
+   "fill": "#e5e7eb",
+   "stroke": "#1e293b",
+   "opacity": 0.1,
+   "nameColor": "#ffffff",
+   "nameSize": 22,
+   "name": "AD 22"
+  },
+  {
+   "id": "p-mwkz5fwq-2",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2300,
+     "y": 2745
+    },
+    {
+     "x": 2100,
+     "y": 2745
+    },
+    {
+     "x": 2100,
+     "y": 2790
+    },
+    {
+     "x": 2300,
+     "y": 2790
+    },
+    {
+     "x": 2300,
+     "y": 2745
+    }
+   ]
+  },
+  {
+   "id": "p-mwkz6i1o-4",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2300,
+     "y": 2860
+    },
+    {
+     "x": 2100,
+     "y": 2860
+    },
+    {
+     "x": 2100,
+     "y": 2905
+    },
+    {
+     "x": 2300,
+     "y": 2905
+    },
+    {
+     "x": 2300,
+     "y": 2860
+    }
+   ]
+  },
+  {
+   "id": "p-mwkz6ics-5",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2300,
+     "y": 2805
+    },
+    {
+     "x": 2100,
+     "y": 2805
+    },
+    {
+     "x": 2100,
+     "y": 2845
+    },
+    {
+     "x": 2300,
+     "y": 2845
+    },
+    {
+     "x": 2300,
+     "y": 2805
+    }
+   ]
+  },
+  {
+   "id": "p-mwkz897i-6",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2300,
+     "y": 2940
+    },
+    {
+     "x": 2100,
+     "y": 2940
+    },
+    {
+     "x": 2100,
+     "y": 3005
+    },
+    {
+     "x": 2300,
+     "y": 3005
+    },
+    {
+     "x": 2300,
+     "y": 2940
+    }
+   ]
+  },
+  {
+   "id": "p-mwkz8ixb-7",
+   "kind": "building",
+   "points": [
+    {
+     "x": 2105,
+     "y": 2750
+    },
+    {
+     "x": 2295,
+     "y": 2750
+    },
+    {
+     "x": 2295,
+     "y": 2785
+    },
+    {
+     "x": 2105,
+     "y": 2785
+    }
+   ],
+   "fill": "#e5e7eb",
+   "stroke": "#1e293b",
+   "opacity": 0.1,
+   "nameColor": "#ffffff",
+   "nameSize": 22,
+   "name": "AD 22"
+  },
+  {
+   "id": "p-mwkz8l4e-8",
+   "kind": "building",
+   "points": [
+    {
+     "x": 2105,
+     "y": 2865
+    },
+    {
+     "x": 2295,
+     "y": 2865
+    },
+    {
+     "x": 2295,
+     "y": 2900
+    },
+    {
+     "x": 2105,
+     "y": 2900
+    }
+   ],
+   "fill": "#e5e7eb",
+   "stroke": "#1e293b",
+   "opacity": 0.1,
+   "nameColor": "#ffffff",
+   "nameSize": 22,
+   "name": "AD 22"
+  },
+  {
+   "id": "p-mwkz99hc-9",
+   "kind": "building",
+   "points": [
+    {
+     "x": 2105,
+     "y": 2810
+    },
+    {
+     "x": 2295,
+     "y": 2810
+    },
+    {
+     "x": 2295,
+     "y": 2840
+    },
+    {
+     "x": 2105,
+     "y": 2840
+    }
+   ],
+   "fill": "#e5e7eb",
+   "stroke": "#1e293b",
+   "opacity": 0.1,
+   "nameColor": "#ffffff",
+   "nameSize": 22,
+   "name": "AD 22"
+  },
+  {
+   "id": "p-mwkzagmq-a",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2300,
+     "y": 3040
+    },
+    {
+     "x": 2100,
+     "y": 3040
+    },
+    {
+     "x": 2100,
+     "y": 3105
+    },
+    {
+     "x": 2300,
+     "y": 3105
+    },
+    {
+     "x": 2300,
+     "y": 3040
+    }
+   ]
+  },
+  {
+   "id": "p-mwkzb4by-b",
+   "kind": "building",
+   "points": [
+    {
+     "x": 2105,
+     "y": 2945
+    },
+    {
+     "x": 2295,
+     "y": 2945
+    },
+    {
+     "x": 2295,
+     "y": 3000
+    },
+    {
+     "x": 2105,
+     "y": 3000
+    }
+   ],
+   "fill": "#e5e7eb",
+   "stroke": "#1e293b",
+   "opacity": 0.1,
+   "nameColor": "#ffffff",
+   "nameSize": 22,
+   "name": "AD 22"
+  },
+  {
+   "id": "p-mwkzbbf6-c",
+   "kind": "building",
+   "points": [
+    {
+     "x": 2105,
+     "y": 3045
+    },
+    {
+     "x": 2295,
+     "y": 3045
+    },
+    {
+     "x": 2295,
+     "y": 3100
+    },
+    {
+     "x": 2105,
+     "y": 3100
+    }
+   ],
+   "fill": "#e5e7eb",
+   "stroke": "#1e293b",
+   "opacity": 0.1,
+   "nameColor": "#ffffff",
+   "nameSize": 22,
+   "name": "AD 22"
+  },
+  {
+   "id": "p-mwkzbloi-d",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2300,
+     "y": 3140
+    },
+    {
+     "x": 2100,
+     "y": 3140
+    },
+    {
+     "x": 2100,
+     "y": 3585
+    },
+    {
+     "x": 2300,
+     "y": 3585
+    },
+    {
+     "x": 2300,
+     "y": 3140
+    }
+   ]
+  },
+  {
+   "id": "p-mwkzcvc2-0",
+   "kind": "building",
+   "points": [
+    {
+     "x": 2105,
+     "y": 3145
+    },
+    {
+     "x": 2295,
+     "y": 3145
+    },
+    {
+     "x": 2295,
+     "y": 3580
+    },
+    {
+     "x": 2105,
+     "y": 3580
+    }
+   ],
+   "fill": "#e5e7eb",
+   "stroke": "#1e293b",
+   "opacity": 0.1,
+   "nameColor": "#ffffff",
+   "nameSize": 22,
+   "name": "AD 23"
+  },
+  {
+   "id": "p-mwkzdjki-1",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2405,
+     "y": 3140
+    },
+    {
+     "x": 2320,
+     "y": 3140
+    },
+    {
+     "x": 2320,
+     "y": 3585
+    },
+    {
+     "x": 2405,
+     "y": 3585
+    },
+    {
+     "x": 2405,
+     "y": 3140
+    }
+   ]
+  },
+  {
+   "id": "p-mwkzee8i-2",
+   "kind": "building",
+   "points": [
+    {
+     "x": 2325,
+     "y": 3145
+    },
+    {
+     "x": 2400,
+     "y": 3145
+    },
+    {
+     "x": 2400,
+     "y": 3580
+    },
+    {
+     "x": 2325,
+     "y": 3580
+    }
+   ],
+   "fill": "#e5e7eb",
+   "stroke": "#1e293b",
+   "opacity": 0.1,
+   "nameColor": "#ffffff",
+   "nameSize": 22,
+   "name": "AD 24"
+  },
+  {
+   "id": "p-mwkztl93-1",
+   "kind": "forklift",
+   "points": [
+    {
+     "x": 2380,
+     "y": 2380
+    },
+    {
+     "x": 2380,
+     "y": 2715
+    },
+    {
+     "x": 1050,
+     "y": 2715
+    },
+    {
+     "x": 2375,
+     "y": 2715
+    },
+    {
+     "x": 2375,
+     "y": 2800
+    },
+    {
+     "x": 2090,
+     "y": 2800
+    },
+    {
+     "x": 2090,
+     "y": 2825
+    },
+    {
+     "x": 1045,
+     "y": 2825
+    },
+    {
+     "x": 2090,
+     "y": 2825
+    },
+    {
+     "x": 2090,
+     "y": 2855
+    },
+    {
+     "x": 2380,
+     "y": 2855
+    },
+    {
+     "x": 2380,
+     "y": 2770
+    },
+    {
+     "x": 2380,
+     "y": 2920
+    },
+    {
+     "x": 1045,
+     "y": 2920
+    },
+    {
+     "x": 2320,
+     "y": 2920
+    },
+    {
+     "x": 2320,
+     "y": 3025
+    },
+    {
+     "x": 1045,
+     "y": 3025
+    },
+    {
+     "x": 2095,
+     "y": 3025
+    },
+    {
+     "x": 2095,
+     "y": 2620
+    },
+    {
+     "x": 1060,
+     "y": 2620
+    },
+    {
+     "x": 2335,
+     "y": 2620
+    },
+    {
+     "x": 2335,
+     "y": 3125
+    },
+    {
+     "x": 1045,
+     "y": 3125
+    },
+    {
+     "x": 2090,
+     "y": 3125
+    },
+    {
+     "x": 2090,
+     "y": 3025
+    },
+    {
+     "x": 2090,
+     "y": 3590
+    },
+    {
+     "x": 2090,
+     "y": 3230
+    },
+    {
+     "x": 1055,
+     "y": 3230
+    },
+    {
+     "x": 2090,
+     "y": 3230
+    },
+    {
+     "x": 2090,
+     "y": 3330
+    },
+    {
+     "x": 1050,
+     "y": 3330
+    },
+    {
+     "x": 2090,
+     "y": 3330
+    },
+    {
+     "x": 2090,
+     "y": 3600
+    },
+    {
+     "x": 2445,
+     "y": 3600
+    },
+    {
+     "x": 2445,
+     "y": 2630
+    },
+    {
+     "x": 2795,
+     "y": 2630
+    },
+    {
+     "x": 2795,
+     "y": 3265
+    },
+    {
+     "x": 2665,
+     "y": 3265
+    },
+    {
+     "x": 2665,
+     "y": 2630
+    },
+    {
+     "x": 2905,
+     "y": 2630
+    },
+    {
+     "x": 2905,
+     "y": 3520
+    },
+    {
+     "x": 2530,
+     "y": 3520
+    },
+    {
+     "x": 2450,
+     "y": 3520
+    }
+   ]
+  },
+  {
+   "id": "p-mwl5b4fh-0",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 685,
+     "y": 2610
+    },
+    {
+     "x": 740,
+     "y": 2610
+    },
+    {
+     "x": 740,
+     "y": 2435
+    },
+    {
+     "x": 945,
+     "y": 2435
+    }
+   ]
+  },
+  {
+   "id": "p-mwl5buuj-1",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 945,
+     "y": 2500
+    },
+    {
+     "x": 815,
+     "y": 2500
+    },
+    {
+     "x": 815,
+     "y": 2605
+    },
+    {
+     "x": 945,
+     "y": 2605
+    }
+   ]
+  },
+  {
+   "id": "p-mwl5n2au-0",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2395,
+     "y": 1615
+    },
+    {
+     "x": 2625,
+     "y": 1615
+    }
+   ]
+  },
+  {
+   "id": "p-mwl5n371-1",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2395,
+     "y": 1700
+    },
+    {
+     "x": 2625,
+     "y": 1700
+    }
+   ]
+  },
+  {
+   "id": "p-mwl5njws-2",
+   "kind": "yellow",
+   "points": [
+    {
+     "x": 2395,
+     "y": 1790
+    },
+    {
+     "x": 2625,
+     "y": 1790
+    }
+   ]
+  },
+  {
+   "id": "p-mwl5qs59-4",
+   "kind": "forklift",
+   "points": [
+    {
+     "x": 960,
+     "y": 2435
+    },
+    {
+     "x": 2310,
+     "y": 2435
+    }
+   ]
+  },
+  {
+   "id": "p-mwl5uw5a-5",
+   "kind": "forklift",
+   "points": [
+    {
+     "x": 1190,
+     "y": 1460
+    },
+    {
+     "x": 1120,
+     "y": 1460
+    },
+    {
+     "x": 1120,
+     "y": 1600
+    },
+    {
+     "x": 965,
+     "y": 1600
+    },
+    {
+     "x": 965,
+     "y": 1840
+    },
+    {
+     "x": 1010,
+     "y": 1840
+    }
+   ]
+  },
+  {
+   "id": "p-mwl5wgmm-6",
+   "kind": "forklift",
+   "points": [
+    {
+     "x": 980,
+     "y": 2390
+    },
+    {
+     "x": 980,
+     "y": 2075
+    },
+    {
+     "x": 980,
+     "y": 1840
+    }
+   ]
+  },
+  {
+   "id": "p-mwl6elzy-0",
+   "kind": "railing",
+   "points": [
+    {
+     "x": 2325,
+     "y": 640
+    },
+    {
+     "x": 2065,
+     "y": 640
+    }
+   ]
+  },
+  {
+   "id": "p-mwl6etw7-1",
+   "kind": "railing",
+   "points": [
+    {
+     "x": 2000,
+     "y": 640
+    },
+    {
+     "x": 1590,
+     "y": 640
+    }
+   ]
+  },
+  {
+   "id": "p-mwl6fs2n-2",
+   "kind": "railing",
+   "points": [
+    {
+     "x": 1520,
+     "y": 640
+    },
+    {
+     "x": 1180,
+     "y": 640
+    }
+   ]
+  }
+ ],
+ "savedAt": "2026-11-18T16:09:43.180Z"
+}

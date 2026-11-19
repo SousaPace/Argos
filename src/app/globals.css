@@ -32,6 +32,12 @@ body {
   outline-offset: 2px;
 }
 
+/* Machines, racks and areas on the map: the selection already frames them (white border), so the
+   browser's focus box drawn around the whole group (2026-11-18, plant request) is not shown. */
+svg [role="button"]:focus-visible {
+  outline: none;
+}
+
 /* Pending moves crawl along the aisles toward the next process. */
 @keyframes plant-flow {
   to {

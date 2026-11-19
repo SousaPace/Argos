@@ -1,0 +1,635 @@
+[
+ {
+  "id": "maquina",
+  "label": "Máquina die cast",
+  "kind": "machine",
+  "src": "/editor/pieces/maquina.png",
+  "w": 114,
+  "h": 94,
+  "origin": {
+   "x": 178,
+   "y": 48
+  }
+ },
+ {
+  "id": "toolroom",
+  "label": "Tool room + soldadura láser",
+  "kind": "area",
+  "src": "/editor/pieces/toolroom.png",
+  "w": 354,
+  "h": 92,
+  "origin": {
+   "x": 76,
+   "y": 186
+  }
+ },
+ {
+  "id": "fusion-central",
+  "label": "Fusión central (grande)",
+  "kind": "area",
+  "src": "/editor/pieces/fusion-central.png",
+  "w": 154,
+  "h": 342,
+  "origin": {
+   "x": 58,
+   "y": 274
+  }
+ },
+ {
+  "id": "fusion-central-2",
+  "label": "Fusión central (chica)",
+  "kind": "area",
+  "src": "/editor/pieces/fusion-central-2.png",
+  "w": 144,
+  "h": 118,
+  "origin": {
+   "x": 46,
+   "y": 640
+  }
+ },
+ {
+  "id": "lab-fusion",
+  "label": "Lab fusión",
+  "kind": "area",
+  "src": "/editor/pieces/lab-fusion.png",
+  "w": 110,
+  "h": 118,
+  "origin": {
+   "x": 188,
+   "y": 640
+  }
+ },
+ {
+  "id": "oficinas",
+  "label": "Oficinas (2)",
+  "kind": "area",
+  "src": "/editor/pieces/oficinas.png",
+  "w": 124,
+  "h": 118,
+  "origin": {
+   "x": 472,
+   "y": 188
+  }
+ },
+ {
+  "id": "banos",
+  "label": "Baños",
+  "kind": "area",
+  "src": "/editor/pieces/banos.png",
+  "w": 136,
+  "h": 118,
+  "origin": {
+   "x": 594,
+   "y": 188
+  }
+ },
+ {
+  "id": "inventario",
+  "label": "Inventario",
+  "kind": "area",
+  "src": "/editor/pieces/inventario.png",
+  "w": 238,
+  "h": 118,
+  "origin": {
+   "x": 726,
+   "y": 188
+  }
+ },
+ {
+  "id": "lab-ingenieria",
+  "label": "Lab ingeniería",
+  "kind": "area",
+  "src": "/editor/pieces/lab-ingenieria.png",
+  "w": 128,
+  "h": 118,
+  "origin": {
+   "x": 960,
+   "y": 188
+  }
+ },
+ {
+  "id": "racks",
+  "label": "Racks",
+  "kind": "area",
+  "src": "/editor/pieces/racks.png",
+  "w": 138,
+  "h": 182,
+  "origin": {
+   "x": 1084,
+   "y": 188
+  }
+ },
+ {
+  "id": "vibrado",
+  "label": "Vibrado",
+  "kind": "area",
+  "src": "/editor/pieces/vibrado.png",
+  "w": 130,
+  "h": 88,
+  "origin": {
+   "x": 1042,
+   "y": 366
+  }
+ },
+ {
+  "id": "almacen-cuarentena",
+  "label": "Almacén + cuarentena",
+  "kind": "area",
+  "src": "/editor/pieces/almacen-cuarentena.png",
+  "w": 190,
+  "h": 172,
+  "origin": {
+   "x": 1050,
+   "y": 778
+  }
+ },
+ {
+  "id": "almacen",
+  "label": "Almacén",
+  "kind": "area",
+  "src": "/editor/pieces/almacen.png",
+  "w": 180,
+  "h": 100,
+  "origin": {
+   "x": 872,
+   "y": 994
+  }
+ },
+ {
+  "id": "cuarentena",
+  "label": "Cuarentena (Q)",
+  "kind": "area",
+  "src": "/editor/pieces/cuarentena.png",
+  "w": 138,
+  "h": 114,
+  "origin": {
+   "x": 872,
+   "y": 628
+  }
+ },
+ {
+  "id": "entrada",
+  "label": "Entrada",
+  "kind": "door",
+  "src": "/editor/pieces/entrada.png",
+  "w": 62,
+  "h": 70,
+  "origin": {
+   "x": 886,
+   "y": 0
+  }
+ },
+ {
+  "id": "salida",
+  "label": "Salida",
+  "kind": "door",
+  "src": "/editor/pieces/salida.png",
+  "w": 124,
+  "h": 72,
+  "origin": {
+   "x": 1270,
+   "y": 366
+  }
+ },
+ {
+  "id": "granalla",
+  "label": "Granalla",
+  "kind": "area",
+  "src": "/editor/pieces/granalla.png",
+  "w": 230,
+  "h": 204,
+  "origin": null
+ },
+ {
+  "id": "mesas-zinc",
+  "label": "Mesas acabado zinc",
+  "kind": "area",
+  "src": "/editor/pieces/mesas-zinc.png",
+  "w": 223,
+  "h": 313,
+  "origin": null
+ },
+ {
+  "id": "zinc",
+  "label": "Zinc",
+  "kind": "area",
+  "src": "/editor/pieces/zinc.png",
+  "w": 230,
+  "h": 597,
+  "origin": null
+ },
+ {
+  "id": "mesas-cnc",
+  "label": "Mesas + CNC",
+  "kind": "area",
+  "src": "/editor/pieces/mesas-cnc.png",
+  "w": 313,
+  "h": 201,
+  "origin": null
+ },
+ {
+  "id": "oficina-2",
+  "label": "Oficina",
+  "kind": "area",
+  "src": "/editor/pieces/oficina-2.png",
+  "w": 479,
+  "h": 149,
+  "origin": null
+ },
+ {
+  "id": "celda-cnc-3",
+  "label": "Celda CNC (3)",
+  "kind": "area",
+  "src": "/editor/pieces/celda-cnc-3.png",
+  "w": 308,
+  "h": 185,
+  "origin": null
+ },
+ {
+  "id": "celda-cnc-7",
+  "label": "Celda CNC larga (7)",
+  "kind": "area",
+  "src": "/editor/pieces/celda-cnc-7.png",
+  "w": 1000,
+  "h": 187,
+  "origin": null
+ },
+ {
+  "id": "almacen-azul",
+  "label": "Almacén (azul)",
+  "kind": "area",
+  "src": "/editor/pieces/almacen-azul.png",
+  "w": 133,
+  "h": 133,
+  "origin": null
+ },
+ {
+  "id": "inspeccion",
+  "label": "Inspección recibo",
+  "kind": "area",
+  "src": "/editor/pieces/inspeccion.png",
+  "w": 209,
+  "h": 334,
+  "origin": null
+ },
+ {
+  "id": "embarques",
+  "label": "Embarques",
+  "kind": "area",
+  "src": "/editor/pieces/embarques.png",
+  "w": 251,
+  "h": 344,
+  "origin": null
+ },
+ {
+  "id": "camion",
+  "label": "Camión",
+  "kind": "vehicle",
+  "src": "/editor/pieces/camion.png",
+  "w": 81,
+  "h": 284,
+  "origin": null
+ },
+ {
+  "id": "almacen-verde",
+  "label": "Almacén (verde)",
+  "kind": "area",
+  "src": "/editor/pieces/almacen-verde.png",
+  "w": 121,
+  "h": 216,
+  "origin": null
+ },
+ {
+  "id": "oficinas-azul",
+  "label": "Oficinas (azul)",
+  "kind": "area",
+  "src": "/editor/pieces/oficinas-azul.png",
+  "w": 128,
+  "h": 239,
+  "origin": null
+ },
+ {
+  "id": "mantenimiento",
+  "label": "Mantenimiento",
+  "kind": "area",
+  "src": "/editor/pieces/mantenimiento.png",
+  "w": 232,
+  "h": 166,
+  "origin": null
+ },
+ {
+  "id": "fixtures",
+  "label": "Fixtures",
+  "kind": "area",
+  "src": "/editor/pieces/fixtures.png",
+  "w": 232,
+  "h": 182,
+  "origin": null
+ },
+ {
+  "id": "oficina-3",
+  "label": "Oficina (chica)",
+  "kind": "area",
+  "src": "/editor/pieces/oficina-3.png",
+  "w": 232,
+  "h": 95,
+  "origin": null
+ },
+ {
+  "id": "almacen-grande",
+  "label": "Almacén grande",
+  "kind": "area",
+  "src": "/editor/pieces/almacen-grande.png",
+  "w": 1346,
+  "h": 611,
+  "origin": null
+ },
+ {
+  "id": "maquina-chica",
+  "label": "Máquina (render 2)",
+  "kind": "machine",
+  "src": "/editor/pieces/maquina-chica.png",
+  "w": 123,
+  "h": 109,
+  "origin": null
+ },
+ {
+  "id": "m-cuarentena",
+  "label": "Cuarentena (cerco rojo)",
+  "kind": "area",
+  "src": "/editor/pieces/m-cuarentena.webp",
+  "w": 200,
+  "h": 187,
+  "origin": null
+ },
+ {
+  "id": "m-racks-largo",
+  "label": "Racks largos",
+  "kind": "area",
+  "src": "/editor/pieces/m-racks-largo.webp",
+  "w": 400,
+  "h": 154,
+  "origin": null
+ },
+ {
+  "id": "m-rack-corto",
+  "label": "Rack corto",
+  "kind": "area",
+  "src": "/editor/pieces/m-rack-corto.webp",
+  "w": 220,
+  "h": 138,
+  "origin": null
+ },
+ {
+  "id": "m-racks-pasillo",
+  "label": "Racks con pasillo",
+  "kind": "area",
+  "src": "/editor/pieces/m-racks-pasillo.webp",
+  "w": 300,
+  "h": 195,
+  "origin": null
+ },
+ {
+  "id": "m-diecast",
+  "label": "Máquina die cast (HD)",
+  "kind": "machine",
+  "src": "/editor/pieces/m-diecast.webp",
+  "w": 200,
+  "h": 54,
+  "origin": null
+ },
+ {
+  "id": "m-embarque",
+  "label": "Embarque / recibo (andenes)",
+  "kind": "area",
+  "src": "/editor/pieces/m-embarque.webp",
+  "w": 360,
+  "h": 240,
+  "origin": null
+ },
+ {
+  "id": "m-celda-4",
+  "label": "Celda de 4 máquinas",
+  "kind": "area",
+  "src": "/editor/pieces/m-celda-4.webp",
+  "w": 360,
+  "h": 240,
+  "origin": null
+ },
+ {
+  "id": "m-mesas",
+  "label": "Área de mesas / ensamble",
+  "kind": "area",
+  "src": "/editor/pieces/m-mesas.webp",
+  "w": 360,
+  "h": 240,
+  "origin": null
+ },
+ {
+  "id": "m-taller",
+  "label": "Taller / mantenimiento",
+  "kind": "area",
+  "src": "/editor/pieces/m-taller.webp",
+  "w": 360,
+  "h": 240,
+  "origin": null
+ },
+ {
+  "id": "m-mesa-piezas",
+  "label": "Mesa con piezas",
+  "kind": "prop",
+  "src": "/editor/pieces/m-mesa-piezas.webp",
+  "w": 90,
+  "h": 43,
+  "origin": null
+ },
+ {
+  "id": "m-estacion",
+  "label": "Estación de trabajo",
+  "kind": "prop",
+  "src": "/editor/pieces/m-estacion.webp",
+  "w": 90,
+  "h": 66,
+  "origin": null
+ },
+ {
+  "id": "m-celda-transportador",
+  "label": "Celda con transportador",
+  "kind": "area",
+  "src": "/editor/pieces/m-celda-transportador.webp",
+  "w": 360,
+  "h": 180,
+  "origin": null
+ },
+ {
+  "id": "m-cnc",
+  "label": "Máquina CNC",
+  "kind": "machine",
+  "src": "/editor/pieces/m-cnc.webp",
+  "w": 120,
+  "h": 61,
+  "origin": null
+ },
+ {
+  "id": "m-cuarentena-chica",
+  "label": "Cuarentena chica",
+  "kind": "area",
+  "src": "/editor/pieces/m-cuarentena-chica.webp",
+  "w": 180,
+  "h": 99,
+  "origin": null
+ },
+ {
+  "id": "m-oficina-chica",
+  "label": "Oficina individual (2)",
+  "kind": "area",
+  "src": "/editor/pieces/m-oficina-chica.webp",
+  "w": 100,
+  "h": 88,
+  "origin": null
+ },
+ {
+  "id": "m-sala-juntas",
+  "label": "Oficinas / sala de juntas",
+  "kind": "area",
+  "src": "/editor/pieces/m-sala-juntas.webp",
+  "w": 320,
+  "h": 92,
+  "origin": null
+ },
+ {
+  "id": "m-oficina",
+  "label": "Oficina individual",
+  "kind": "area",
+  "src": "/editor/pieces/m-oficina.webp",
+  "w": 110,
+  "h": 66,
+  "origin": null
+ },
+ {
+  "id": "m-rack-malla",
+  "label": "Rack con malla (vacío)",
+  "kind": "area",
+  "src": "/editor/pieces/m-rack-malla.webp",
+  "w": 220,
+  "h": 146,
+  "origin": null
+ },
+ {
+  "id": "m-rack-cargado",
+  "label": "Rack con malla (cargado)",
+  "kind": "area",
+  "src": "/editor/pieces/m-rack-cargado.webp",
+  "w": 260,
+  "h": 139,
+  "origin": null
+ },
+ {
+  "id": "m-prensa",
+  "label": "Prensa troqueladora (con rollo)",
+  "kind": "area",
+  "src": "/editor/pieces/m-prensa.webp",
+  "w": 200,
+  "h": 123,
+  "origin": null
+ },
+ {
+  "id": "m-dcm-zinc",
+  "label": "Máquina die cast zinc (con reja)",
+  "kind": "machine",
+  "src": "/editor/pieces/m-dcm-zinc.webp",
+  "w": 260,
+  "h": 117,
+  "origin": null
+ },
+ {
+  "id": "m-carga-montacargas",
+  "label": "Área de carga de montacargas",
+  "kind": "area",
+  "src": "/editor/pieces/m-carga-montacargas.webp",
+  "w": 200,
+  "h": 147,
+  "origin": null
+ },
+ {
+  "id": "m-caja-vacia",
+  "label": "Caja (vacía)",
+  "kind": "prop",
+  "src": "/editor/pieces/m-caja-vacia.webp",
+  "w": 30,
+  "h": 29,
+  "origin": null
+ },
+ {
+  "id": "m-caja-piezas",
+  "label": "Caja con piezas",
+  "kind": "prop",
+  "src": "/editor/pieces/m-caja-piezas.webp",
+  "w": 30,
+  "h": 29,
+  "origin": null
+ },
+ {
+  "id": "m-tarima",
+  "label": "Tarima de madera",
+  "kind": "prop",
+  "src": "/editor/pieces/m-tarima.webp",
+  "w": 30,
+  "h": 30,
+  "origin": null
+ },
+ {
+  "id": "m-caja-carton",
+  "label": "Caja de cartón",
+  "kind": "prop",
+  "src": "/editor/pieces/m-caja-carton.webp",
+  "w": 30,
+  "h": 24,
+  "origin": null
+ },
+ {
+  "id": "m-torno",
+  "label": "Torno CNC",
+  "kind": "machine",
+  "src": "/editor/pieces/m-torno.webp",
+  "w": 140,
+  "h": 67,
+  "origin": null
+ },
+ {
+  "id": "m-okuma",
+  "label": "Centro de maquinado Okuma",
+  "kind": "machine",
+  "src": "/editor/pieces/m-okuma.webp",
+  "w": 122,
+  "h": 76,
+  "origin": null
+ },
+ {
+  "id": "m-maquina-azul",
+  "label": "Máquina (vista superior, azul)",
+  "kind": "machine",
+  "src": "/editor/pieces/m-maquina-azul.webp",
+  "w": 100,
+  "h": 108,
+  "origin": null
+ },
+ {
+  "id": "m-taladro",
+  "label": "Taladro de columna",
+  "kind": "machine",
+  "src": "/editor/pieces/m-taladro.webp",
+  "w": 36,
+  "h": 116,
+  "origin": null
+ },
+ {
+  "id": "m-estacion-fixture",
+  "label": "Estación neumática con fixture",
+  "kind": "machine",
+  "src": "/editor/pieces/m-estacion-fixture.webp",
+  "w": 90,
+  "h": 101,
+  "origin": null
+ }
+]

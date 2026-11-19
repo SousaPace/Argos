@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { WEEKDAYS, addDays, weekday, weekdayPlural } from "@/history/analytics";
 import type { Statistics } from "@/history/statistics";
-import { BarChart, GOOD } from "@/ui/charts";
+import { ACTUAL, BarChart, GOOD, PlanVsActualChart } from "@/ui/charts";
 import { formatQty, formatTime } from "@/ui/format";
 
 /**
@@ -54,8 +54,17 @@ export function StatisticsView({ stats: s, range }: { stats: Statistics; range: 
         </nav>
         <span className="text-ink-3">
           {s.range.from} a {s.range.to} · {formatQty(s.coverage.daysWithData)} de{" "}
-          {formatQty(s.coverage.daysInRange)} días con datos · día de producción 6:00–6:00 ·
+          {formatQty(s.coverage.daysInRange)} días con producción · día de producción 6:00–6:00 ·
           disparos (no piezas)
+          {s.coverage.unconfirmedDays.length > 0 && (
+            <span
+              className="font-bold text-warn"
+              title={`El Stoppage Report vino vacío estos días: ${s.coverage.unconfirmedDays.join(", ")}. No se cuentan como cero ni entran a los promedios hasta confirmar si hubo paro de planta.`}
+            >
+              {" "}
+              · {s.coverage.unconfirmedDays.length} días vacíos sin confirmar
+            </span>
+          )}
         </span>
         <span className={`ml-auto text-xs ${health?.lastError ? "text-hold" : "text-ink-3"}`}>
           {health?.lastError
@@ -155,26 +164,93 @@ export function StatisticsView({ stats: s, range }: { stats: Statistics; range: 
             }))}
           />
         </Panel>
-        <Panel title="Próximos 7 días · punto = esperado, banda = rango probable (±1σ)">
-          <BarChart
-            ariaLabel="Pronóstico de los próximos 7 días"
-            width={420}
-            labelSize={11}
-            color={GOOD}
-            bars={s.next7.map((f) => ({
-              label: `${WEEKDAYS[weekday(f.day)].slice(0, 3)} ${f.day.slice(8)}`,
-              value: Math.round(f.expected),
-              low: f.low,
-              high: f.high,
-              title: `${WEEKDAYS[weekday(f.day)]} ${f.day}: ~${formatQty(Math.round(f.expected))} (rango ${formatQty(Math.round(f.low))} – ${formatQty(Math.round(f.high))}) · promedio de los ${weekdayPlural(weekday(f.day))} de las últimas 8 semanas`,
-            }))}
-          />
-        </Panel>
+        <WeekPlanPanel s={s} />
         <Panel title="Cambios por máquina · últimos 7 días vs sus 8 semanas">
           <Changes s={s} />
         </Panel>
       </div>
     </div>
+  );
+}
+
+/**
+ * This week's plan vs what really happened. The plan is made on Monday from the 8 closed weeks
+ * before it, so it stays the same all week; each day's real shots are added as the days go by.
+ * Next Monday a new week starts.
+ */
+function WeekPlanPanel({ s }: { s: Statistics }) {
+  const { days, monday, baselineFrom, baselineTo } = s.weekPlan;
+  const short = (day: string) => `${WEEKDAYS[weekday(day)].slice(0, 3)} ${day.slice(8)}`;
+  const done = days.filter((d) => d.state === "closed" || d.state === "pending");
+  const real = done.reduce((a, d) => a + (d.actual ?? 0), 0);
+  const plan = done.reduce((a, d) => a + d.expected, 0);
+  const diff = (actual: number, expected: number) =>
+    expected > 0 ? Math.round(((actual - expected) / expected) * 100) : null;
+  const total = diff(real, plan);
+  return (
+    <Panel
+      title={`Semana ${short(monday)} – ${short(addDays(monday, 6))} · lo esperado (fijado el lunes) vs lo real`}
+    >
+      <div className="flex h-full min-h-0 flex-col">
+        <div className="min-h-0 flex-1">
+          <PlanVsActualChart
+            ariaLabel="Plan de la semana contra lo real"
+            data={days.map((d) => {
+              const pct = d.actual !== null ? diff(d.actual, d.expected) : null;
+              const note =
+                d.state === "today"
+                  ? { text: "en curso", tone: "muted" as const }
+                  : d.state === "missing"
+                    ? { text: "sin datos", tone: "muted" as const }
+                    : pct !== null && d.state !== "future"
+                      ? {
+                          text: `${pct > 0 ? "+" : ""}${pct} %`,
+                          tone: pct >= 0 ? ("up" as const) : ("down" as const),
+                        }
+                      : undefined;
+              return {
+                label: short(d.day),
+                expected: Math.round(d.expected),
+                low: d.low,
+                high: d.high,
+                actual: d.actual,
+                partial: d.state === "today",
+                note,
+                title: `${WEEKDAYS[weekday(d.day)]} ${d.day}: esperado ~${formatQty(Math.round(d.expected))} (rango ${formatQty(Math.round(d.low))} – ${formatQty(Math.round(d.high))})${
+                  d.actual !== null
+                    ? ` · real ${formatQty(d.actual)}${d.state === "today" ? " hasta ahora (día en curso)" : ""}`
+                    : d.state === "missing"
+                      ? " · sin datos de ese día"
+                      : ""
+                }`,
+              };
+            })}
+          />
+        </div>
+        <p className="flex flex-wrap items-center gap-x-3 text-xs text-ink-3">
+          <span className="flex items-center gap-1">
+            <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: GOOD }} />
+            esperado (banda = rango probable)
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: ACTUAL }} />
+            real
+          </span>
+          {done.length > 0 && total !== null && (
+            <span className="font-bold text-ink">
+              Días terminados: {formatQty(real)} vs {formatQty(Math.round(plan))} esperado (
+              {total > 0 ? "+" : ""}
+              {total} %)
+            </span>
+          )}
+        </p>
+        <p className="text-xs text-ink-3">
+          Plan = promedio de cada día en las 8 semanas cerradas antes del lunes (
+          {shortDay(baselineFrom)} – {shortDay(baselineTo)}); no cambia en la semana. El lunes
+          empieza una semana nueva.
+        </p>
+      </div>
+    </Panel>
   );
 }
 
