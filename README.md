@@ -1,4 +1,4 @@
-# IRL Tracking
+# Argos
 
 Mapa de planta "en vivo": muestra dónde está cada carga, la ruta que debe seguir y su siguiente
 paso, dibujados sobre el render real de la planta.
@@ -29,7 +29,7 @@ La pantalla cabe completa sin scroll y se actualiza sola cada 15 s.
 
 - DCM 32, 33 y 36 no están en la pantalla DCM: se ven sin estado (etiqueta blanca punteada).
 - Las cargas aún no se dibujan en el plano: falta saber qué máquina física corre cada proceso.
-- **Sin login**: la app no tiene autenticación. No exponerla fuera de la red de planta.
+- **Ver no pide login**: cualquiera en la red ve mapa, producción, historial y planeador (solo los cambios piden usuario, ver [Acceso y roles](#acceso-y-roles)). No exponerla fuera de la red de planta.
 
 ## Desarrollo
 
@@ -60,9 +60,29 @@ Se cae al reiniciar Windows: hay que volver a correr `pnpm dev` y el reenviador.
 | `PLANT_TIME_ZONE`    | Opcional. Zona horaria de planta (default `America/Mexico_City`)          |
 | `SYMPHONY_URL`       | Opcional. Pantalla de máquinas DCM (p. ej. `http://10.101.108.71:8080/`), solo lectura. Sin ella el mapa muestra las máquinas sin estado |
 
+## Acceso y roles
+
+Argos **siempre abre en el login** (`/entrar`, desde 2026-11-30, `src/proxy.ts`): cada vez que se
+entra desde fuera (dirección escrita, favorito, pestaña nueva, otro sitio) va ahí, con o sin sesión;
+moverse dentro de la app no se detiene. Con sesión abierta el login ofrece «Continuar». «Consultar
+planta sin iniciar sesión» deja ver sin usuario. Ver sigue siendo libre (mapa, producción,
+historial, estadísticas, planeador, exportar). Para **cambiar**
+datos se entra en `/entrar` con el **usuario de Atlas** (misma contraseña; Argos solo lee
+`app_user` y guarda sus propias sesiones en `argos_session`, 12 h). El rol y si el usuario está
+activo se vuelven a leer de Atlas en cada petición. 5 intentos fallidos seguidos bloquean 5 min.
+
+| Qué | Pantalla / API | Roles de Atlas |
+|---|---|---|
+| Capturar cajas del almacén FG | `/almacen`, `/api/warehouse` | Almacén (`WAREHOUSE`), Admin |
+| Cambiar el planeador | `/planeador`, `/api/planner/*` | Planeador (`PLANNER`), Admin |
+| Editar el plano | `/editor`, `/api/layout` | Admin |
+
+La matriz está en `src/auth/permissions.ts`; el servidor revisa cada escritura (`denied()` en
+cada ruta). Los usuarios se dan de alta en Atlas, no aquí.
+
 ## Historial (base propia)
 
-La pantalla DCM solo da en vivo las últimas 24 h y 10 días. Para estadísticas, IRL Tracking guarda
+La pantalla DCM solo da en vivo las últimas 24 h y 10 días. Para estadísticas, Argos guarda
 su propio historial en **otra base de datos** (`IRL_DATABASE_URL`, nunca la de Atlas):
 
 | Tabla            | Qué guarda                                                                 | De dónde |
@@ -133,7 +153,7 @@ cuadratura; tendencia = pendiente de mínimos cuadrados.
 
 Sobre la fila de mesas («Mesa con piezas») del plano, el mapa muestra SOLO la eficiencia total del
 turno que corre, tal como la publica la app de Eficiencia (`works/eficiencia`, otro proyecto):
-`GET {EFICIENCIA_URL}/api/turno-actual`, contrato versión 1 acordado el 5-nov-2026. IRL nunca lee
+`GET {EFICIENCIA_URL}/api/turno-actual`, contrato versión 1 acordado el 5-nov-2026. Argos nunca lee
 su base ni recalcula: solo muestra `total.efficiency` (1 decimal) con el color de `level` (< 80 %
 rojo, 80–85 % amarillo, > 85 % verde), «—» si aún no hay horas capturadas y «sin datos» si no
 responde u otra versión. El navegador lo pide a `/api/eficiencia` cada 30 s (10 s tras una falla,
@@ -159,7 +179,7 @@ terminado. Reglas de la planta (2026-11-04):
 - «Editar» carga la caja en el formulario y guarda la corrección (`updated_at`, migración 007).
 - Borrar pide motivo y solo marca la caja (`removed_at`), no la elimina.
 
-Se guarda en la base de IRL (`warehouse_box`, migraciones 004–006), NO en Atlas. En el mapa cada
+Se guarda en la base de Argos (`warehouse_box`, migraciones 004–006), NO en Atlas. En el mapa cada
 rack es una barra de progreso (marco = capacidad, relleno = ocupación) con su porcentaje; los
 números van en el globo al pasar el mouse y en el detalle (clic). El panel del mapa resume el
 almacén: cajas, WIP, FG, ocupación e incompletas (`src/warehouse/`).

@@ -4,7 +4,7 @@ Auditoría del 29 oct 2026. Este documento dice **de dónde sale cada cifra**, c
 confiable es. El código central está en `src/metrics/`; la auditoría reproducible contra la base real
 es `pnpm audit:metrics [--from AAAA-MM-DD] [--to AAAA-MM-DD]` (solo lectura).
 
-IRL Tracking **nunca escribe en Atlas** ni en Symphony. Todo lo de aquí sale de la base propia de IRL
+Argos **nunca escribe en Atlas** ni en Symphony. Todo lo de aquí sale de la base propia de Argos
 (`IRL_DATABASE_URL`), llenada por el recolector desde Symphony.
 
 ## Fuentes

@@ -1,5 +1,6 @@
 "use client";
 
+import { Maximize, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /** Area of the plan shown (an SVG viewBox). */
@@ -107,7 +108,10 @@ export function usePanZoom(fit: ViewBox, home: ViewBox = fit) {
   };
 }
 
-/** +, − and "back to home view" buttons over the map. */
+/**
+ * One compact floating bar over the map: [−] [64 %] [+] [Ajustar]. White, 1px border, floating
+ * shadow; the percentage keeps its width (tabular) so the bar never shifts while zooming.
+ */
 export function ZoomControls({
   percent,
   zoomed,
@@ -122,23 +126,49 @@ export function ZoomControls({
   onReset: () => void;
 }) {
   const btn =
-    "h-8 min-w-8 rounded border-2 border-ink bg-white/95 px-2 text-sm font-black text-ink hover:bg-canvas";
+    "inline-flex h-7 items-center justify-center gap-1 rounded-[5px] px-1.5 text-xs font-semibold text-ink transition-colors duration-150 hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50";
   return (
-    <div className="absolute top-2 right-2 flex items-center gap-1">
-      <button type="button" onClick={onIn} className={btn} title="Acercar (rueda del mouse)">
-        +
+    <div
+      role="toolbar"
+      aria-label="Zoom del mapa"
+      className="absolute top-2 right-2 flex items-center gap-0.5 rounded-control border border-line bg-panel p-0.5 shadow-float"
+    >
+      <button
+        type="button"
+        onClick={onOut}
+        className={`${btn} w-7`}
+        title="Alejar (rueda del mouse)"
+        aria-label="Alejar"
+      >
+        <ZoomOut size={16} aria-hidden />
       </button>
-      <button type="button" onClick={onOut} className={btn} title="Alejar (rueda del mouse)">
-        −
+      <span
+        className="tabular min-w-[3.25rem] text-center text-xs font-semibold text-ink-3"
+        aria-live="polite"
+        title="Zoom actual (100 % = vista inicial)"
+      >
+        {percent} %
+      </span>
+      <button
+        type="button"
+        onClick={onIn}
+        className={`${btn} w-7`}
+        title="Acercar (rueda del mouse)"
+        aria-label="Acercar"
+      >
+        <ZoomIn size={16} aria-hidden />
       </button>
+      <span aria-hidden className="mx-0.5 h-4 w-px bg-line" />
       <button
         type="button"
         onClick={onReset}
         disabled={!zoomed}
-        className={`${btn} disabled:opacity-50`}
+        className={btn}
         title="Volver a la vista inicial (100 %)"
+        aria-label="Ajustar: volver a la vista inicial"
       >
-        Ajustar · {percent} %
+        <Maximize size={14} aria-hidden />
+        Ajustar
       </button>
     </div>
   );

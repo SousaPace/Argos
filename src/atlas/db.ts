@@ -2,7 +2,7 @@ import "server-only";
 import { Pool } from "pg";
 
 /**
- * Connection to Atlas's PostgreSQL. IRL-tracking only READS it: every session is opened with
+ * Connection to Atlas's PostgreSQL. Argos only READS it: every session is opened with
  * default_transaction_read_only=on, so even a bug here cannot write to Atlas. Production should
  * also use a SELECT-only role (see .env.example).
  */

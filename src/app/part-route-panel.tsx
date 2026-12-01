@@ -8,10 +8,15 @@ import {
   type PartRoutes,
 } from "@/atlas/part-route";
 import { formatQty } from "@/ui/format";
+import { EmptyState, StatusBadge, segItem, segmented } from "@/ui/kit";
 import { production } from "@/symphony/production";
 import { modeLabel, statusStyle, type MachineFeed } from "@/symphony/status";
 import { routeWith } from "@/atlas/routings";
 import type { StepPlace } from "@/plant-map/route-places";
+import { ROUTE } from "./route-overlay";
+
+/** White card with a 1px border: every block of the panel. */
+const CARD = "rounded-card border border-line bg-panel p-2 shadow-card";
 
 /**
  * Route in Atlas of the part a machine is running (the part number comes from the die cast
@@ -57,11 +62,11 @@ export function PartRoutePanel({
   return (
     <aside
       aria-label="Ruta de la parte en ATLAS"
-      className="flex min-h-0 flex-col gap-2 overflow-hidden rounded border-2 border-ink bg-canvas p-2"
+      className="flex min-h-0 flex-col gap-2 overflow-hidden rounded-card border border-line bg-canvas p-2 shadow-card"
     >
       <header>
-        <h2 className="text-xl font-black">Ruta en ATLAS</h2>
-        <p className="truncate text-sm font-bold tabular-nums" title={key ?? undefined}>
+        <h2 className="text-lg font-semibold text-ink">Ruta en ATLAS</h2>
+        <p className="truncate font-mono text-sm font-semibold text-ink" title={key ?? undefined}>
           {key ?? "Sin número de parte"}
         </p>
         <p
@@ -110,7 +115,7 @@ function RoutingTabs({
   onPick: (code: string) => void;
 }) {
   return (
-    <div role="tablist" aria-label="Ruta del ERP" className="flex gap-1">
+    <div role="tablist" aria-label="Ruta del ERP" className={`${segmented} self-start`}>
       {routings.map((r) => (
         <button
           key={r.code}
@@ -119,9 +124,7 @@ function RoutingTabs({
           aria-selected={r.code === shown}
           onClick={() => onPick(r.code)}
           title={`Ruta ${r.code} del ERP: ${r.steps.length} pasos`}
-          className={`rounded border-2 border-ink px-2 py-0.5 text-xs font-black ${
-            r.code === shown ? "bg-ink text-white" : "bg-panel text-ink"
-          }`}
+          className={`${segItem(r.code === shown)} tabular`}
         >
           {r.code} · {r.steps.length}
         </button>
@@ -149,11 +152,13 @@ function RouteFlow({
 }) {
   const last = route.steps.length - 1;
   return (
-    <section className="flex min-h-0 flex-1 flex-col rounded border-2 border-ink bg-panel p-2">
-      <h3 className="mb-1 text-sm font-black">
+    <section className={`flex min-h-0 flex-1 flex-col ${CARD}`}>
+      <h3 className="mb-1 text-sm font-semibold text-ink">
         {route.steps.length} pasos · versión {route.version}
       </h3>
-      <div className={`${STEP_COLS} border-b border-line pb-0.5 text-xs text-ink-3`}>
+      <div
+        className={`${STEP_COLS} -mx-2 border-b border-line bg-surface-2 px-2 py-1 text-[11px] font-semibold text-ink-3`}
+      >
         <span className="text-center">#</span>
         <span className="col-span-3">Proceso</span>
         <span className="text-right">Depto.</span>
@@ -168,13 +173,13 @@ function RouteFlow({
             {/* timeline: line through the circles, from the first to the last */}
             <span
               aria-hidden
-              className="absolute left-[0.5625rem] w-0.5 bg-ink-3"
+              className="absolute left-[0.5625rem] w-0.5 bg-silver"
               style={{ top: i === 0 ? "50%" : 0, bottom: i === last ? "50%" : 0 }}
             />
-            <span className="relative flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[0.6875rem] font-black text-white tabular-nums">
+            <span className="tabular relative flex h-5 w-5 items-center justify-center rounded-full bg-brand text-[0.6875rem] font-semibold text-brand-ink">
               {s.sequence}
             </span>
-            <span className="font-black tabular-nums">{s.processCode}</span>
+            <span className="font-mono text-[11.5px] font-semibold text-ink">{s.processCode}</span>
             <span className="truncate">
               {s.processName ?? <span className="text-ink-3">sin nombre</span>}
             </span>
@@ -184,7 +189,7 @@ function RouteFlow({
               )}
               <StepTags step={s} />
             </span>
-            <span className="text-right text-ink-3 tabular-nums">{s.department ?? "—"}</span>
+            <span className="tabular text-right text-ink-3">{s.department ?? "—"}</span>
           </li>
         ))}
       </ol>
@@ -223,9 +228,11 @@ function PlaceTag({ place: p, castOn }: { place: StepPlace; castOn: string }) {
   return (
     <span
       title={title}
-      className={`ml-1 rounded px-1 font-bold ${
-        onMap ? "border border-ink bg-[#22d3ee] text-ink" : "bg-canvas text-ink-3"
+      className={`ml-1 rounded-badge px-1 text-[11px] font-semibold ${
+        onMap ? "text-ink" : "bg-surface-2 text-ink-3"
       }`}
+      // on the map: the same cyan as the route drawn over it
+      style={onMap ? { background: ROUTE } : undefined}
     >
       {text}
     </span>
@@ -236,10 +243,12 @@ function StepTags({ step: s }: { step: PartRouteStep }) {
   return (
     <>
       {s.requiresQualitySeal && (
-        <span className="ml-1 rounded bg-wait-bg px-1 font-bold text-wait">Calidad</span>
+        <span className="ml-1 rounded-badge bg-wait-bg px-1 text-[11px] font-semibold text-wait">
+          Calidad
+        </span>
       )}
       {s.stepClass !== "OPERATIONAL" && (
-        <span className="ml-1 rounded bg-warn-bg px-1 font-bold text-warn">
+        <span className="ml-1 rounded-badge bg-warn-bg px-1 text-[11px] font-semibold text-warn">
           {STEP_CLASS[s.stepClass]}
         </span>
       )}
@@ -281,8 +290,8 @@ function SamePart({
   const today = rows.reduce((a, r) => a + r.shotsToday, 0);
   const lastHour = rows.reduce((a, r) => a + r.shotsLastHour, 0);
   return (
-    <section className="shrink-0 rounded border-2 border-ink bg-panel p-2">
-      <h3 className="text-sm font-black">Esta pieza en planta ahora</h3>
+    <section className={`shrink-0 ${CARD}`}>
+      <h3 className="text-sm font-semibold text-ink">Esta pieza en planta ahora</h3>
       <p className="mb-1 text-xs text-ink-3">
         {rows.length} {rows.length === 1 ? "máquina" : "máquinas"} con este número de parte ·{" "}
         {running} corriendo
@@ -292,7 +301,7 @@ function SamePart({
         <Total label="Última hora" value={lastHour} />
       </div>
       <ul className="text-xs">
-        <li className="grid grid-cols-[1fr_auto_3.5rem_3.5rem] gap-1 px-1 text-ink-3">
+        <li className="grid grid-cols-[1fr_auto_3.5rem_3.5rem] gap-1 border-b border-line px-1 pb-0.5 text-[11px] font-semibold text-ink-3">
           <span>Máquina</span>
           <span />
           <span className="text-right">hoy</span>
@@ -311,20 +320,17 @@ function SamePart({
                 title={`${machine.name}: ${s.label} · modo ${modeLabel(machine.mode)}${
                   current ? " · máquina abierta" : slot ? " · clic para abrirla" : ""
                 }`}
-                className={`grid w-full grid-cols-[1fr_auto_3.5rem_3.5rem] items-center gap-1 rounded px-1 text-left tabular-nums ${
-                  current ? "bg-canvas" : "enabled:hover:bg-canvas"
+                className={`tabular grid w-full grid-cols-[1fr_auto_3.5rem_3.5rem] items-center gap-1 rounded-badge px-1 text-left transition-colors duration-150 ${
+                  current ? "bg-selected" : "enabled:hover:bg-hover"
                 }`}
               >
-                <span className="font-black">
+                <span className="font-semibold text-ink">
                   {machine.name}
                   {current && <span className="ml-1 font-normal text-ink-3">(esta)</span>}
                 </span>
-                <span
-                  className="w-8 rounded border border-ink text-center font-bold"
-                  style={{ background: s.color, color: s.ink }}
-                >
+                <StatusBadge color={s.color} ink={s.ink} className="w-8" title={s.label}>
                   {modeLabel(machine.mode)}
-                </span>
+                </StatusBadge>
                 <span className="text-right">{formatQty(shotsToday)}</span>
                 <span className="text-right">{formatQty(shotsLastHour)}</span>
               </button>
@@ -341,13 +347,17 @@ function SamePart({
 
 function Total({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded bg-canvas px-2 py-1">
-      <p className="text-xs text-ink-3">{label}</p>
-      <p className="text-lg font-black tabular-nums">{formatQty(value)}</p>
+    <div className="rounded-control border border-line bg-surface-2 px-2 py-1">
+      <p className="text-[11px] font-medium text-ink-3">{label}</p>
+      <p className="tabular text-lg font-bold text-ink">{formatQty(value)}</p>
     </div>
   );
 }
 
 function Note({ children }: { children: React.ReactNode }) {
-  return <p className="rounded border-2 border-ink bg-panel p-2 text-sm">{children}</p>;
+  return (
+    <div className={CARD}>
+      <EmptyState>{children}</EmptyState>
+    </div>
+  );
 }

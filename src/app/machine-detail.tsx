@@ -2,7 +2,10 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BarChart, Donut, Swatch, GOOD, SCRAP, dayLabel, hourLabel } from "@/ui/charts";
+import { X } from "lucide-react";
 import { formatQty } from "@/ui/format";
+import { StatusBadge, btnSecondary, segItem, segmented } from "@/ui/kit";
+import { STATUS } from "@/ui/tokens";
 import { modeName, statusStyle, type MachineStatus } from "@/symphony/status";
 import type { ScrapAlert } from "@/symphony/scrap-alert";
 import { SCRAP_CAUSE_RATE, type ScrapCause } from "@/symphony/scrap-cause";
@@ -54,29 +57,25 @@ export function MachineDetail({
     <aside
       ref={drawer}
       aria-label={`${name}: detalle`}
-      className="flex min-h-0 flex-col gap-2 overflow-y-auto rounded border-2 border-ink bg-canvas p-2"
+      className="flex min-h-0 flex-col gap-2 relative overflow-y-auto rounded-card border border-line bg-canvas p-2 shadow-card"
     >
-      <header className="flex items-center gap-2">
-        <h2 className="text-xl font-black">{name}</h2>
-        <span
-          className="rounded border border-ink px-2 text-sm font-bold"
-          style={{ background: s.color, color: s.ink }}
-        >
+      <header className="flex flex-wrap items-center gap-2">
+        <h2 className="text-lg font-semibold text-ink">{name}</h2>
+        <StatusBadge color={s.color} ink={s.ink} className="px-2 text-xs">
           {s.label} · {modeName(status.mode)}
-        </span>
+        </StatusBadge>
         {scrap && (
-          <span
-            className="rounded border border-ink bg-[#FF0000] px-2 text-sm font-black text-white"
+          <StatusBadge
+            color={STATUS.fault.color}
+            ink={STATUS.fault.ink}
+            className="tabular px-2 text-xs"
             title={`Scrap alto este turno: ${formatQty(scrap.scrap)} de ${formatQty(scrap.total)} disparos`}
           >
             SCRAP {Math.round(scrap.rate * 100)} %
-          </span>
+          </StatusBadge>
         )}
-        <button
-          type="button"
-          onClick={onClose}
-          className="ml-auto rounded border-2 border-ink bg-panel px-3 py-1 text-sm font-bold"
-        >
+        <button type="button" onClick={onClose} className={`${btnSecondary} ml-auto`}>
+          <X size={14} aria-hidden />
           Cerrar
         </button>
       </header>
@@ -124,16 +123,16 @@ export function MachineDetail({
         ]}
       />
 
-      <div className="rounded border-2 border-ink bg-panel p-2">
+      <div className={CARD}>
         <ShotsChart status={status} hour={hour} timeZone={timeZone} height={compact ? 120 : 165} />
       </div>
-      <section className="rounded border-2 border-ink bg-panel p-2">
-        <h3 className="text-center text-sm font-black">Disparos por turno</h3>
+      <section className={CARD}>
+        <h3 className="text-center text-sm font-semibold text-ink">Disparos por turno</h3>
         <div className="grid grid-cols-2 gap-2">
           <ShiftDonut title="Turno anterior" count={last} small={compact} />
           <ShiftDonut title="Este turno" count={current} small={compact} />
         </div>
-        <p className="mt-1 flex justify-center gap-4 text-xs">
+        <p className="mt-1 flex justify-center gap-4 text-xs text-ink-3">
           <Swatch color={GOOD} label="Buenos" />
           <Swatch color={SCRAP} label="Scrap" />
         </p>
@@ -141,6 +140,9 @@ export function MachineDetail({
     </aside>
   );
 }
+
+/** White card with a 1px border: every block of the drawer. */
+const CARD = "rounded-card border border-line bg-panel p-2 shadow-card";
 
 /** Detail levels of "¿Por qué el scrap?": the most that fits wins (3 = everything). */
 type WhyLevel = 1 | 2 | 3;
@@ -170,11 +172,12 @@ function useFittingLevel(box: React.RefObject<HTMLElement | null>, key: string):
   return level;
 }
 
+/** Each shot by what Symphony says about it, in the state palette's colors (OK / Process / Fault). */
 const SHOT_KINDS = [
-  { key: "ok", label: "OK", color: "#2563eb" },
-  { key: "process", label: "fuera de proceso", color: "#f59e0b" },
-  { key: "fault", label: "en falla", color: "#dc2626" },
-  { key: "other", label: "estado no documentado", color: "#6b7280" },
+  { key: "ok", label: "OK", color: STATUS.ok.color },
+  { key: "process", label: "fuera de proceso", color: STATUS.process.color },
+  { key: "fault", label: "en falla", color: STATUS.fault.color },
+  { key: "other", label: "estado no documentado", color: STATUS.noData.color },
 ] as const;
 
 /**
@@ -198,7 +201,7 @@ function ScrapWhy({ cause: c, level }: { cause: ScrapCause; level: WhyLevel }) {
   const params = level === 1 ? c.params.slice(0, 2) : c.params;
   return (
     <section
-      className="rounded border-2 border-hold bg-hold-bg px-2 py-1 text-xs leading-snug"
+      className="rounded-r-control border-l-[3px] border-l-edge-critical bg-hold-bg px-2 py-1 text-xs leading-snug text-ink"
       title={help}
     >
       <p>
@@ -221,7 +224,7 @@ function ScrapWhy({ cause: c, level }: { cause: ScrapCause; level: WhyLevel }) {
       {level > 1 && (
         <>
           {/* the last shots, by what Symphony says about each */}
-          <div className="my-1 flex h-3 overflow-hidden rounded border border-ink">
+          <div className="my-1 flex h-2.5 overflow-hidden rounded-badge">
             {SHOT_KINDS.map((k) =>
               counts[k.key] > 0 ? (
                 <div
@@ -239,7 +242,7 @@ function ScrapWhy({ cause: c, level }: { cause: ScrapCause; level: WhyLevel }) {
                   className="inline-block size-2.5 rounded-sm"
                   style={{ background: k.color }}
                 />
-                {k.label} <b>{formatQty(counts[k.key])}</b>
+                {k.label} <b className="tabular">{formatQty(counts[k.key])}</b>
               </span>
             ))}
           </p>
@@ -268,8 +271,8 @@ function ScrapWhy({ cause: c, level }: { cause: ScrapCause; level: WhyLevel }) {
           ))
         ) : (
           <table className="mt-1 w-full">
-            <thead className="text-ink-3">
-              <tr>
+            <thead className="text-[11px] text-ink-3">
+              <tr className="border-b border-hold/20">
                 <th className="text-left font-semibold">
                   {c.kind === "falla" ? "Además, fuera de límite" : "Parámetro fuera de límite"}
                 </th>
@@ -279,15 +282,15 @@ function ScrapWhy({ cause: c, level }: { cause: ScrapCause; level: WhyLevel }) {
                 <th className="text-right font-semibold">Alarma</th>
               </tr>
             </thead>
-            <tbody className="tabular-nums">
+            <tbody className="tabular">
               {params.map((p) => (
                 <tr key={p.id}>
-                  <td className="font-bold">
+                  <td className="font-semibold">
                     {p.label} {p.direction}
                   </td>
                   <td className="text-right">{formatQty(p.shots)}</td>
                   <td
-                    className={`text-right font-bold ${p.alarm ? "text-hold" : ""}`}
+                    className={`text-right font-semibold ${p.alarm ? "text-hold" : ""}`}
                     title={p.alarm ? "En rojo: pasa el límite de alarma" : undefined}
                   >
                     {fmt(p.value, p.precision)}
@@ -317,8 +320,8 @@ function Fields({
   columns?: 1 | 2;
 }) {
   return (
-    <section className="rounded border-2 border-ink bg-panel p-2">
-      <h3 className="mb-1 text-sm font-black">{title}</h3>
+    <section className={CARD}>
+      <h3 className="mb-1 text-sm font-semibold text-ink">{title}</h3>
       <dl
         className={`grid gap-x-2 text-xs ${
           columns === 2 ? "grid-cols-[auto_1fr_auto_1fr]" : "grid-cols-[auto_1fr]"
@@ -327,7 +330,10 @@ function Fields({
         {rows.map(([label, value]) => (
           <div key={label} className="contents">
             <dt className="truncate text-ink-3">{label}</dt>
-            <dd className="truncate text-right font-bold tabular-nums" title={value ?? undefined}>
+            <dd
+              className={`tabular truncate text-right font-semibold ${value === null ? "text-ink-disabled" : "text-ink"}`}
+              title={value ?? undefined}
+            >
               {value ?? "N/A"}
             </dd>
           </div>
@@ -377,11 +383,11 @@ function ShotsChart({
   return (
     <section>
       <div className="mb-1 flex items-center gap-2">
-        <h3 className="text-sm font-black">Disparos realizados</h3>
+        <h3 className="text-sm font-semibold text-ink">Disparos realizados</h3>
         {daily && (
           <span className="text-xs text-ink-3">por día: total (sin desglose de scrap)</span>
         )}
-        <div className="ml-auto flex overflow-hidden rounded border border-ink text-xs font-bold">
+        <div className={`${segmented} ml-auto`}>
           {[
             [false, "Por hora"],
             [true, "Por día"],
@@ -390,7 +396,8 @@ function ShotsChart({
               key={String(value)}
               type="button"
               onClick={() => setDaily(value as boolean)}
-              className={daily === value ? "bg-ink px-2 py-0.5 text-white" : "bg-panel px-2 py-0.5"}
+              aria-pressed={daily === value}
+              className={segItem(daily === value)}
             >
               {label as string}
             </button>
@@ -429,7 +436,7 @@ function ShiftDonut({
   return (
     <figure className="flex flex-col items-center">
       <figcaption className="text-center">
-        <span className="block text-sm font-black">{title}</span>
+        <span className="block text-sm font-semibold text-ink">{title}</span>
         <span className="block text-xs text-ink-3">{shiftLabel(count.shift)}</span>
       </figcaption>
       <Donut
@@ -438,7 +445,7 @@ function ShiftDonut({
         label="disparos"
         className={small ? "w-20" : "w-28"}
       />
-      <p className="text-xs">
+      <p className="tabular text-xs text-ink">
         {formatQty(count.good)} buenos{count.scrap > 0 && ` · ${formatQty(count.scrap)} scrap`}
       </p>
     </figure>

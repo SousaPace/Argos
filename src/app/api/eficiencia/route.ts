@@ -2,7 +2,7 @@ import { parseShift } from "@/eficiencia/shift";
 
 /**
  * The finishing tables' efficiency for the running shift, read from the Eficiencia app over HTTP
- * (EFICIENCIA_URL, e.g. http://localhost:3001 here or the server's URL later: IRL never reads its
+ * (EFICIENCIA_URL, e.g. http://localhost:3001 here or the server's URL later: Argos never reads its
  * database). The map polls this on its own, so a slow or absent Eficiencia never holds the map.
  * → { shift, detailUrl } ; shift null = no answer / not configured / unknown contract version.
  * detailUrl = EFICIENCIA_PUBLIC_URL, the board's address as the plant's PCs can open it; unset

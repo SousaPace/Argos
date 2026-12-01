@@ -1,6 +1,9 @@
 "use client";
 
+import { X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { EmptyState, btnSecondary } from "@/ui/kit";
+import { BRAND } from "@/ui/tokens";
 import type { Box } from "@/editor/render";
 import {
   formatEfficiency,
@@ -106,10 +109,10 @@ export function ShiftEfficiencyBadge({
         height={h}
         rx={6}
         fill={bg}
-        stroke={selected ? "#ffffff" : "#0f1419"}
-        strokeWidth={selected ? 6 : 3}
+        stroke={selected ? BRAND.white : BRAND.dark}
+        strokeWidth={selected ? 6 : 2}
       />
-      <text x={x + 12} y={y + 20} fontSize={16} fontWeight={900} fill={ink}>
+      <text x={x + 12} y={y + 20} fontSize={16} fontWeight={800} fill={ink}>
         EFICIENCIA
       </text>
       <text x={x + 12} y={y + 38} fontSize={13} fontWeight={600} fill={ink}>
@@ -121,7 +124,7 @@ export function ShiftEfficiencyBadge({
         textAnchor="end"
         dominantBaseline="central"
         fontSize={26}
-        fontWeight={900}
+        fontWeight={800}
         fill={ink}
       >
         {value}
@@ -146,10 +149,10 @@ export function EfficiencyPanel({
   const shift = state.status === "ok" ? state.shift : null;
   const detailUrl = state.status === "loading" ? null : state.detailUrl;
   return (
-    <aside className="flex min-h-0 flex-col gap-2 overflow-hidden rounded border-2 border-ink bg-panel p-3">
+    <aside className="flex min-h-0 flex-col gap-2 overflow-hidden rounded-card border border-line bg-panel p-3 shadow-card">
       <header className="flex items-start gap-2">
         <div className="min-w-0">
-          <h2 className="text-xl font-black">Eficiencia · mesas de acabado</h2>
+          <h2 className="text-lg font-semibold text-ink">Eficiencia · mesas de acabado</h2>
           <p className="text-xs text-ink-3">
             {shift
               ? `${shift.shiftLabel} · ${shift.shiftRange} · ${shift.running ? "en curso" : "último turno trabajado"}`
@@ -158,11 +161,8 @@ export function EfficiencyPanel({
                 : "El tablero de Eficiencia no respondió"}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="ml-auto rounded border-2 border-ink px-3 py-1 font-bold"
-        >
+        <button type="button" onClick={onClose} className={`${btnSecondary} ml-auto`}>
+          <X size={14} aria-hidden />
           Cerrar
         </button>
       </header>
@@ -178,7 +178,7 @@ export function EfficiencyPanel({
             />
           </div>
           {shift.mesas.length === 0 ? (
-            <p className="text-sm text-ink-3">Eficiencia no publicó mesas para este turno.</p>
+            <EmptyState>Eficiencia no publicó mesas para este turno.</EmptyState>
           ) : (
             <ul
               className="grid min-h-0 flex-1 auto-rows-fr grid-cols-2 gap-2"
@@ -197,7 +197,12 @@ export function EfficiencyPanel({
         {detailUrl ? (
           <>
             :{" "}
-            <a href={detailUrl} target="_blank" rel="noopener" className="font-bold underline">
+            <a
+              href={detailUrl}
+              target="_blank"
+              rel="noopener"
+              className="font-semibold text-accent underline"
+            >
               abrir tablero
             </a>
           </>
@@ -211,9 +216,12 @@ export function EfficiencyPanel({
 
 function Total({ label, value, ink }: { label: string; value: string; ink?: string }) {
   return (
-    <div className="rounded bg-canvas px-2 py-1">
-      <p className="text-xs font-bold tracking-wide text-ink-3 uppercase">{label}</p>
-      <p className="text-2xl font-black tabular-nums" style={ink ? { color: ink } : undefined}>
+    <div className="rounded-card border border-line bg-panel px-3 py-2 shadow-card">
+      <p className="text-xs font-medium text-ink-3">{label}</p>
+      <p
+        className="tabular text-2xl leading-tight font-bold text-ink"
+        style={ink ? { color: ink } : undefined}
+      >
         {value}
       </p>
     </div>
@@ -223,11 +231,11 @@ function Total({ label, value, ink }: { label: string; value: string; ink?: stri
 function MesaCard({ mesa: m }: { mesa: MesaEfficiency }) {
   const tint = levelTint(m.level);
   return (
-    <li className="flex min-h-0 flex-col overflow-hidden rounded border-2 border-ink">
-      <p className="flex items-baseline gap-2 bg-[#14304f] px-2 py-0.5 text-white">
-        <span className="shrink-0 text-sm font-black">{m.name}</span>
+    <li className="flex min-h-0 flex-col overflow-hidden rounded-card border border-line shadow-card">
+      <p className="flex items-baseline gap-2 bg-brand px-2 py-0.5 text-brand-ink">
+        <span className="shrink-0 text-sm font-semibold">{m.name}</span>
         <span
-          className={`ml-auto truncate text-sm tabular-nums ${m.runningPart ? "font-black" : "text-xs opacity-70"}`}
+          className={`ml-auto truncate font-mono text-xs ${m.runningPart ? "font-semibold" : "font-sans opacity-70"}`}
           title={m.runningPart ? `Corriendo: ${m.runningPart}` : "Sin parte corriendo en su plan"}
         >
           {m.runningPart ?? "sin parte en curso"}
@@ -237,10 +245,10 @@ function MesaCard({ mesa: m }: { mesa: MesaEfficiency }) {
         className="flex flex-1 flex-col items-center justify-center px-1"
         style={{ background: tint.bg }}
       >
-        <p className="text-3xl leading-tight font-black tabular-nums" style={{ color: tint.ink }}>
+        <p className="tabular text-3xl leading-tight font-bold" style={{ color: tint.ink }}>
           {formatEfficiency(m.efficiency)}
         </p>
-        <p className="text-xs tabular-nums">
+        <p className="tabular text-xs text-ink">
           {m.efficiency === null
             ? "sin horas capturadas"
             : `${m.real.toLocaleString("es-MX")} de ${Math.round(m.goal).toLocaleString("es-MX")} meta acumulada`}

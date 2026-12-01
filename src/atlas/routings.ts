@@ -2,7 +2,7 @@
  * The ERP routings of a part. Atlas's catalog (data/source/bd_inicial_trazabilidad.xlsx) was built
  * from the ERP "Routing Detail" with every routing of a part (STANDARD + ALTERNATE / ALTERN /
  * PCASTRTG) merged into one route: 28 of 416 parts show doubled steps (RB09908: 16 steps instead of
- * 8, found 2026-11-18). Until Atlas fixes its import, IRL splits them again from that same ERP
+ * 8, found 2026-11-18). Until Atlas fixes its import, Argos splits them again from that same ERP
  * export (data/erp-routings.json, written by `pnpm routings:import`). Pure: client-safe.
  */
 import type { PartRoute, PartRouteStep, PartRouting } from "./part-route";

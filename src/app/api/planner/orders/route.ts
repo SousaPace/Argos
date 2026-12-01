@@ -3,6 +3,7 @@ import { historyDb, PLANT_TIME_ZONE } from "@/history/db";
 import { plantToday } from "@/planner/calendar";
 import { addOrders, removeOrder, updateOrder } from "@/planner/store";
 import { validateOrder, type OrderInput } from "@/planner/validate";
+import { denied } from "@/auth/session";
 
 /**
  * Orders of the machine planner (/planeador). POST → add one, or, with `split: [{ machine,
@@ -33,6 +34,8 @@ function check(body: Body | null) {
 }
 
 export async function POST(request: NextRequest) {
+  const no = await denied("planner.edit");
+  if (no) return no;
   const body = (await request.json().catch(() => null)) as Body | null;
   const parts = Array.isArray(body?.split) ? (body.split as Record<string, unknown>[]) : null;
   if (!parts) {
@@ -62,6 +65,8 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
+  const no = await denied("planner.edit");
+  if (no) return no;
   const id = Number(request.nextUrl.searchParams.get("id"));
   if (!Number.isInteger(id) || id <= 0)
     return Response.json({ error: "Falta ?id=" }, { status: 400 });
@@ -74,6 +79,8 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  const no = await denied("planner.edit");
+  if (no) return no;
   const id = Number(request.nextUrl.searchParams.get("id"));
   const reason = request.nextUrl.searchParams.get("reason")?.trim() ?? "";
   if (!Number.isInteger(id) || id <= 0 || !reason)

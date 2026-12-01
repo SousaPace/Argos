@@ -4,6 +4,7 @@ import { plantToday } from "@/planner/calendar";
 import { parseErpSchedule, planImport } from "@/planner/erp-schedule";
 import { readFirstSheet } from "@/planner/read-xlsx";
 import { addImported, plannedShopOrders } from "@/planner/store";
+import { denied } from "@/auth/session";
 
 /**
  * Imports the ERP's "Molding Schedule report" (Schedule By Date By Operation, .xlsx) into the plan.
@@ -14,6 +15,8 @@ import { addImported, plannedShopOrders } from "@/planner/store";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
+  const no = await denied("planner.edit");
+  if (no) return no;
   const form = await request.formData().catch(() => null);
   const file = form?.get("file");
   if (!(file instanceof File))

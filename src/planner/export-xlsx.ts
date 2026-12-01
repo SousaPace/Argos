@@ -41,7 +41,7 @@ export async function plannerWorkbook(input: {
   runs: Run[];
 }): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();
-  wb.creator = "IRL Tracking · Planeador";
+  wb.creator = "Argos · Planeador";
 
   const prog = sheet(wb, "Programa", [
     { header: "Máquina", width: 10 },

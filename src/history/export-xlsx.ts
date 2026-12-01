@@ -616,7 +616,7 @@ function fillReport(ws: ExcelJS.Worksheet, s: Statistics, generated: string, ref
   r = para(
     ws,
     r,
-    `Periodo analizado: ${longDate(s.range.from)} a ${longDate(s.range.to)} (días de producción de 6:00 a 6:00). Generado: ${generated}; fuente: pantalla de máquinas Symphony (Stoppage Report diario y lecturas en vivo guardadas por IRL Tracking). Unidad: DISPAROS de máquina, no piezas.`,
+    `Periodo analizado: ${longDate(s.range.from)} a ${longDate(s.range.to)} (días de producción de 6:00 a 6:00). Generado: ${generated}; fuente: pantalla de máquinas Symphony (Stoppage Report diario y lecturas en vivo guardadas por Argos). Unidad: DISPAROS de máquina, no piezas.`,
     { color: { argb: MUTED } },
   );
   r++;
@@ -867,8 +867,8 @@ function fillReport(ws: ExcelJS.Worksheet, s: Statistics, generated: string, ref
   const gaps = [
     "• META: definida por la planta el 23 oct 2026 (estándar por hora de las máquinas corriendo × 24 h; por turno × horas del turno; semana = 6 días). Symphony solo guarda el estándar ACTUAL de cada máquina, así que la meta existe desde ese día en adelante; los días anteriores no tienen meta y no se calcula su cumplimiento.",
     "• PIEZAS: todo está en disparos. Para piezas falta el número de cavidades por molde (Symphony lo muestra en su reporte detallado por máquina; aún no se carga).",
-    "• TURNOS: los oficiales son los configurados en Symphony (23–7, 7–15, 15–23). La historia anterior solo existe en el Stoppage Report, que agrupa por 6:00–14:30 / 14:30–22:30 / 22:30–6:00: por eso la sección 2 usa esos; el detalle por turno oficial se irá formando con las lecturas por hora que guarda IRL Tracking.",
-    "• SCRAP por día: el reporte histórico no trae scrap; solo existe desde que IRL Tracking empezó a guardar lecturas en vivo (hoja «Días calendario»).",
+    "• TURNOS: los oficiales son los configurados en Symphony (23–7, 7–15, 15–23). La historia anterior solo existe en el Stoppage Report, que agrupa por 6:00–14:30 / 14:30–22:30 / 22:30–6:00: por eso la sección 2 usa esos; el detalle por turno oficial se irá formando con las lecturas por hora que guarda Argos.",
+    "• SCRAP por día: el reporte histórico no trae scrap; solo existe desde que Argos empezó a guardar lecturas en vivo (hoja «Días calendario»).",
     `• COBERTURA: ${fmt(s.coverage.daysWithData)} de ${fmt(s.coverage.daysInRange)} días del periodo tienen reporte cargado. Historia disponible en Symphony desde ${s.coverage.first ?? "—"}.`,
     "• «DCM 51» aparece dos veces en Symphony (dos máquinas con el mismo nombre) con los mismos números: se cuenta una sola vez.",
   ];
@@ -885,7 +885,7 @@ export async function productionWorkbook(
 ): Promise<Buffer> {
   const baselineDays = new Map(s.baselineDays.map((d) => [d.day, d.shots]));
   const wb = new ExcelJS.Workbook();
-  wb.creator = "IRL Tracking";
+  wb.creator = "Argos";
   wb.created = new Date();
   const generated = new Intl.DateTimeFormat("es-MX", {
     dateStyle: "long",

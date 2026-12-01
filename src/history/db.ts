@@ -3,7 +3,7 @@ import path from "node:path";
 import { Pool } from "pg";
 
 /**
- * IRL Tracking's OWN database (IRL_DATABASE_URL): the history of the die cast monitoring service.
+ * Argos's OWN database (IRL_DATABASE_URL): the history of the die cast monitoring service.
  * Never Atlas — Atlas stays read-only through src/atlas/db.ts. No "server-only" here: the
  * collector and backfill scripts use it too.
  */

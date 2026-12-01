@@ -6,6 +6,7 @@ import { getOfficialPlan } from "@/plant-map/official-layout";
 import { areasFromLayout, racksFromLayout } from "@/warehouse/racks";
 import { addBoxes, boxesAt, listBoxes, removeBox, updateBox } from "@/warehouse/store";
 import { validateBox, type BoxInput } from "@/warehouse/validate";
+import { denied } from "@/auth/session";
 
 /**
  * Boxes of the finished goods warehouse, captured on /almacen.
@@ -57,6 +58,8 @@ async function check(input: BoxInput | null, exceptId = 0) {
 }
 
 export async function POST(request: NextRequest) {
+  const no = await denied("warehouse.edit");
+  if (no) return no;
   const checked = await check(await request.json().catch(() => null));
   if ("errors" in checked) return Response.json(checked, { status: 400 });
   const ids = await addBoxes(historyDb(), checked.value);
@@ -65,6 +68,8 @@ export async function POST(request: NextRequest) {
 
 /** PATCH ?id= → corrects that box with the data sent (same checks as adding one). */
 export async function PATCH(request: NextRequest) {
+  const no = await denied("warehouse.edit");
+  if (no) return no;
   const id = Number(request.nextUrl.searchParams.get("id"));
   if (!Number.isInteger(id) || id <= 0)
     return Response.json({ errors: ["Caja inválida."] }, { status: 400 });
@@ -76,6 +81,8 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  const no = await denied("warehouse.edit");
+  if (no) return no;
   const id = Number(request.nextUrl.searchParams.get("id"));
   const reason = (request.nextUrl.searchParams.get("reason") ?? "").trim();
   if (!Number.isInteger(id) || id <= 0)

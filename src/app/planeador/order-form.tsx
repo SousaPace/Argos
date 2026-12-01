@@ -17,6 +17,8 @@ import {
   type RateTables,
 } from "@/planner/schedule";
 import { validateOrder, type OrderInput } from "@/planner/validate";
+import { btnPrimary, inputClass, labelClass } from "@/ui/kit";
+import { Plus, X } from "lucide-react";
 
 export type Part = { partNumber: string; description: string | null };
 
@@ -260,23 +262,29 @@ export function OrderForm({
     }
   };
 
-  const input = "rounded border border-line px-1 py-0.5";
-  const label = "flex flex-col gap-0.5 text-xs font-semibold";
+  const input = inputClass;
+  // field names in the main text color: the gray of labelClass read too faint on the white form
+  const label = `${labelClass} text-ink!`;
+  // help and notes under a field: regular weight, not the label's gray caps
+  const help = "font-normal text-ink-3";
+  // a chip that picks a part number or a mold
+  const chip = "rounded-badge border px-1.5 py-0.5 text-xs transition-colors duration-150";
   return (
-    <section className="flex flex-col gap-2 rounded border-2 border-ink bg-panel p-3 text-sm">
+    <section className="flex flex-col gap-2.5 rounded-card border border-line bg-panel p-3 text-sm shadow-card">
       {editingId ? (
-        <h2 className="flex items-center gap-2 font-black text-warn">
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-warn">
           Editando orden #{editingId}
           <button
             type="button"
             onClick={stop}
-            className="ml-auto rounded border border-line px-2 text-xs font-bold text-ink"
+            className="ml-auto inline-flex items-center gap-1 rounded-control border border-line bg-panel px-1.5 py-0.5 text-xs font-medium text-ink hover:bg-hover"
           >
+            <X size={12} aria-hidden />
             Cancelar
           </button>
         </h2>
       ) : (
-        <h2 className="font-black">Nueva orden</h2>
+        <h2 className="text-sm font-semibold text-ink">Nueva orden</h2>
       )}
       <label className={label}>
         Número de pieza
@@ -332,14 +340,14 @@ export function OrderForm({
           ))}
         </datalist>
         {chosen && !chosen.partNumbers.some((p) => partMatches(p, form.partNumber)) && (
-          <span className="font-normal">
+          <span className="font-normal text-ink">
             Este molde hace:{" "}
             {chosen.partNumbers.length
               ? chosen.partNumbers.map((p) =>
                   /XX/i.test(p) ? (
                     <span
                       key={p}
-                      className="mr-1 text-ink-3"
+                      className="mr-1 font-mono text-ink-3"
                       title="Familia del Excel (XX = cualquier dígito)"
                     >
                       {p}
@@ -349,7 +357,7 @@ export function OrderForm({
                       key={p}
                       type="button"
                       onClick={() => set({ partNumber: p })}
-                      className="mr-1 rounded border border-ink px-1 font-bold"
+                      className={`${chip} mr-1 border-line bg-panel font-mono font-semibold text-ink hover:bg-hover`}
                     >
                       {p}
                     </button>
@@ -359,7 +367,7 @@ export function OrderForm({
           </span>
         )}
         {candidates.length > 1 && (
-          <span className="flex flex-wrap gap-1 font-normal">
+          <span className="flex flex-wrap items-center gap-1 font-normal text-ink">
             {candidates.length} moldes hacen esta pieza:
             {candidates.map(({ mold, by }) => {
               const r = rateFor(mold.dieId, form.machine || null, tables);
@@ -369,9 +377,9 @@ export function OrderForm({
                   type="button"
                   onClick={() => set({ dieId: mold.dieId })}
                   title={by === "wildcard" ? "Por familia XX del Excel" : undefined}
-                  className={`rounded border px-1 ${form.dieId === mold.dieId ? "border-ink bg-ink text-white" : "border-line"}`}
+                  className={`${chip} ${form.dieId === mold.dieId ? "border-accent bg-selected text-ink" : "border-line bg-panel text-ink hover:bg-hover"}`}
                 >
-                  <b>{mold.dieId}</b>
+                  <b className="font-mono font-semibold">{mold.dieId}</b>
                   {by === "wildcard" && "*"} ·{" "}
                   {"missing" in r ? "sin rate" : `${fmtInt(r.piecesPerHour)} pz/h`}
                 </button>
@@ -410,9 +418,10 @@ export function OrderForm({
         Urgencia
         <div className="flex gap-3 py-0.5">
           {URGENCIES.map((u) => (
-            <label key={u} className="flex items-center gap-1 text-sm font-bold">
+            <label key={u} className="flex items-center gap-1.5 text-sm font-medium text-ink">
               <input
                 type="radio"
+                className="accent-accent"
                 checked={form.urgency === u}
                 onChange={() => set({ urgency: u })}
               />
@@ -423,9 +432,10 @@ export function OrderForm({
         </div>
       </div>
       {!editingId && (
-        <label className="flex items-center gap-1 text-xs font-bold">
+        <label className="flex items-center gap-1.5 text-xs font-medium text-ink">
           <input
             type="checkbox"
+            className="accent-accent"
             checked={splitting}
             onChange={(e) => {
               if (e.target.checked) startSplit(form.machine ? [form.machine] : []);
@@ -448,8 +458,8 @@ export function OrderForm({
           }}
         />
       )}
-      <div className="grid grid-cols-2 gap-2">
-        <label className={`${label} ${splitting ? "invisible" : ""}`}>
+      <div className="grid grid-cols-1 gap-2.5">
+        <label className={`${label} ${splitting ? "hidden" : ""}`}>
           Máquina
           <select
             value={form.machine}
@@ -479,10 +489,10 @@ export function OrderForm({
               aria-label="Hora de inicio"
               value={form.startTime}
               onChange={(e) => set({ startTime: e.target.value })}
-              className={`${input} w-[5.5rem]`}
+              className={`${input} w-[6.5rem]`}
             />
           </span>
-          <span className="font-normal text-ink-3">
+          <span className={help}>
             No antes de ese día y hora (sin hora = 00:00); si la máquina está ocupada, empieza al
             terminar lo anterior.
           </span>
@@ -497,7 +507,7 @@ export function OrderForm({
         />
       </label>
 
-      <div className="rounded border border-line bg-canvas px-2 py-1 text-xs">
+      <div className="flex flex-col gap-0.5 rounded-control border border-line bg-canvas px-2.5 py-2 text-xs text-ink">
         {!dieId ? (
           <p className="text-ink-3">Elige el molde para calcular el tiempo.</p>
         ) : "missing" in rate ? (
@@ -520,54 +530,56 @@ export function OrderForm({
           <div className="my-1">
             <b>Reparto recomendado</b>: que todas terminen al mismo tiempo (más piezas a la más
             rápida o a la que se desocupa antes).
-            <table className="mt-1 w-full">
-              <thead className="text-left text-ink-3">
-                <tr>
-                  <th>Máquina</th>
-                  <th className="text-right">Pz/h</th>
-                  <th>Libre desde</th>
-                  <th className="text-right">Piezas</th>
-                  <th>Termina</th>
-                </tr>
-              </thead>
-              <tbody>
-                {splitRows.map((x) => (
-                  <tr key={x.machine} className="border-t border-line">
-                    <td className="font-bold">{x.machine}</td>
-                    <td className="text-right tabular-nums">
-                      {x.piecesPerHour ? (
-                        fmtInt(x.piecesPerHour)
-                      ) : (
-                        <span className="text-warn">—</span>
-                      )}
-                    </td>
-                    <td>
-                      {x.freeAt === null ? (
-                        <span className="text-warn">{x.problem}</span>
-                      ) : (
-                        fmtWhen(x.freeAt)
-                      )}
-                    </td>
-                    <td className="text-right">
-                      <input
-                        type="number"
-                        min={0}
-                        aria-label={`Piezas en ${x.machine}`}
-                        value={splitTyped[x.machine] ?? String(x.recommended)}
-                        onChange={(e) =>
-                          setSplitTyped((t) => ({ ...t, [x.machine]: e.target.value }))
-                        }
-                        className={`${input} w-20 text-right ${splitTyped[x.machine] !== undefined ? "border-warn" : ""}`}
-                      />
-                    </td>
-                    <td className={x.ends?.late ? "font-bold text-hold" : ""}>
-                      {x.ends?.end ? fmtWhen(x.ends.end) : x.pieces === 0 ? "no recibe" : "—"}
-                      {x.ends?.late && " ⚠"}
-                    </td>
+            <div className="mt-1 relative overflow-x-auto">
+              <table className="w-full [&_td]:py-0.5 [&_td]:pr-1.5 [&_th]:pr-1.5">
+                <thead className="text-left text-[11px] text-ink-3">
+                  <tr>
+                    <th>Máquina</th>
+                    <th className="text-right">Pz/h</th>
+                    <th>Libre desde</th>
+                    <th className="text-right">Piezas</th>
+                    <th>Termina</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {splitRows.map((x) => (
+                    <tr key={x.machine} className="border-t border-line">
+                      <td className="font-mono font-semibold whitespace-nowrap">{x.machine}</td>
+                      <td className="text-right tabular-nums">
+                        {x.piecesPerHour ? (
+                          fmtInt(x.piecesPerHour)
+                        ) : (
+                          <span className="text-warn">—</span>
+                        )}
+                      </td>
+                      <td>
+                        {x.freeAt === null ? (
+                          <span className="text-warn">{x.problem}</span>
+                        ) : (
+                          fmtWhen(x.freeAt)
+                        )}
+                      </td>
+                      <td className="text-right">
+                        <input
+                          type="number"
+                          min={0}
+                          aria-label={`Piezas en ${x.machine}`}
+                          value={splitTyped[x.machine] ?? String(x.recommended)}
+                          onChange={(e) =>
+                            setSplitTyped((t) => ({ ...t, [x.machine]: e.target.value }))
+                          }
+                          className={`${input} tabular w-20 py-0.5! text-right ${splitTyped[x.machine] !== undefined ? "border-edge-warning!" : ""}`}
+                        />
+                      </td>
+                      <td className={x.ends?.late ? "font-bold text-hold" : ""}>
+                        {x.ends?.end ? fmtWhen(x.ends.end) : x.pieces === 0 ? "no recibe" : "—"}
+                        {x.ends?.late && " ⚠"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <p className={splitTotal === quantity ? "text-ok" : "font-bold text-hold"}>
               Suma {splitTotal.toLocaleString("es-MX")} de{" "}
               {validQty ? quantity.toLocaleString("es-MX") : "?"} piezas
@@ -575,7 +587,7 @@ export function OrderForm({
                 <button
                   type="button"
                   onClick={() => setSplitTyped({})}
-                  className="ml-2 font-bold underline"
+                  className="ml-2 font-semibold text-accent underline underline-offset-2"
                 >
                   Volver a la recomendación
                 </button>
@@ -604,7 +616,7 @@ export function OrderForm({
                 <li key={e.order.machine} className={e.late ? "text-hold" : ""}>
                   <button
                     type="button"
-                    className="font-bold underline"
+                    className="font-mono font-semibold text-accent underline underline-offset-2"
                     onClick={() => set({ machine: e.order.machine! })}
                   >
                     {e.order.machine}
@@ -618,7 +630,7 @@ export function OrderForm({
             <button
               type="button"
               onClick={() => startSplit(best.map((e) => e.order.machine!))}
-              className="font-bold underline"
+              className="font-semibold text-accent underline underline-offset-2"
             >
               Repartir entre estas {best.length}
             </button>
@@ -627,19 +639,23 @@ export function OrderForm({
       </div>
 
       {errors.length > 0 && (
-        <ul className="list-disc rounded border border-hold bg-hold-bg py-1 pl-5 text-xs text-hold">
+        <ul
+          role="alert"
+          className="list-disc rounded-r-control border-l-[3px] border-l-edge-critical bg-hold-bg py-1.5 pr-2 pl-6 text-xs text-hold"
+        >
           {errors.map((e) => (
             <li key={e}>{e}</li>
           ))}
         </ul>
       )}
-      {message && <p className="text-xs font-bold text-ok">{message}</p>}
+      {message && <p className="text-xs font-semibold text-ok">{message}</p>}
       <button
         type="button"
         disabled={busy}
         onClick={save}
-        className="rounded border-2 border-ink bg-ink px-3 py-1 font-black text-white disabled:opacity-50"
+        className={`${btnPrimary} w-full`}
       >
+        {!busy && !editingId && <Plus size={14} aria-hidden />}
         {busy
           ? "Guardando…"
           : splitting && !editingId
@@ -659,7 +675,10 @@ const DOT: Record<PlannerOrder["urgency"], string> = {
 };
 
 export function UrgencyDot({ urgency }: { urgency: PlannerOrder["urgency"] }) {
-  return <span className={`inline-block size-2.5 rounded-full ${DOT[urgency]}`} />;
+  return <span
+      title={`Urgencia ${URGENCY_LABEL[urgency]}`}
+      className={`inline-block size-2.5 shrink-0 rounded-full ${DOT[urgency]}`}
+    />;
 }
 
 /** Machines to split an order among: one checkbox each. */
@@ -673,11 +692,12 @@ function SplitPicker({
   onChange: (ms: string[]) => void;
 }) {
   return (
-    <div className="grid grid-cols-6 gap-x-2 rounded border border-line p-1 text-xs">
+    <div className="grid grid-cols-6 gap-x-2 gap-y-0.5 rounded-control border border-line bg-canvas p-1.5 text-xs text-ink">
       {machines.map((m) => (
         <label key={m} className="flex items-center gap-1 whitespace-nowrap" title={m}>
           <input
             type="checkbox"
+            className="accent-accent"
             aria-label={m}
             checked={chosen.includes(m)}
             onChange={(e) =>

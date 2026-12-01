@@ -1,39 +1,147 @@
 @import "tailwindcss";
 
-/* Same industrial palette as Atlas: light, high contrast, status colors always with text. */
+/* Short viewports (720–820px tall laptops): tighter vertical spacing where a screen must fit. */
+@custom-variant short (@media (max-height: 820px));
+
+/*
+ * ARGOS design tokens — "Industrial Enterprise UI" (2026-11-30). Single source for every Tailwind
+ * class (bg-panel, text-ink-3, border-line, bg-status-ok…). SVG and Excel use the same values from
+ * src/ui/tokens.ts: change both together. Guide: docs/DESIGN_SYSTEM.md.
+ * The older names (ink, line, panel, canvas, ok/hold/warn/wait) are kept and point to the new
+ * palette, so every screen follows it.
+ */
 @theme {
-  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "Cascadia Mono", Consolas, monospace;
 
-  --color-ink: #0f1419;
-  --color-ink-3: #6b7580;
-  --color-line: #cfd5db;
-  --color-panel: #ffffff;
-  --color-canvas: #eef1f4;
-  --color-brand: #12324f;
+  /* identity */
+  --color-brand: #182f49; /* Orion Navy: navigation, primary buttons */
+  --color-brand-dark: #101e30; /* Deep Navy: primary hover, dark surfaces */
   --color-brand-ink: #ffffff;
+  --color-accent: #3279b8; /* Argos Blue: interaction, selection */
+  --color-silver: #a4adb8;
+  --color-nav-muted: #c3cdd9; /* inactive tabs on the navy bar */
+  --color-nav-active: #93b8e0; /* active tab underline */
+  --color-on-brand-muted: #b5c9dd; /* secondary text on Orion Navy */
+  --color-accent-light: #60a5fa; /* light graphic accents on dark surfaces */
 
-  --color-ok: #0f6b2f;
-  --color-ok-bg: #dcf2e3;
-  --color-hold: #b3121b;
-  --color-hold-bg: #fde2e2;
-  --color-warn: #8a4b00;
-  --color-warn-bg: #fdecc8;
-  --color-wait: #144f9e;
-  --color-wait-bg: #dde9fb;
+  /* plant blueprint (login): mirrors BLUEPRINT in src/ui/tokens.ts */
+  --color-blueprint-outline: #7da5cc;
+  --color-blueprint-secondary: #41688c;
+  --color-blueprint-surface: #203d58;
+  --color-blueprint-accent: #60a5fa;
+  --color-blueprint-muted: #5b83aa;
+
+  /* surfaces and text (light mode) */
+  --color-canvas: #f1f4f8; /* page background */
+  --color-panel: #ffffff; /* cards, charts, tables */
+  --color-surface-2: #e9eef4; /* secondary surfaces, table headers */
+  --color-line: #dce2e9; /* borders, dividers */
+  --color-ink: #17212b; /* main text */
+  --color-ink-3: #64748b; /* secondary text, metadata */
+  --color-ink-disabled: #94a3b8;
+  --color-selected: #e3edf8;
+  --color-hover: #edf2f7;
+  --color-map-backdrop: #232b33; /* around the plant drawing */
+
+  /* semantic tones: soft background + text */
+  --color-ok: #15803d;
+  --color-ok-bg: #f0fdf4;
+  --color-hold: #b91c1c; /* critical */
+  --color-hold-bg: #fef2f2;
+  --color-warn: #92400e;
+  --color-warn-bg: #fffbeb;
+  --color-wait: #1d4ed8; /* information */
+  --color-wait-bg: #eff6ff;
+  --color-neutral: #475569;
+  --color-neutral-bg: #f1f5f9;
+  --color-rework: #7e22ce;
+  --color-rework-bg: #f5f3ff;
+  --color-edge-critical: #dc2626; /* 3px left edge of alerts */
+  --color-edge-warning: #eab308;
+  --color-edge-info: #3279b8;
+
+  /* Symphony machine states: same meaning as the monitoring screen, Argos tones */
+  --color-status-ok: #2563eb;
+  --color-status-process: #eab308;
+  --color-status-fault: #dc2626;
+  --color-status-down: #ea580c;
+  --color-status-die-setup: #9333ea;
+  --color-status-offline: #334155;
+  --color-status-running: #16a34a;
+  --color-status-no-data: #cbd5e1;
+
+  /* charts (mirrors CHART in src/ui/tokens.ts) */
+  --color-chart-actual: #3279b8;
+  --color-chart-expected: #93b8e0;
+  --color-chart-target: #182f49;
+  --color-chart-scrap: #dc2626;
+  --color-chart-grid: #dce2e9;
+  --color-chart-axis: #64748b;
+  --color-chart-projection: #dbeafe;
+  --color-chart-below: #94a3b8; /* a machine under its standard: blue-gray, never red */
+  --color-chart-goal: #475569; /* target marks, dashed: apart from the navy moving average */
+
+  /* planner order urgency (Argos 2.0, 2026-12-01): stronger than the soft tones, so the orders
+     lead the Gantt instead of its grid. Text and border share the dark color. */
+  --color-urgency-high-bg: #fee2e2;
+  --color-urgency-high: #b91c1c;
+  --color-urgency-medium-bg: #fef3c7;
+  --color-urgency-medium: #92400e;
+  --color-urgency-low-bg: #dbeafe;
+  --color-urgency-low: #1d4ed8;
+
+  --radius-card: 8px;
+  --radius-control: 6px; /* buttons, inputs */
+  --radius-badge: 4px;
+  --shadow-card: 0 1px 3px rgba(16, 30, 48, 0.06);
+  --shadow-float: 0 2px 8px rgba(16, 30, 48, 0.12);
+}
+
+/* Dark mode, prepared but not switchable yet (no theme selector exists): set data-theme="dark" on
+   <html> to use it. Only surfaces and text change; states and charts keep their colors. */
+:root[data-theme="dark"] {
+  --color-canvas: #0d1520;
+  --color-panel: #162231;
+  --color-surface-2: #1c2b3d;
+  --color-line: #304154;
+  --color-ink: #f1f5f9;
+  --color-ink-3: #a4adb8;
+  --color-ink-disabled: #64748b;
+  --color-accent: #60a5fa;
+  --color-selected: #223c57;
+  --color-hover: #1c2b3d;
 }
 
 body {
   background: var(--color-canvas);
   color: var(--color-ink);
+  font-size: 14px;
+}
+
+/* KPIs, tables and every number that updates: digits keep their width, nothing shifts. */
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-wait);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
+/* Short, quiet transitions only; none for people who ask for reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+  }
+}
+
 /* Machines, racks and areas on the map: the selection already frames them (white border), so the
-   browser's focus box drawn around the whole group (2026-11-18, plant request) is not shown. */
+   browser's focus box drawn around the whole group (2026-11-18, plant request) is not shown. Chrome
+   draws it on a mouse click too (:focus, not only :focus-visible). */
+svg [role="button"]:focus,
 svg [role="button"]:focus-visible {
   outline: none;
 }
@@ -49,6 +157,22 @@ svg [role="button"]:focus-visible {
 }
 @media (prefers-reduced-motion: reduce) {
   .plant-flow {
+    animation: none;
+  }
+}
+
+/* Login form: one quiet entrance (fade + 6px rise), none with reduced motion. */
+@keyframes login-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.login-in {
+  animation: login-in 180ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-in {
     animation: none;
   }
 }

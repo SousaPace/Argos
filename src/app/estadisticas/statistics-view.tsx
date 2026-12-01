@@ -1,17 +1,27 @@
 "use client";
 
+import { CircleAlert, Download, TrendingDown, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { WEEKDAYS, addDays, weekday, weekdayPlural } from "@/history/analytics";
+import { useEffect, type ReactNode } from "react";
+import { SHIFT_LENGTHS, WEEKDAYS, addDays, weekday, weekdayPlural } from "@/history/analytics";
 import type { Statistics } from "@/history/statistics";
-import { ACTUAL, BarChart, GOOD, PlanVsActualChart } from "@/ui/charts";
-import { formatQty, formatTime } from "@/ui/format";
+import {
+  collectorFreshness,
+  formatStamp,
+  shiftPace,
+  statisticsInsights,
+} from "@/insights/statistics";
+import { BarChart, PlanVsActualChart } from "@/ui/charts";
+import { formatQty } from "@/ui/format";
+import { KpiCard, LiveIndicator, Panel, btnPrimary, segItem, segmented, table } from "@/ui/kit";
+import { CHART } from "@/ui/tokens";
+import { OperationalInsights } from "./operational-insights";
 
 /**
  * Statistics (what happened), analytics (patterns) and projections (what is likely next) from the
- * saved history. Every projection states its method; the plant's production target is not
- * recorded anywhere, so compliance is shown as DATA GAP instead of being made up. One screen.
+ * saved history. Every projection states its method; the day's target (plant rule, Σ standard/h × 24,
+ * saved by the collector) is only compared while its readings are fresh. One screen.
  */
 const REFRESH_MS = 60_000;
 const RANGES = [
@@ -28,8 +38,30 @@ const shortDay = (day: string) =>
   new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", timeZone: "UTC" }).format(
     new Date(`${day}T00:00:00Z`),
   );
+/** "2 sep – 30 nov 2026" (the year once when both ends share it). */
+const rangeText = (from: string, to: string) =>
+  from.slice(0, 4) === to.slice(0, 4)
+    ? `${shortDay(from)} – ${shortDay(to)} ${to.slice(0, 4)}`
+    : `${shortDay(from)} ${from.slice(0, 4)} – ${shortDay(to)} ${to.slice(0, 4)}`;
 
-export function StatisticsView({ stats: s, range }: { stats: Statistics; range: string }) {
+/** Detail of a projection KPI while the collector is stale: it is computed without new readings. */
+const STALE_NOTE = "sin lecturas recientes del recolector";
+function Unreliable() {
+  return <span className="font-semibold text-warn">{STALE_NOTE}</span>;
+}
+
+export function StatisticsView({
+  stats: s,
+  range,
+  readAt,
+  timeZone,
+}: {
+  stats: Statistics;
+  range: string;
+  /** When the server read the history (ISO): the collector's freshness is measured against it. */
+  readAt: string;
+  timeZone: string;
+}) {
   const router = useRouter();
   useEffect(() => {
     const t = setInterval(() => router.refresh(), REFRESH_MS);
@@ -38,138 +70,213 @@ export function StatisticsView({ stats: s, range }: { stats: Statistics; range: 
 
   const t = s.totals;
   const health = s.health.find((h) => h.job === "estado");
+  const collector = collectorFreshness(health, readAt);
+  const stamp = collector.lastOk ? formatStamp(collector.lastOk, readAt, timeZone) : null;
+  // Projections of the day in progress are made from the collector's readings.
+  const stale = !collector.fresh;
+  const insights = statisticsInsights(s, collector, readAt, timeZone);
   return (
-    <div className="grid h-[calc(100dvh-4rem)] min-h-[40rem] grid-rows-[auto_auto_1fr_1fr] gap-2">
-      <div className="flex items-center gap-3 text-sm">
-        <nav className="flex overflow-hidden rounded border-2 border-ink font-bold">
+    // 3.5rem navigation bar + the main's 0.5rem padding top and bottom; the floor keeps the
+    // board readable on a very short window (1280×720 fits above it).
+    <div className="grid h-[calc(100dvh-4.5rem)] min-h-[36rem] grid-rows-[auto_auto_minmax(0,1fr)] gap-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h1 className="text-lg font-semibold text-ink">Estadísticas</h1>
+        <nav className={segmented} aria-label="Periodo">
           {RANGES.map(([value, label]) => (
             <Link
               key={value}
               href={`/estadisticas?rango=${value}`}
-              className={value === range ? "bg-ink px-3 py-1 text-white" : "bg-panel px-3 py-1"}
+              aria-current={value === range ? "page" : undefined}
+              className={segItem(value === range)}
             >
               {label}
             </Link>
           ))}
         </nav>
-        <span className="text-ink-3">
-          {s.range.from} a {s.range.to} · {formatQty(s.coverage.daysWithData)} de{" "}
-          {formatQty(s.coverage.daysInRange)} días con producción · día de producción 6:00–6:00 ·
-          disparos (no piezas)
-          {s.coverage.unconfirmedDays.length > 0 && (
+        <span className="text-xs text-ink-3">
+          <span className="tabular" title={`${s.range.from} a ${s.range.to}`}>
+            {rangeText(s.range.from, s.range.to)}
+          </span>{" "}
+          · día de producción 6:00–6:00 · disparos (no piezas)
+        </span>
+        <span className="ml-auto flex items-center gap-3">
+          {collector.lastError ? (
             <span
-              className="font-bold text-warn"
-              title={`El Stoppage Report vino vacío estos días: ${s.coverage.unconfirmedDays.join(", ")}. No se cuentan como cero ni entran a los promedios hasta confirmar si hubo paro de planta.`}
+              className="inline-flex max-w-[22rem] items-center gap-1 text-xs text-hold"
+              title={`Recolector: ${collector.lastError}${stamp ? ` · última lectura ${stamp}` : ""}`}
             >
-              {" "}
-              · {s.coverage.unconfirmedDays.length} días vacíos sin confirmar
+              <CircleAlert size={14} aria-hidden className="shrink-0" />
+              <span className="truncate">
+                {/* stale + error: say since when first, the error text may be cut */}
+                {collector.fresh
+                  ? "Recolector"
+                  : stamp
+                    ? `Recolector sin datos desde ${stamp}`
+                    : "Recolector sin datos"}
+                : {collector.lastError}
+              </span>
             </span>
+          ) : (
+            <LiveIndicator fresh={collector.fresh}>
+              {!stamp
+                ? "Recolector sin datos"
+                : collector.fresh
+                  ? `Recolector al día · ${stamp}`
+                  : `Recolector sin datos desde ${stamp}`}
+            </LiveIndicator>
           )}
+          <a href={`/api/export?rango=${range}`} className={btnPrimary}>
+            <Download size={16} aria-hidden />
+            Exportar Excel con reporte
+          </a>
         </span>
-        <span className={`ml-auto text-xs ${health?.lastError ? "text-hold" : "text-ink-3"}`}>
-          {health?.lastError
-            ? `Recolector: ${health.lastError}`
-            : health?.lastOk
-              ? `Recolector al día · ${formatTime(health.lastOk)}`
-              : "Recolector sin datos"}
-        </span>
-        <a
-          href={`/api/export?rango=${range}`}
-          className="rounded border-2 border-ink bg-brand px-3 py-1 font-bold text-brand-ink"
-        >
-          Exportar Excel con reporte
-        </a>
       </div>
 
       <div className="grid grid-cols-7 gap-2">
-        <Kpi
+        <KpiCard
+          size="md"
           label="Disparos en el periodo"
           value={formatQty(t.shots)}
-          sub={`${formatQty(Math.round(t.avgPerDay))} por día en promedio`}
+          detail={`${formatQty(Math.round(t.avgPerDay))} por día en promedio`}
         />
-        <Kpi
+        <KpiCard
+          size="md"
           label="Tendencia"
+          icon={s.trendPer30 >= 0 ? TrendingUp : TrendingDown}
           value={`${s.trendPer30 >= 0 ? "+" : ""}${formatQty(Math.round(s.trendPer30))}/día`}
-          sub={`cada 30 días · últ. 28 d ${s.change28 === null ? "—" : pctText(s.change28)} vs 28 previos`}
+          detail={`cada 30 días · últ. 28 d ${s.change28 === null ? "—" : pctText(s.change28)} vs 28 previos`}
         />
-        <Kpi
+        <KpiCard
+          size="md"
           label="Horas de paro"
           value={formatQty(Math.round(t.stopS / 3600))}
-          sub={`${formatQty(t.stops)} paros · suma de todas las máquinas`}
+          detail={`${formatQty(t.stops)} paros · suma de todas las máquinas`}
         />
-        <Kpi
-          label={s.today ? `Hoy (${shortDay(s.today.day)}) cerraría en` : "Hoy"}
-          value={s.today ? `~${formatQty(Math.round(s.today.projected))}` : "—"}
-          sub={
-            s.today
-              ? `lleva ${formatQty(s.today.shots)} · ${
-                  s.today.sameWeekday.mean
-                    ? pctText(s.today.projected / s.today.sameWeekday.mean - 1)
-                    : "—"
-                } vs ${weekdayPlural(weekday(s.today.day))} típicos`
-              : "sin lecturas de hoy"
-          }
-          method="Lo producido + promedio de cada turno restante en ese día de la semana (8 semanas)."
-        />
-        <Kpi
-          label={s.month ? `Cierre de ${s.month.label}` : "Cierre del mes"}
-          value={s.month ? `~${formatQty(Math.round(s.month.expected))}` : "—"}
-          sub={
-            s.month
-              ? `${formatQty(Math.round(s.month.low))} – ${formatQty(Math.round(s.month.high))}${
-                  s.month.lastYearSameMonth
-                    ? ` · ${pctText(s.month.expected / s.month.lastYearSameMonth - 1)} vs año pasado`
-                    : ""
-                }`
-              : ""
-          }
-          method="Cerrado + hoy proyectado + promedio de su día de la semana para cada día restante; rango ±1σ."
-        />
-        <TargetKpi s={s} />
-        <WeekKpi s={s} />
+        <TodayKpi s={s} stale={stale} />
+        <MonthKpi s={s} stale={stale} />
+        <TargetKpi s={s} stale={stale} />
+        <WeekKpi s={s} stale={stale} />
       </div>
 
-      <div className="grid min-h-0 grid-cols-[5fr_3fr_3fr] gap-2">
-        <DailyChart s={s} />
-        <Panel title="Día de la semana · promedio de disparos">
-          <BarChart
-            ariaLabel="Promedio por día de la semana"
-            width={420}
-            labelSize={12}
-            bars={WEEK_ORDER.map((w) => {
-              const d = s.weekdays[w];
-              return {
-                label: WEEKDAYS[w].slice(0, 3),
-                value: Math.round(d.mean),
-                title: `${WEEKDAYS[w]}: ${formatQty(Math.round(d.mean))} en promedio · desviación ${formatQty(Math.round(d.sd))} · ${d.days} días`,
-              };
-            })}
+      <div className="grid min-h-0 grid-cols-[minmax(0,8fr)_minmax(0,3fr)] gap-2">
+        {/* The bottom row gets a little more height: its panels are lists and notes, the top
+            row's charts scale. */}
+        <div className="grid min-h-0 grid-rows-[minmax(0,1fr)_minmax(0,1.15fr)] gap-2">
+          <div className="grid min-h-0 grid-cols-[minmax(0,5fr)_minmax(0,3fr)] gap-2">
+            <DailyChart s={s} />
+            <Panel dense title="Día de la semana" subtitle="promedio de disparos">
+              <BarChart
+                ariaLabel="Promedio por día de la semana"
+                width={420}
+                labelSize={12}
+                bars={WEEK_ORDER.map((w) => {
+                  const d = s.weekdays[w];
+                  return {
+                    label: WEEKDAYS[w].slice(0, 3),
+                    value: Math.round(d.mean),
+                    // a weekday without days in the range has no average (no bar), not a 0
+                    title: d.days
+                      ? `${WEEKDAYS[w]}: ${formatQty(Math.round(d.mean))} en promedio · desviación ${formatQty(Math.round(d.sd))} · ${d.days} días`
+                      : `${WEEKDAYS[w]}: sin días con datos en el periodo`,
+                  };
+                })}
+              />
+            </Panel>
+          </div>
+          <div className="grid min-h-0 grid-cols-3 gap-2">
+            <Panel dense title="Máquinas por volumen" subtitle="disparos en el periodo">
+              <BarChart
+                ariaLabel="Disparos por máquina"
+                width={340}
+                labelSize={11}
+                bars={s.machines.slice(0, 20).map((m) => ({
+                  label: m.name.replace(/^DCM\s*/, ""),
+                  value: m.shots,
+                  title: `${m.name}: ${formatQty(m.shots)} disparos (${t.shots ? ((m.shots / t.shots) * 100).toFixed(1) : 0} %) · ${m.activeDays} días activos · ${formatQty(Math.round(m.stopS / 3600))} h de paro`,
+                }))}
+              />
+            </Panel>
+            <WeekPlanPanel s={s} />
+            <Panel dense title="Cambios por máquina" subtitle="últimos 7 días vs sus 8 semanas">
+              <Changes s={s} />
+            </Panel>
+          </div>
+        </div>
+        {/* Right column: Turnos at its content height, the period summary takes the rest. */}
+        <div className="flex min-h-0 flex-col gap-2">
+          <Panel dense title="Turnos" subtitle="Stoppage Report de Symphony" className="shrink-0">
+            <ShiftTable s={s} />
+          </Panel>
+          <OperationalInsights
+            insights={insights}
+            subtitle={`${formatQty(s.coverage.daysWithData)} de ${formatQty(s.coverage.daysInRange)} días con producción · no indica causas`}
+            className="flex-1"
           />
-        </Panel>
-        <Panel title="Turnos (Stoppage Report de Symphony)">
-          <ShiftTable s={s} />
-        </Panel>
-      </div>
-
-      <div className="grid min-h-0 grid-cols-[4fr_3fr_3fr] gap-2">
-        <Panel title="Máquinas · disparos en el periodo">
-          <BarChart
-            ariaLabel="Disparos por máquina"
-            width={600}
-            labelSize={11}
-            bars={s.machines.slice(0, 20).map((m) => ({
-              label: m.name.replace(/^DCM\s*/, ""),
-              value: m.shots,
-              title: `${m.name}: ${formatQty(m.shots)} disparos (${t.shots ? ((m.shots / t.shots) * 100).toFixed(1) : 0} %) · ${m.activeDays} días activos · ${formatQty(Math.round(m.stopS / 3600))} h de paro`,
-            }))}
-          />
-        </Panel>
-        <WeekPlanPanel s={s} />
-        <Panel title="Cambios por máquina · últimos 7 días vs sus 8 semanas">
-          <Changes s={s} />
-        </Panel>
+        </div>
       </div>
     </div>
+  );
+}
+
+/** Today's projected closing (shift method), against the usual same weekday. */
+function TodayKpi({ s, stale }: { s: Statistics; stale: boolean }) {
+  const t = s.today;
+  const vsTypical = t
+    ? `${t.sameWeekday.mean ? pctText(t.projected / t.sameWeekday.mean - 1) : "—"} vs ${weekdayPlural(weekday(t.day))} típicos`
+    : "";
+  return (
+    <KpiCard
+      size="md"
+      tone={t ? "projection" : "default"}
+      label={t ? `Hoy (${shortDay(t.day)}) cerraría en` : "Hoy"}
+      value={t ? `~${formatQty(Math.round(t.projected))}` : "—"}
+      detail={
+        !t ? (
+          "sin lecturas de hoy"
+        ) : stale ? (
+          <>
+            <Unreliable /> · lleva {formatQty(t.shots)}
+          </>
+        ) : (
+          `lleva ${formatQty(t.shots)} · ${vsTypical}`
+        )
+      }
+      title={`Lo producido + promedio de cada turno restante en ese día de la semana (8 semanas).${
+        t && stale
+          ? ` No confiable: el recolector no ha guardado lecturas recientes (lleva ${formatQty(t.shots)} · ${vsTypical}).`
+          : ""
+      }`}
+    />
+  );
+}
+
+/** The month's closing: closed + today projected + the usual weekday for each day left. */
+function MonthKpi({ s, stale }: { s: Statistics; stale: boolean }) {
+  const m = s.month;
+  const detail = m
+    ? `${formatQty(Math.round(m.low))} – ${formatQty(Math.round(m.high))}${
+        m.lastYearSameMonth ? ` · ${pctText(m.expected / m.lastYearSameMonth - 1)} vs año pasado` : ""
+      }`
+    : "";
+  return (
+    <KpiCard
+      size="md"
+      tone={m ? "projection" : "default"}
+      label={m ? `Cierre de ${m.label}` : "Cierre del mes"}
+      value={m ? `~${formatQty(Math.round(m.expected))}` : "—"}
+      detail={
+        m && stale ? (
+          <>
+            <Unreliable /> · {detail}
+          </>
+        ) : (
+          detail
+        )
+      }
+      title={`Cerrado + hoy proyectado + promedio de su día de la semana para cada día restante; rango ±1σ.${
+        m && stale ? ` No confiable: sin lecturas recientes del recolector (${detail}).` : ""
+      }`}
+    />
   );
 }
 
@@ -189,9 +296,11 @@ function WeekPlanPanel({ s }: { s: Statistics }) {
   const total = diff(real, plan);
   return (
     <Panel
-      title={`Semana ${short(monday)} – ${short(addDays(monday, 6))} · lo esperado (fijado el lunes) vs lo real`}
+      dense
+      title={`Semana ${short(monday)} – ${short(addDays(monday, 6))}`}
+      subtitle="lo esperado (fijado el lunes) vs lo real"
     >
-      <div className="flex h-full min-h-0 flex-col">
+      <div className="flex h-full min-h-0 flex-col gap-1">
         <div className="min-h-0 flex-1">
           <PlanVsActualChart
             ariaLabel="Plan de la semana contra lo real"
@@ -227,24 +336,22 @@ function WeekPlanPanel({ s }: { s: Statistics }) {
             })}
           />
         </div>
-        <p className="flex flex-wrap items-center gap-x-3 text-xs text-ink-3">
-          <span className="flex items-center gap-1">
-            <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: GOOD }} />
-            esperado (banda = rango probable)
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: ACTUAL }} />
-            real
-          </span>
+        <Legend>
+          <LegendKey shape="dot" label="esperado" />
+          <LegendKey shape="range" label="rango probable" />
+          <LegendKey shape="bar" label="real" />
           {done.length > 0 && total !== null && (
-            <span className="font-bold text-ink">
+            <span className="tabular font-semibold text-ink">
               Días terminados: {formatQty(real)} vs {formatQty(Math.round(plan))} esperado (
-              {total > 0 ? "+" : ""}
-              {total} %)
+              <span className={total >= 0 ? "text-ok" : "text-hold"}>
+                {total > 0 ? "+" : ""}
+                {total} %
+              </span>
+              )
             </span>
           )}
-        </p>
-        <p className="text-xs text-ink-3">
+        </Legend>
+        <p className="text-[11px] leading-snug text-ink-3">
           Plan = promedio de cada día en las 8 semanas cerradas antes del lunes (
           {shortDay(baselineFrom)} – {shortDay(baselineTo)}); no cambia en la semana. El lunes
           empieza una semana nueva.
@@ -258,11 +365,18 @@ function WeekPlanPanel({ s }: { s: Statistics }) {
 function DailyChart({ s }: { s: Statistics }) {
   const weekly = s.days.length > 120;
   if (!weekly) {
+    const hasTargets = s.days.some((d) => d.target !== null);
     return (
       <Panel
-        title={`Disparos por día de producción · línea = promedio de 7 días${
-          s.days.some((d) => d.target !== null) ? " · marca = meta del día" : ""
-        }`}
+        dense
+        title="Disparos por día de producción"
+        actions={
+          <Legend>
+            <LegendKey shape="bar" label="disparos" />
+            <LegendKey shape="line" label="línea = promedio de 7 días" />
+            {hasTargets && <LegendKey shape="mark" label="marca = meta del día" />}
+          </Legend>
+        }
       >
         <BarChart
           targets={s.days.map((d) => d.target)}
@@ -291,7 +405,7 @@ function DailyChart({ s }: { s: Statistics }) {
   }
   const rows = [...weeks.entries()];
   return (
-    <Panel title="Promedio diario de disparos por semana">
+    <Panel dense title="Promedio diario de disparos por semana">
       <BarChart
         ariaLabel="Promedio diario por semana"
         width={760}
@@ -308,53 +422,53 @@ function DailyChart({ s }: { s: Statistics }) {
 }
 
 function ShiftTable({ s }: { s: Statistics }) {
-  const rows = s.shifts.map((x) => ({
-    ...x,
-    perDay: x.days ? x.shots / x.days : 0,
-    perHour: x.days ? x.shots / x.days / [8.5, 8, 7.5][x.shift - 1] : 0,
-  }));
-  const max = Math.max(1, ...rows.map((r) => r.perHour));
+  const rows = shiftPace(s.shifts);
+  const max = Math.max(1, ...rows.map((r) => r.perHour ?? 0));
   return (
-    <div className="flex h-full flex-col justify-between text-sm">
-      <table className="w-full text-left">
-        <thead className="text-xs text-ink-3">
+    <div className="flex flex-col gap-1">
+      <table className={table.table}>
+        <thead className={table.thead}>
           <tr>
-            <th className="font-semibold">Turno</th>
-            <th className="text-right font-semibold">Por día</th>
-            <th className="font-semibold">Por hora</th>
-            <th className="text-right font-semibold">Paro h/día</th>
+            <th className={table.th}>Turno</th>
+            <th className={table.thNum}>Por día</th>
+            <th className={table.th}>Por hora</th>
+            <th className={table.thNum}>Paro h/día</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.shift} className="border-t border-line">
-              <td className="py-1">
-                <span className="font-black">{r.shift}</span>{" "}
-                <span className="text-xs text-ink-3">{SHIFT_HOURS[r.shift - 1]}</span>
+            <tr key={r.shift} className={table.tr}>
+              <td className={`${table.td} whitespace-nowrap`}>
+                <span className="font-semibold">{r.shift}</span>{" "}
+                <span className="tabular text-ink-3">{SHIFT_HOURS[r.shift - 1]}</span>
               </td>
-              <td className="text-right font-bold tabular-nums">
-                {formatQty(Math.round(r.perDay))}
+              <td className={`${table.tdNum} font-semibold`}>
+                {r.perDay === null ? "—" : formatQty(Math.round(r.perDay))}
               </td>
-              <td className="w-28 px-2">
-                <span className="flex items-center gap-1 text-xs tabular-nums">
-                  <span
-                    className="inline-block h-3 rounded-sm"
-                    style={{ width: `${(r.perHour / max) * 60}%`, background: GOOD }}
-                  />
-                  {formatQty(Math.round(r.perHour))}
+              <td className={`${table.td} w-[38%]`}>
+                <span className="flex items-center gap-2">
+                  <span aria-hidden className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
+                    <span
+                      className="block h-full rounded-full bg-accent"
+                      style={{ width: `${((r.perHour ?? 0) / max) * 100}%` }}
+                    />
+                  </span>
+                  <span className="tabular w-10 text-right">
+                    {r.perHour === null ? "—" : formatQty(Math.round(r.perHour))}
+                  </span>
                 </span>
               </td>
-              <td className="text-right tabular-nums">
-                {r.days ? (r.stopS / 3600 / r.days).toFixed(1) : "—"}
+              <td className={table.tdNum}>
+                {r.stopHoursPerDay === null ? "—" : r.stopHoursPerDay.toFixed(1)}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="text-xs text-ink-3">
-        Historia agrupada como el Stoppage Report (turnos de 8.5, 8 y 7.5 h: compare «por hora»).
-        Los turnos oficiales son los configurados en Symphony (23–7, 7–15, 15–23); su historia se
-        forma con las lecturas por hora desde el 22 oct 2026.
+      <p className="text-[11px] leading-snug text-ink-3">
+        Agrupado como el Stoppage Report: turnos de {SHIFT_LENGTHS.join(", ")} h, por eso se compara
+        «por hora». Los oficiales son los de Symphony (23–7, 7–15, 15–23); su historia se forma con
+        las lecturas por hora desde el 22 oct 2026.
       </p>
     </div>
   );
@@ -367,24 +481,35 @@ function Changes({ s }: { s: Statistics }) {
     .filter((m) => m.recentAvg > m.baselineAvg)
     .slice(0, 3);
   const row = (m: Statistics["machineDrops"][number], tone: string) => (
-    <li key={m.ser} className="grid grid-cols-[3.5rem_1fr_auto] gap-2">
-      <span className="font-black">{m.name}</span>
-      <span className="truncate text-xs text-ink-3">
+    <li
+      key={m.ser}
+      className="grid grid-cols-[3.5rem_1fr_auto] items-baseline gap-2 border-b border-line py-px last:border-b-0"
+    >
+      <span className={`${table.mono} font-semibold text-ink`}>{m.name}</span>
+      <span className="tabular truncate text-xs text-ink-3">
         {formatQty(Math.round(m.recentAvg))} vs {formatQty(Math.round(m.baselineAvg))} por día
       </span>
-      <span className={`text-right font-bold tabular-nums ${tone}`}>
+      <span className={`tabular text-right text-sm font-semibold ${tone}`}>
         {m.recentAvg - m.baselineAvg >= 0 ? "+" : ""}
         {formatQty(Math.round(m.recentAvg - m.baselineAvg))}/día
       </span>
     </li>
   );
   return (
-    <div className="flex h-full flex-col gap-1 text-sm">
-      <p className="text-xs font-bold text-hold">Mayores caídas</p>
-      <ul className="flex flex-col gap-0.5">{drops.map((m) => row(m, "text-hold"))}</ul>
-      <p className="mt-1 text-xs font-bold text-ok">Mayores subidas</p>
-      <ul className="flex flex-col gap-0.5">{rises.map((m) => row(m, "text-ok"))}</ul>
-      <p className="mt-auto text-xs text-ink-3">
+    <div className="flex h-full min-h-0 flex-col gap-0.5">
+      <div className="min-h-0 flex-1 relative overflow-y-auto">
+        <p className="flex items-center gap-1 text-xs font-semibold text-hold">
+          <TrendingDown size={14} aria-hidden />
+          Mayores caídas
+        </p>
+        <ul className="flex flex-col">{drops.map((m) => row(m, "text-hold"))}</ul>
+        <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-ok">
+          <TrendingUp size={14} aria-hidden />
+          Mayores subidas
+        </p>
+        <ul className="flex flex-col">{rises.map((m) => row(m, "text-ok"))}</ul>
+      </div>
+      <p className="shrink-0 text-[11px] leading-snug text-ink-3">
         Ordenado por disparos por día, no por %. Una caída a 0 = no disparó en esos 7 días.
       </p>
     </div>
@@ -394,97 +519,138 @@ function Changes({ s }: { s: Statistics }) {
 /**
  * Today's target (plant rule: Σ standard/h × 24 of the machines running today) against the
  * projected closing. Targets exist only from the day the collector started saving standards.
+ * While the collector is stale the projection is not compared (no favorable/unfavorable color).
  */
-function TargetKpi({ s }: { s: Statistics }) {
+function TargetKpi({ s, stale }: { s: Statistics; stale: boolean }) {
   const t = s.today;
   const target = t?.target?.target ?? 0;
+  const rule = "Meta = Σ estándar por hora × 24 de las máquinas que han disparado desde las 6:00.";
   if (!t || !t.target || target <= 0) {
     return (
-      <Kpi
+      <KpiCard
+        size="md"
         label="Meta de hoy"
         value="—"
-        sub="sin máquinas con estándar corriendo hoy"
-        method="Meta = Σ estándar por hora × 24 de las máquinas que han disparado desde las 6:00."
+        // without fresh readings "no machine ran" is not known: say why there is no target
+        detail={stale ? <Unreliable /> : "sin máquinas con estándar corriendo hoy"}
+        title={rule}
       />
     );
   }
   const ratio = t.projected / target;
   const missing = Math.max(0, target - t.shots);
   const hoursLeft = Math.max(0.1, 24 - t.hoursElapsed);
+  const title = `Meta = Σ estándar por hora × 24 de las ${t.target.running} máquinas que han disparado desde las 6:00${
+    t.target.withoutStandard ? ` (${t.target.withoutStandard} sin estándar, fuera de la meta)` : ""
+  }. Para llegar faltan ${formatQty(Math.round(missing))} disparos: ${formatQty(Math.round(missing / hoursLeft))} por hora en las ${hoursLeft.toFixed(1)} h que quedan.`;
+  if (stale) {
+    return (
+      <KpiCard
+        size="md"
+        label="Meta de hoy"
+        value={formatQty(Math.round(target))}
+        detail={
+          <>
+            <Unreliable /> · proyección {Math.round(ratio * 100)} % de la meta
+          </>
+        }
+        title={`${title} Proyección no confiable: el recolector no ha guardado lecturas recientes.`}
+      />
+    );
+  }
   return (
-    <div
-      className={`rounded border-2 p-2 ${ratio < 1 ? "border-hold bg-hold-bg" : "border-ok bg-ok-bg"}`}
-      title={`Meta = Σ estándar por hora × 24 de las ${t.target.running} máquinas que han disparado desde las 6:00${
-        t.target.withoutStandard
-          ? ` (${t.target.withoutStandard} sin estándar, fuera de la meta)`
-          : ""
-      }. Para llegar faltan ${formatQty(Math.round(missing))} disparos: ${formatQty(Math.round(missing / hoursLeft))} por hora en las ${hoursLeft.toFixed(1)} h que quedan.`}
-    >
-      <p className="truncate text-xs font-semibold text-ink-3">Meta de hoy</p>
-      <p className="text-2xl font-black tabular-nums">{formatQty(Math.round(target))}</p>
-      <p className={`truncate text-xs font-bold ${ratio < 1 ? "text-hold" : "text-ok"}`}>
-        {ratio < 1 ? "No llega" : "Llega"}: proyección {Math.round(ratio * 100)} % de la meta
-      </p>
-    </div>
+    <KpiCard
+      size="md"
+      tone={ratio < 1 ? "critical" : "success"}
+      label="Meta de hoy"
+      value={formatQty(Math.round(target))}
+      detail={
+        <span className={`font-semibold ${ratio < 1 ? "text-hold" : "text-ok"}`}>
+          {ratio < 1 ? "No llega" : "Llega"}: proyección {Math.round(ratio * 100)} % de la meta
+        </span>
+      }
+      title={title}
+    />
   );
 }
 
 /** Weekly plan: Monday–Saturday (Sunday does not count), target = daily target × 6. */
-function WeekKpi({ s }: { s: Statistics }) {
+function WeekKpi({ s, stale }: { s: Statistics; stale: boolean }) {
   const w = s.week;
-  if (!w) return <Kpi label="Semana (lun–sáb)" value="—" sub="sin lecturas de hoy" />;
+  if (!w)
+    return <KpiCard size="md" label="Semana (lun–sáb)" value="—" detail="sin lecturas de hoy" />;
   const ratio = w.target ? w.expected / w.target : null;
-  const tone =
-    ratio === null
-      ? "border-ink bg-panel"
-      : ratio < 1
-        ? "border-hold bg-hold-bg"
-        : "border-ok bg-ok-bg";
+  const title = `Semana del ${w.monday} al ${w.saturday} (el domingo no cuenta). Proyección = días cerrados + hoy proyectado + promedio de su día para cada día que falta (rango ${formatQty(Math.round(w.low))} – ${formatQty(Math.round(w.high))}).${w.target ? ` Meta semanal = meta del día × 6 = ${formatQty(Math.round(w.target))}.` : ""}`;
+  // A forecast: dashed blue; a forecast that misses the target turns critical — only with a
+  // target and fresh readings (without them it is not a basis for a verdict).
   return (
-    <div
-      className={`rounded border-2 p-2 ${tone}`}
-      title={`Semana del ${w.monday} al ${w.saturday} (el domingo no cuenta). Proyección = días cerrados + hoy proyectado + promedio de su día para cada día que falta (rango ${formatQty(Math.round(w.low))} – ${formatQty(Math.round(w.high))}).${w.target ? ` Meta semanal = meta del día × 6 = ${formatQty(Math.round(w.target))}.` : ""}`}
-    >
-      <p className="truncate text-xs font-semibold text-ink-3">Semana (lun–sáb) cerraría en</p>
-      <p className="text-2xl font-black tabular-nums">~{formatQty(Math.round(w.expected))}</p>
-      <p
-        className={`truncate text-xs font-bold ${ratio === null ? "text-ink-3" : ratio < 1 ? "text-hold" : "text-ok"}`}
-      >
-        {w.target && ratio !== null
-          ? `${ratio < 1 ? "No llega" : "Llega"}: ${Math.round(ratio * 100)} % de la meta ${formatQty(Math.round(w.target))}`
-          : "sin meta del día hoy"}
-      </p>
+    <KpiCard
+      size="md"
+      tone={!stale && ratio !== null && ratio < 1 ? "critical" : "projection"}
+      label="Semana (lun–sáb) cerraría en"
+      value={`~${formatQty(Math.round(w.expected))}`}
+      detail={
+        stale ? (
+          <>
+            <Unreliable />
+            {w.target ? ` · meta ${formatQty(Math.round(w.target))}` : ""}
+          </>
+        ) : (
+          <span
+            className={`font-semibold ${ratio === null ? "text-ink-3" : ratio < 1 ? "text-hold" : "text-ok"}`}
+          >
+            {w.target && ratio !== null
+              ? `${ratio < 1 ? "No llega" : "Llega"}: ${Math.round(ratio * 100)} % de la meta ${formatQty(Math.round(w.target))}`
+              : "sin meta del día hoy"}
+          </span>
+        )
+      }
+      title={stale ? `${title} Proyección no confiable: el recolector no ha guardado lecturas recientes.` : title}
+    />
+  );
+}
+
+/* ───────────── chart legend (one swatch style for every chart on this screen) ───────────── */
+
+function Legend({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-ink-3">
+      {children}
     </div>
   );
 }
 
-function Kpi({
+/** Each key mirrors the mark drawn in the chart: bar, line, target mark, dot or forecast band. */
+function LegendKey({
+  shape,
   label,
-  value,
-  sub,
-  method,
 }: {
+  shape: "bar" | "line" | "mark" | "dot" | "range";
   label: string;
-  value: string;
-  sub: string;
-  method?: string;
 }) {
+  const key = {
+    bar: <span className="h-2.5 w-2.5 rounded-[2px]" style={{ background: CHART.actual }} />,
+    line: <span className="h-[2.5px] w-3.5 rounded-full" style={{ background: CHART.average }} />,
+    mark: (
+      <span
+        className="h-0 w-3.5 border-t-[2.5px] border-dashed"
+        style={{ borderColor: CHART.goal }}
+      />
+    ),
+    dot: <span className="h-2.5 w-2.5 rounded-full" style={{ background: CHART.target }} />,
+    range: (
+      <span
+        className="h-3 w-2 rounded-full border border-dashed"
+        style={{ background: CHART.projection, borderColor: CHART.target }}
+      />
+    ),
+  }[shape];
   return (
-    <div className="rounded border-2 border-ink bg-panel p-2" title={method}>
-      <p className="truncate text-xs font-semibold text-ink-3">{label}</p>
-      <p className="text-2xl font-black tabular-nums">{value}</p>
-      <p className="truncate text-xs text-ink-3" title={sub}>
-        {sub}
-      </p>
-    </div>
-  );
-}
-
-function Panel({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="flex min-h-0 flex-col rounded border-2 border-ink bg-panel p-2">
-      <h2 className="mb-1 truncate text-sm font-black">{title}</h2>
-      <div className="min-h-0 flex-1">{children}</div>
-    </section>
+    <span className="inline-flex items-center gap-1 whitespace-nowrap">
+      <span aria-hidden className="inline-flex w-3.5 items-center justify-center">
+        {key}
+      </span>
+      {label}
+    </span>
   );
 }

@@ -1,16 +1,17 @@
 /**
- * Small SVG charts shared by the machine detail and the production screen. Good/scrap colors are
- * the die cast monitoring screen's own (Scripts/Overview/overviewDetail.js), so they read the same
- * as the screen the plant already knows. Each bar carries a <title> tooltip over a full-column hit
+ * Small SVG charts shared by the machine detail and the production screen. Colors come from the
+ * Argos chart palette (CHART in src/ui/tokens.ts): good shots / real = Argos Blue, scrap = red,
+ * averages and targets = Orion Navy, in every chart. Each bar carries a <title> tooltip over a full-column hit
  * target. No hooks: usable from server and client components.
  */
 import { formatQty } from "./format";
+import { BRAND, CHART, TONE } from "./tokens";
 
-export const GOOD = "#288EEB";
-export const SCRAP = "#FD6787";
-const GRID = "#cfd5db";
-const MUTED = "#6b7580";
-const INK = "#0f1419";
+export const GOOD = CHART.actual;
+export const SCRAP = CHART.scrap;
+const GRID = CHART.grid;
+const MUTED = CHART.axis;
+const INK = CHART.ink;
 
 export type BarDatum = {
   label: string;
@@ -22,6 +23,8 @@ export type BarDatum = {
   /** Optional range drawn as a whisker over the bar (e.g. a forecast's low–high). */
   low?: number;
   high?: number;
+  /** Optional color of this bar's bottom segment (else the chart's `color`). */
+  color?: string;
 };
 
 /**
@@ -56,7 +59,6 @@ export function BarChart({
   targets?: (number | null)[];
   ariaLabel: string;
 }) {
-  const left = 44;
   const top = 10;
   const bottom = 20;
   const peak = Math.max(
@@ -66,6 +68,11 @@ export function BarChart({
     reference?.value ?? 0,
   );
   const max = niceMax(peak);
+  // room for the widest y label ("200,000", "100%") so it is never clipped: ~6.5px per character
+  const left = Math.max(
+    44,
+    10 + 6.5 * Math.max(...[0, max].map((v) => `${formatQty(v)}${unit}`.length)),
+  );
   const plotH = height - bottom - top;
   const step = (width - left) / Math.max(1, bars.length);
   const barW = Math.max(3, Math.min(48, step - 2)); // 2px surface gap between bars
@@ -96,7 +103,14 @@ export function BarChart({
             <title>{b.title}</title>
             <rect x={left + i * step} y={top} width={step} height={plotH} fill="transparent" />
             {b.value > 0 && b.low === undefined && (
-              <Bar x={x} w={barW} y0={y(0)} y1={y(b.value)} color={color} rounded={scrap === 0} />
+              <Bar
+                x={x}
+                w={barW}
+                y0={y(0)}
+                y1={y(b.value)}
+                color={b.color ?? color}
+                rounded={scrap === 0}
+              />
             )}
             {scrap > 0 && (
               <Bar
@@ -125,7 +139,7 @@ export function BarChart({
                   x2={x + barW + 2}
                   y1={y(targets[i]!)}
                   y2={y(targets[i]!)}
-                  stroke="#ffffff"
+                  stroke={BRAND.white}
                   strokeWidth={5}
                   strokeLinecap="round"
                 />
@@ -134,9 +148,9 @@ export function BarChart({
                   x2={x + barW + 2}
                   y1={y(targets[i]!)}
                   y2={y(targets[i]!)}
-                  stroke={INK}
+                  stroke={CHART.goal}
                   strokeWidth={2.5}
-                  strokeLinecap="round"
+                  strokeDasharray={barW > 8 ? "3 2" : undefined}
                 />
               </g>
             )}
@@ -187,27 +201,30 @@ function RangeMark(props: {
   return (
     <g pointerEvents="none">
       <rect x={cx - w / 2} y={top} width={w} height={h} rx={w / 2} fill={color} opacity={0.28} />
-      <circle cx={cx} cy={yValue} r={7} fill={color} stroke="#ffffff" strokeWidth={2.5} />
+      <circle cx={cx} cy={yValue} r={7} fill={color} stroke={BRAND.white} strokeWidth={2.5} />
     </g>
   );
 }
 
-/** Target / reference: a calm dashed rule with its label in a small tag at the right end. */
+/**
+ * Target / reference: a calm dashed rule with a small text label at its right end, drawn with a
+ * white halo over the line (no filled capsule, so it never hides the bars under it).
+ */
 function ReferenceLine({ x1, x2, y, label }: { x1: number; x2: number; y: number; label: string }) {
-  const w = label.length * 6.4 + 14;
-  const tagY = Math.max(0, y - 20);
   return (
     <g pointerEvents="none">
-      <line x1={x1} x2={x2} y1={y} y2={y} stroke="#ffffff" strokeWidth={4} opacity={0.8} />
+      <line x1={x1} x2={x2} y1={y} y2={y} stroke={BRAND.white} strokeWidth={4} opacity={0.8} />
       <line x1={x1} x2={x2} y1={y} y2={y} stroke={INK} strokeWidth={1.5} strokeDasharray="5 4" />
-      <rect x={x2 - w} y={tagY} width={w} height={17} rx={8.5} fill={INK} />
       <text
-        x={x2 - w / 2}
-        y={tagY + 12}
-        textAnchor="middle"
+        x={x2 - 2}
+        y={Math.max(11, y - 5)}
+        textAnchor="end"
         fontSize={11}
-        fontWeight={700}
-        fill="#ffffff"
+        fontWeight={600}
+        fill={INK}
+        stroke={BRAND.white}
+        strokeWidth={4}
+        paintOrder="stroke"
       >
         {label}
       </text>
@@ -215,7 +232,7 @@ function ReferenceLine({ x1, x2, y, label }: { x1: number; x2: number; y: number
   );
 }
 
-const LINE = "#0b3d7a"; // darker step of the shots blue: reads over the bars without competing
+const LINE = CHART.average; // Orion Navy: reads over the blue bars without competing
 
 /**
  * Trend line drawn as a smooth monotone curve (no overshoot past the data), with a white halo so
@@ -226,7 +243,7 @@ function SmoothLine({ points }: { points: { x: number; y: number }[] }) {
   const d = monotonePath(points);
   return (
     <g fill="none" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none">
-      <path d={d} stroke="#ffffff" strokeWidth={5} opacity={0.9} />
+      <path d={d} stroke={BRAND.white} strokeWidth={5} opacity={0.9} />
       <path d={d} stroke={LINE} strokeWidth={2.5} />
     </g>
   );
@@ -310,7 +327,7 @@ export function Donut({
         cy={70}
         r={R}
         fill="none"
-        stroke={total ? SCRAP : "#e3e7eb"}
+        stroke={total ? SCRAP : CHART.grid}
         strokeWidth={26}
       />
       {goodLen > 0 && (
@@ -338,10 +355,11 @@ export function Donut({
   );
 }
 
+/** Legend key of a chart series: same 10×10 square as the kit's StatusSwatch, on every screen. */
 export function Swatch({ color, label }: { color: string; label: string }) {
   return (
-    <span className="flex items-center gap-1">
-      <span className="inline-block h-3 w-4 rounded-sm" style={{ background: color }} />
+    <span className="inline-flex items-center gap-1 text-xs text-ink-3">
+      <span aria-hidden className="h-2.5 w-2.5 rounded-[2px]" style={{ background: color }} />
       {label}
     </span>
   );
@@ -360,11 +378,21 @@ export function dayLabel(ago: number, timeZone: string): string {
     .replace(".", "");
 }
 
-/** Round the axis top up to 1, 2, 2.5 or 5 × 10ⁿ so the 4 grid lines land on round numbers. */
+/**
+ * Axis top: the data peak plus a 5 % margin, rounded up to a "nice" number so the 4 grid lines
+ * (top ÷ 4) land on round values. The steps are fine enough that the bars use most of the height
+ * (before 2026-12-01 a peak of 1,050 got a 2,000 axis), and fixed, so the axis does not jump on
+ * every refresh. Always from 0 (bars never start elsewhere).
+ */
 export function niceMax(v: number): number {
   if (v <= 0) return 4;
-  const p = 10 ** Math.floor(Math.log10(v));
-  return ([1, 2, 2.5, 5, 10].find((m) => m * p >= v) ?? 10) * p;
+  const padded = v * 1.05;
+  const p = 10 ** Math.floor(Math.log10(padded));
+  // only tops whose quarter is a whole number, so every grid label is exact (no "8" at 7.5)
+  const top = [1, 1.2, 1.6, 2, 2.4, 3, 4, 5, 6, 8, 10]
+    .map((m) => Math.round(m * p))
+    .find((t) => t >= padded && t % 4 === 0);
+  return top ?? Math.ceil(padded / 4) * 4;
 }
 
 export type PlanVsActualDatum = {
@@ -381,8 +409,8 @@ export type PlanVsActualDatum = {
   title: string;
 };
 
-/** Darker step of the shots blue for what really happened, next to the forecast's lighter blue. */
-export const ACTUAL = "#0b3d7a";
+/** What really happened: Argos Blue, solid, like real production in every chart. */
+export const ACTUAL = CHART.actual;
 
 /**
  * Plan vs actual per day, overlaid in one column: a wide solid bar with what really happened and,
@@ -410,7 +438,7 @@ export function PlanVsActualChart({
   const bandW = Math.min(18, barW * 0.5);
   const y = (v: number) => top + plotH - (v / max) * plotH;
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(max * f));
-  const toneColor = { up: "#0f6b2f", down: "#b3121b", muted: MUTED } as const;
+  const toneColor = { up: TONE.success.fg, down: TONE.critical.fg, muted: MUTED } as const;
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
@@ -467,7 +495,10 @@ export function PlanVsActualChart({
   );
 }
 
-/** The forecast drawn over a bar: band with an outline (so it shows over the dark bar too) + dot. */
+/**
+ * The forecast drawn over a bar: light-blue band with a navy outline (so it shows over the blue bar
+ * too) + navy dot for the expected value. Never solid: a forecast must not read as a measurement.
+ */
 function ForecastMark(props: {
   cx: number;
   w: number;
@@ -486,12 +517,13 @@ function ForecastMark(props: {
         width={w}
         height={h}
         rx={w / 2}
-        fill="#cfe4fb"
+        fill={CHART.projection}
         fillOpacity={0.55}
-        stroke={GOOD}
+        stroke={CHART.target}
         strokeWidth={1.5}
+        strokeDasharray="3 2"
       />
-      <circle cx={cx} cy={yValue} r={7} fill={GOOD} stroke="#ffffff" strokeWidth={2.5} />
+      <circle cx={cx} cy={yValue} r={6} fill={CHART.target} stroke={BRAND.white} strokeWidth={2.5} />
     </g>
   );
 }

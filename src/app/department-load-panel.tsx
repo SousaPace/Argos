@@ -2,10 +2,10 @@
 
 import { departmentLoad } from "@/atlas/department-load";
 import type { PartRoutes } from "@/atlas/part-route";
+import { Info } from "lucide-react";
 import { formatQty } from "@/ui/format";
+import { EmptyState, Panel, table } from "@/ui/kit";
 import type { RunningMachine } from "@/symphony/production";
-
-const COLS = "grid grid-cols-[3.75rem_minmax(0,1fr)_2.5rem_3.5rem_4rem] items-baseline gap-x-2";
 
 /**
  * Expected load per department: the departments the machines running now will send material to,
@@ -19,58 +19,103 @@ export function DepartmentLoadPanel({
   routes: PartRoutes;
 }) {
   const { departments, withoutRoute } = departmentLoad(running, routes);
+  const help = `Carga esperada, no producción confirmada: lo que corre ahora, según la ruta en ATLAS de su número de parte · en disparos, no piezas.\n— = procesos sin departamento en el catálogo · Disp./h = disparos de la última hora · Hoy = desde las 00:00.${
+    withoutRoute.length ? `\nSin ruta en ATLAS (no cuentan): ${withoutRoute.join(", ")}.` : ""
+  }`;
   return (
-    <section className="shrink-0 rounded border-2 border-ink bg-panel p-2">
-      <h2
-        className="mb-1 truncate text-sm font-black"
-        title={`Lo que corre ahora, según su ruta en ATLAS · en disparos, no piezas.\n— = procesos sin departamento en el catálogo · Disp./h = disparos de la última hora · Hoy = desde las 00:00.${
-          withoutRoute.length ? `\nSin ruta en ATLAS (no cuentan): ${withoutRoute.join(", ")}.` : ""
-        }`}
-      >
-        Carga esperada por departamento{" "}
-        <span
-          aria-hidden
-          className="ml-0.5 inline-flex h-3.5 w-3.5 items-center justify-center rounded-full border border-ink-3 align-middle text-[0.6rem] font-bold text-ink-3"
-        >
-          i
+    <Panel
+      dense
+      className="shrink-0"
+      title={
+        <span className="flex items-center gap-1 truncate" title={help}>
+          Carga esperada por departamento
+          <Info size={13} aria-hidden className="shrink-0 text-ink-3" />
+          <span className="truncate text-xs font-normal text-ink-3">
+            · según rutas ATLAS, no producción confirmada · disparos
+          </span>
         </span>
-        <span className="font-normal text-ink-3"> · según rutas ATLAS, en disparos</span>
-      </h2>
+      }
+      bodyClassName="px-3 pb-1.5"
+    >
       {departments.length === 0 ? (
-        <p className="text-xs text-ink-3">Ninguna máquina corriendo con ruta en ATLAS.</p>
+        <EmptyState>Ninguna máquina corriendo con ruta en ATLAS.</EmptyState>
       ) : (
-        <ul className="text-xs">
-          <li className={`${COLS} border-b border-line pb-0.5 text-ink-3`}>
-            <span>Depto.</span>
-            <span>Procesos</span>
-            <span className="text-right">Máq.</span>
-            <span className="text-right">Disp./h</span>
-            <span className="text-right">Hoy</span>
-          </li>
-          {departments.map((d) => {
-            const processes = d.processes.map((p) => p.name ?? p.code).join(" · ");
-            return (
-              <li
-                key={d.department ?? "none"}
-                className={`${COLS} py-px tabular-nums`}
-                title={`${d.department === null ? "Procesos sin departamento en el catálogo" : `Departamento ${d.department}`}\nProcesos: ${d.processes
-                  .map((p) => `${p.code}${p.name ? ` ${p.name}` : ""}`)
-                  .join(
-                    ", ",
-                  )}\nMáquinas: ${d.machines.join(", ")}\nNúmeros de parte: ${d.parts.join(", ")}`}
-              >
-                <span className={`font-black ${d.department === null ? "text-ink-3" : ""}`}>
-                  {d.department ?? "—"}
-                </span>
-                <span className="truncate">{processes}</span>
-                <span className="text-right">{d.machines.length}</span>
-                <span className="text-right font-bold">{formatQty(d.shotsLastHour)}</span>
-                <span className="text-right">{formatQty(d.shotsToday)}</span>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="overflow-hidden rounded-control border border-line">
+          <table className={`${table.table} table-fixed`}>
+            <colgroup>
+              <col className="w-[3.75rem]" />
+              <col />
+              <col className="w-[2.75rem]" />
+              <col className="w-[3.75rem]" />
+              <col className="w-[4.25rem]" />
+            </colgroup>
+            <thead className={table.thead}>
+              <tr>
+                <th
+                  className={`${table.th} py-0.5!`}
+                  title="Departamento del catálogo de operaciones de ATLAS (— = procesos sin departamento)"
+                >
+                  Depto.
+                </th>
+                <th
+                  className={`${table.th} py-0.5!`}
+                  title="Procesos de la ruta ATLAS que caen en ese departamento"
+                >
+                  Procesos
+                </th>
+                <th
+                  className={`${table.thNum} py-0.5!`}
+                  title="Máquinas corriendo ahora cuya pieza pasa por ese departamento"
+                >
+                  Máq.
+                </th>
+                <th
+                  className={`${table.thNum} py-0.5!`}
+                  title="Disparos de la última hora de esas máquinas (disparos, no piezas)"
+                >
+                  Disp./h
+                </th>
+                <th
+                  className={`${table.thNum} py-0.5!`}
+                  title="Disparos de hoy desde las 00:00 de esas máquinas (disparos, no piezas)"
+                >
+                  Hoy
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {departments.map((d) => {
+                const processes = d.processes.map((p) => p.name ?? p.code).join(" · ");
+                return (
+                  <tr
+                    key={d.department ?? "none"}
+                    className={table.tr}
+                    title={`${d.department === null ? "Procesos sin departamento en el catálogo" : `Departamento ${d.department}`}\nProcesos: ${d.processes
+                      .map((p) => `${p.code}${p.name ? ` ${p.name}` : ""}`)
+                      .join(
+                        ", ",
+                      )}\nMáquinas: ${d.machines.join(", ")}\nNúmeros de parte: ${d.parts.join(", ")}`}
+                  >
+                    <td
+                      className={`${table.td} py-0.5! font-semibold ${d.department === null ? "text-ink-3" : ""}`}
+                    >
+                      {d.department ?? "—"}
+                    </td>
+                    <td className={`${table.td} truncate py-0.5!`} title={processes}>
+                      {processes}
+                    </td>
+                    <td className={`${table.tdNum} py-0.5!`}>{d.machines.length}</td>
+                    <td className={`${table.tdNum} py-0.5! font-semibold`}>
+                      {formatQty(d.shotsLastHour)}
+                    </td>
+                    <td className={`${table.tdNum} py-0.5!`}>{formatQty(d.shotsToday)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
-    </section>
+    </Panel>
   );
 }

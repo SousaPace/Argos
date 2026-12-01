@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { History } from "lucide-react";
 import {
   collectionGaps,
   machineTimeline,
@@ -11,10 +12,32 @@ import {
 } from "@/history/timeline";
 import { RANGES, type RangeKey } from "@/history/timeline-ranges";
 import { STATUS_CODES, statusStyle } from "@/symphony/status";
-import { BarChart, Swatch, GOOD, SCRAP } from "@/ui/charts";
+import { BarChart, GOOD, SCRAP } from "@/ui/charts";
 import { formatQty } from "@/ui/format";
+import {
+  Banner,
+  EmptyState,
+  KpiCard,
+  PageHeader,
+  Panel,
+  StatusLegend,
+  StatusSwatch,
+  btnSecondary,
+  segItem,
+  segmented,
+  table,
+} from "@/ui/kit";
+import { STATUS, UI } from "@/ui/tokens";
 import { hourlyTotals } from "@/metrics/hourly";
 import { captureLevel } from "@/metrics/quality";
+import {
+  COMPARABLE_MIN_SHARE,
+  formatHours,
+  historyBehavior,
+  type HistoryBehavior,
+  type RankedMachine,
+  type ShareRanking,
+} from "@/insights/history";
 
 type Row = StateRow & { ser: string };
 /** scrap null = unknown (hour recovered from per-shot history, which has no scrap). */
@@ -43,8 +66,8 @@ type MachineSummary = {
   recordedMs: number;
 };
 
-const TABLE_COLS =
-  "grid grid-cols-[4.5rem_minmax(0,1.3fr)_5rem_6.5rem_minmax(0,2fr)_4.5rem] items-center gap-x-3";
+/** "Sin datos": the light gray of STATUS.noData with a light diagonal hatch, never Offline's tone. */
+const NO_DATA_FILL = `repeating-linear-gradient(135deg, ${STATUS.noData.color} 0 3px, ${UI.surface2} 3px 6px)`;
 
 /**
  * What each machine did in the last 24 h / 3 / 7 days, as a plain table: what it ran, shots,
@@ -115,59 +138,106 @@ export function HistoryView({
       ),
     [hours, summaries, from, to, timeZone],
   );
+  // Notable behavior of the period, from the recorded state only (pure rules in src/insights).
+  const behavior = useMemo(
+    () =>
+      historyBehavior(
+        summaries.map((s) => ({
+          id: s.id,
+          name: s.name,
+          byStatus: s.timeline?.byStatus ?? null,
+          recordedMs: s.recordedMs,
+        })),
+        to - from,
+        captureLevel(plant.totals.capture),
+      ),
+    [summaries, plant, from, to],
+  );
 
   return (
-    <div className="grid h-[calc(100dvh-4rem)] min-h-[32rem] grid-cols-[1fr_30rem] gap-3">
-      <section className="flex min-h-0 flex-col rounded border-2 border-ink bg-panel p-2">
-        <header className="mb-1 flex flex-wrap items-center gap-x-4 gap-y-1">
-          <h1 className="text-lg font-black">Historial de máquinas</h1>
-          <nav className="flex overflow-hidden rounded border border-ink text-xs font-bold">
-            {(Object.keys(RANGES) as RangeKey[]).map((k) => (
-              <Link
-                key={k}
-                href={`/historial?rango=${k}`}
-                className={k === range ? "bg-ink px-2 py-0.5 text-white" : "bg-panel px-2 py-0.5"}
-              >
-                Últimas {RANGES[k].label}
-              </Link>
-            ))}
-          </nav>
-          <p className="text-xs text-ink-3">
-            {fmt.dateTime(from)} → {fmt.dateTime(to)} · clic en una máquina para ver su detalle
-          </p>
-        </header>
+    <div className="grid h-[calc(100dvh-5rem)] min-h-[32rem] grid-cols-[minmax(0,1fr)_26rem] gap-3 2xl:grid-cols-[minmax(0,1fr)_30rem]">
+      <div className="flex min-h-0 min-w-0 flex-col gap-2">
+        <PageHeader
+          title="Historial de máquinas"
+          subtitle={
+            <>
+              <span className="tabular font-mono">
+                {fmt.dateTime(from)} → {fmt.dateTime(to)}
+              </span>{" "}
+              · clic en una máquina para ver su detalle
+            </>
+          }
+          right={
+            <nav className={segmented} aria-label="Periodo">
+              {(Object.keys(RANGES) as RangeKey[]).map((k) => (
+                <Link
+                  key={k}
+                  href={`/historial?rango=${k}`}
+                  aria-current={k === range ? "page" : undefined}
+                  className={segItem(k === range)}
+                >
+                  Últimas {RANGES[k].label}
+                </Link>
+              ))}
+            </nav>
+          }
+        />
         {gaps.length > 0 && (
-          <p className="mb-1 rounded bg-warn-bg px-2 py-1 text-xs text-warn">
+          <Banner tone="warning" className="border border-l-[3px] border-warn/20 text-xs">
             <b>Sin registro de estado</b>{" "}
-            {gaps.map((g) => `${fmt.dateTime(g.from)} → ${fmt.dateTime(g.to)}`).join(" · ")}: el
-            recolector no estaba corriendo, así que esas horas no cuentan en &quot;Cómo pasó el
-            tiempo&quot;. Los disparos sí se recuperan, pero solo de las últimas 24 h antes de que
-            volviera a correr.
-          </p>
+            <span className="tabular font-mono">
+              {gaps.map((g) => `${fmt.dateTime(g.from)} → ${fmt.dateTime(g.to)}`).join(" · ")}
+            </span>
+            : el recolector no estaba corriendo, así que esas horas no cuentan en &quot;Cómo pasó
+            el tiempo&quot;. Los disparos sí se recuperan, pero solo de las últimas 24 h antes de
+            que volviera a correr.
+          </Banner>
         )}
-        <div
-          className={`${TABLE_COLS} border-b-2 border-ink px-1 pb-0.5 text-xs font-bold text-ink-3`}
-        >
-          <span>Máquina</span>
-          <span>Qué corrió</span>
-          <span className="text-right">Disparos</span>
-          <span className="text-right">Scrap</span>
-          <span>Cómo pasó el tiempo (con datos)</span>
-          <span className="text-right">Cambios</span>
-        </div>
-        <div className="flex min-h-0 flex-1 flex-col">
-          {summaries.map((s) => (
-            <MachineRow
-              key={s.id}
-              s={s}
-              selected={selected === s.id}
-              onClick={() => setSelected(selected === s.id ? null : s.id)}
-            />
-          ))}
-        </div>
-        <StatusLegend />
-      </section>
-      <aside className="flex min-h-0 flex-col gap-2 overflow-hidden">
+        <Panel className="flex-1" bodyClassName="flex min-h-0 flex-col">
+          <div className="min-h-0 flex-1 relative overflow-auto rounded-t-card">
+            <table className={`${table.table} min-w-[46rem] table-fixed`}>
+              <colgroup>
+                <col className="w-28" />
+                <col className="w-[24%]" />
+                <col className="w-20" />
+                <col className="w-28" />
+                <col />
+                <col className="w-20" />
+              </colgroup>
+              <thead className={table.thead}>
+                <tr>
+                  <th className={table.th}>Máquina</th>
+                  <th className={table.th}>Qué corrió</th>
+                  <th className={table.thNum}>Disparos</th>
+                  <th className={table.thNum}>Scrap</th>
+                  <th className={table.th}>Cómo pasó el tiempo (con datos)</th>
+                  <th className={table.thNum}>Cambios</th>
+                </tr>
+              </thead>
+              <tbody>
+                {summaries.map((s) => (
+                  <MachineRow
+                    key={s.id}
+                    s={s}
+                    selected={selected === s.id}
+                    onClick={() => setSelected(selected === s.id ? null : s.id)}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <StatusLegend
+            className="border-t border-line px-3 py-1.5"
+            extra={
+              <>
+                <NoDataSwatch />
+                <span className="text-xs text-ink-3">· estados de la pantalla DCM</span>
+              </>
+            }
+          />
+        </Panel>
+      </div>
+      <aside className="flex min-h-0 flex-col gap-2 relative overflow-y-auto">
         {sel ? (
           <MachinePanel
             s={sel}
@@ -178,13 +248,25 @@ export function HistoryView({
             onClose={() => setSelected(null)}
           />
         ) : (
-          <PlantChanges summaries={summaries} plant={plant} fmt={fmt} onSelect={setSelected} />
+          <PlantChanges
+            summaries={summaries}
+            plant={plant}
+            behavior={behavior}
+            // anything less than a full record: changes may have happened unseen
+            incomplete={gaps.length > 0 || !behavior?.representative}
+            fmt={fmt}
+            onSelect={setSelected}
+          />
         )}
       </aside>
     </div>
   );
 }
 
+/**
+ * One table row. The whole row is clickable; the machine name is the keyboard-focusable button
+ * (its click bubbles to the row, which does the toggle).
+ */
 function MachineRow({
   s,
   selected,
@@ -199,65 +281,87 @@ function MachineRow({
   const last = t?.runs.at(-1);
   const shares = t ? statusShares(t, s.recordedMs) : [];
   const noData = !t || s.recordedMs === 0;
+  const td = `${table.td} h-7`;
+  const tdNum = `${table.tdNum} h-7`;
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={noData}
-      aria-pressed={selected}
-      className={`${TABLE_COLS} min-h-4 flex-1 border-b border-line px-1 text-left text-xs ${
-        selected ? "bg-ink text-white" : "enabled:hover:bg-canvas"
+    <tr
+      onClick={noData ? undefined : onClick}
+      className={`${table.tr} ${noData ? "" : "cursor-pointer"} ${
+        selected ? "bg-selected shadow-[inset_3px_0_0_var(--color-accent)] hover:bg-selected" : ""
       }`}
     >
-      <span className="truncate font-black" title={s.note ? `${s.name}: ${s.note}` : s.name}>
-        {s.name}
-      </span>
+      <td className={td}>
+        <button
+          type="button"
+          disabled={noData}
+          aria-pressed={selected}
+          title={s.note ? `${s.name}: ${s.note}` : s.name}
+          className="block max-w-full truncate text-left font-mono text-[11.5px] font-semibold text-ink disabled:cursor-default disabled:text-ink-3"
+        >
+          {s.name}
+        </button>
+      </td>
       {noData ? (
-        <span className="col-span-5 text-ink-3">
-          {s.note ? `${s.note} · ` : ""}
-          {s.ser ? "sin datos en el periodo" : "sin captura (no es cero)"}
-        </span>
+        <>
+          <td colSpan={3} className={`${td} truncate text-ink-3`}>
+            {s.note ? `${s.note} · ` : ""}
+            {s.ser ? "sin datos en el periodo" : "sin captura (no es cero)"}
+          </td>
+          <td className={td}>
+            <span className="flex min-w-0 items-center gap-2">
+              <span
+                className="h-3 min-w-0 flex-1 rounded-full"
+                style={{ background: NO_DATA_FILL }}
+                title="Sin datos en el periodo"
+              />
+              <span className="w-40 shrink-0 text-ink-3">sin datos</span>
+            </span>
+          </td>
+          <td className={`${tdNum} text-ink-3`}>—</td>
+        </>
       ) : (
         <>
-          <span className="truncate tabular-nums" title={parts.join(", ")}>
-            {s.note && (
-              <span className={`mr-1 font-bold ${selected ? "" : "text-warn"}`}>{s.note} ·</span>
-            )}
-            {last?.part ?? <span className="text-ink-3">—</span>}
-            {parts.length > 1 && (
-              <span className={selected ? "" : "text-ink-3"}> +{parts.length - 1} más</span>
-            )}
-          </span>
-          <span className="text-right font-bold tabular-nums">
+          <td className={td}>
+            <span className="block truncate" title={parts.join(", ")}>
+              {s.note && <span className="mr-1 font-semibold text-warn">{s.note} ·</span>}
+              {last?.part ? (
+                <span className={table.mono}>{last.part}</span>
+              ) : (
+                <span className="text-ink-3">—</span>
+              )}
+              {parts.length > 1 && <span className="text-ink-3"> +{parts.length - 1} más</span>}
+            </span>
+          </td>
+          <td className={`${tdNum} font-semibold`}>
             {s.hours.length ? formatQty(s.shots) : "—"}
-          </span>
-          <span className="text-right tabular-nums">
+          </td>
+          <td className={tdNum}>
             {s.scrapShots > 0 ? (
               <>
                 {formatQty(s.scrap)}{" "}
-                <span className={selected ? "" : "text-ink-3"}>
+                <span className="text-ink-3">
                   ({Math.round((s.scrap / s.scrapShots) * 100)} %)
                 </span>
               </>
             ) : (
               "—"
             )}
-          </span>
-          <span className="flex min-w-0 items-center gap-2">
-            <ShareBar shares={shares} />
-            <span className="w-48 shrink-0 truncate tabular-nums">
-              {shares
-                .slice(0, 2)
-                .map((x) => `${x.label} ${x.pct} %`)
-                .join(" · ")}
+          </td>
+          <td className={td}>
+            <span className="flex min-w-0 items-center gap-2">
+              <ShareBar shares={shares} />
+              <span className="tabular w-40 shrink-0 truncate text-ink-3">
+                {shares
+                  .slice(0, 2)
+                  .map((x) => `${x.label} ${x.pct} %`)
+                  .join(" · ")}
+              </span>
             </span>
-          </span>
-          <span className="text-right tabular-nums">
-            {t!.changes.length || <span className={selected ? "" : "text-ink-3"}>—</span>}
-          </span>
+          </td>
+          <td className={tdNum}>{t!.changes.length || <span className="text-ink-3">—</span>}</td>
         </>
       )}
-    </button>
+    </tr>
   );
 }
 
@@ -276,13 +380,15 @@ function statusShares(t: MachineTimeline, recordedMs: number) {
     .sort((a, b) => b.ms - a.ms);
 }
 
+/** 12px bar on a light-gray track, rounded ends, a hairline between segments. */
 function ShareBar({ shares }: { shares: ReturnType<typeof statusShares> }) {
   const total = shares.reduce((a, x) => a + x.ms, 0);
   return (
-    <span className="flex h-3 min-w-0 flex-1 overflow-hidden rounded-sm border border-ink">
+    <span className="flex h-3 min-w-0 flex-1 gap-px overflow-hidden rounded-full bg-surface-2">
       {shares.map((x) => (
         <span
           key={x.code}
+          className="min-w-px"
           style={{ width: `${(x.ms / total) * 100}%`, background: x.color }}
           title={`${x.label}: ${x.pct} % (${duration(x.ms)})`}
         />
@@ -291,14 +397,13 @@ function ShareBar({ shares }: { shares: ReturnType<typeof statusShares> }) {
   );
 }
 
-function StatusLegend() {
+/** Legend entry for rows without data: same hatch as their track. */
+function NoDataSwatch() {
   return (
-    <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-ink-3">
-      {STATUS_CODES.map((code) => (
-        <Swatch key={code} color={statusStyle(code).color} label={statusStyle(code).label} />
-      ))}
-      <span>· estados de la pantalla DCM</span>
-    </p>
+    <span className="inline-flex items-center gap-1 text-xs text-ink-3">
+      <span aria-hidden className="h-2.5 w-2.5 rounded-[2px]" style={{ background: NO_DATA_FILL }} />
+      Sin datos
+    </span>
   );
 }
 
@@ -323,19 +428,18 @@ function MachinePanel({
   const bars = shotBars(s.hours, from, to, byDay, fmt);
   return (
     <>
-      <section className="shrink-0 rounded border-2 border-ink bg-panel p-2">
-        <header className="mb-1 flex items-center">
-          <h2 className="text-xl font-black">{s.name}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="ml-auto rounded border-2 border-ink bg-panel px-3 py-0.5 text-sm font-bold"
-          >
+      <Panel
+        className="shrink-0"
+        title={<span className="font-mono text-base">{s.name}</span>}
+        actions={
+          <button type="button" onClick={onClose} className={btnSecondary}>
             Ver toda la planta
           </button>
-        </header>
-        <h3 className="text-sm font-black">
-          Disparos por {byDay ? "día" : "hora"} · {formatQty(s.shots)} en total
+        }
+      >
+        <h3 className="text-xs font-semibold text-ink">
+          Disparos por {byDay ? "día" : "hora"} ·{" "}
+          <span className="tabular">{formatQty(s.shots)}</span> en total
         </h3>
         {/* the chart fills its box: give the box the chart's own proportions */}
         <div style={{ aspectRatio: "460 / 160" }}>
@@ -348,56 +452,57 @@ function MachinePanel({
             ariaLabel={`Disparos de ${s.name}`}
           />
         </div>
-        <p className="flex justify-center gap-4 text-xs">
-          <Swatch color={GOOD} label="Buenos" />
-          <Swatch color={SCRAP} label="Scrap" />
+        <p className="flex justify-center gap-4">
+          <StatusSwatch color={GOOD} label="Buenos" />
+          <StatusSwatch color={SCRAP} label="Scrap" />
         </p>
-      </section>
-      <section className="rounded border-2 border-ink bg-panel p-2">
-        <h3 className="text-sm font-black">
-          Cómo pasó el tiempo{" "}
-          <span className="font-normal text-ink-3">
-            · {duration(s.recordedMs)} con datos de {duration(to - from)}
-          </span>
-        </h3>
-        <ul className="mt-1 grid grid-cols-2 gap-x-4 text-xs">
+      </Panel>
+      <Panel
+        className="shrink-0"
+        title="Cómo pasó el tiempo"
+        subtitle={`${duration(s.recordedMs)} con datos de ${duration(to - from)}`}
+      >
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-0.5 text-xs">
           {shares.map((x) => (
-            <li key={x.code} className="flex items-center gap-1 tabular-nums">
-              <Swatch color={x.color} label={x.label} />
-              <span className="ml-auto font-bold">{x.pct} %</span>
+            <li key={x.code} className="tabular flex items-center gap-1">
+              <StatusSwatch color={x.color} label={x.label} />
+              <span className="ml-auto font-semibold text-ink">{x.pct} %</span>
               <span className="w-14 text-right text-ink-3">{duration(x.ms)}</span>
             </li>
           ))}
         </ul>
-      </section>
-      <section className="min-h-0 rounded border-2 border-ink bg-panel p-2">
-        <h3 className="mb-1 text-sm font-black">Qué corrió</h3>
+      </Panel>
+      <Panel className="shrink-0" title="Qué corrió">
         {t.runs.length === 0 ? (
-          <p className="text-xs text-ink-3">Sin número de parte registrado en el periodo.</p>
+          <EmptyState>Sin número de parte registrado en el periodo.</EmptyState>
         ) : (
-          <ul className="text-xs">
+          <ul className="max-h-[min(14rem,30dvh)] relative overflow-y-auto text-xs">
             {t.runs
               .slice()
               .reverse()
               .map((r) => (
-                <li key={r.from} className="border-b border-line py-0.5 last:border-0">
+                <li key={r.from} className="border-b border-line py-1 last:border-0">
                   <p className="flex gap-2">
-                    <span className="font-black tabular-nums">{r.part}</span>
+                    <span className={`${table.mono} font-semibold text-ink`}>{r.part}</span>
                     <span className="truncate text-ink-3" title={r.partName ?? undefined}>
                       {r.partName}
                     </span>
                   </p>
-                  <p className="text-ink-3 tabular-nums">
-                    Molde {r.dieId ?? "—"} · {fmt.dateTime(r.from)} → {fmt.dateTime(r.to)}
+                  <p className="tabular text-ink-3">
+                    Molde <span className="font-mono">{r.dieId ?? "—"}</span> ·{" "}
+                    <span className="font-mono">
+                      {fmt.dateTime(r.from)} → {fmt.dateTime(r.to)}
+                    </span>
                   </p>
                 </li>
               ))}
           </ul>
         )}
-      </section>
+      </Panel>
       <ChangesList
         title={`Cambios de parte (${t.changes.length})`}
         items={t.changes.map((change) => ({ machine: null, change }))}
+        incomplete={collectionGaps([t], from, to).length > 0}
         fmt={fmt}
       />
     </>
@@ -443,11 +548,16 @@ function shotBars(hours: Hour[], from: number, to: number, byDay: boolean, fmt: 
 function PlantChanges({
   summaries,
   plant,
+  behavior,
+  incomplete: recordIncomplete,
   fmt,
   onSelect,
 }: {
   summaries: MachineSummary[];
   plant: ReturnType<typeof hourlyTotals>;
+  behavior: HistoryBehavior | null;
+  /** The state record does not cover the whole period (changes may be missing). */
+  incomplete: boolean;
   fmt: TimeFormat;
   onSelect: (id: string) => void;
 }) {
@@ -459,40 +569,60 @@ function PlantChanges({
   const { value, capture, provenance } = plant.totals;
   const level = captureLevel(capture);
   const pct = (x: number) => `${Math.round(x * 100)} %`;
+  const incomplete = level !== "completa";
+  const captureText = (
+    <>
+      Captura {level}: <span className="tabular">{formatQty(capture.capturedMachineHours)}</span>{" "}
+      de <span className="tabular">{formatQty(capture.expectedMachineHours)}</span> máquina-hora
+      esperadas · {provenance.machines.length} máquinas de Symphony (incluye las que no están en el
+      mapa).
+      {incomplete && " Los totales solo cuentan lo capturado: no son el total real."}
+    </>
+  );
   return (
     <>
-      <section className="rounded border-2 border-ink bg-panel p-2">
-        <h2 className="text-lg font-black">Toda la planta</h2>
-        <div className="mt-1 grid grid-cols-3 gap-2">
-          <Total
+      <Panel className="shrink-0" title="Toda la planta" bodyClassName="flex flex-col gap-2 px-3 pb-3">
+        <div className="grid grid-cols-2 gap-2">
+          <KpiCard
+            size="md"
             label="Disparos"
-            value={`${level === "completa" ? "" : "≥ "}${formatQty(value.shots)}`}
-            sub={`captura ${pct(capture.coverage)}`}
+            value={`${incomplete ? "≥ " : ""}${formatQty(value.shots)}`}
+            detail={`captura ${pct(capture.coverage)}`}
           />
-          <Total
+          <KpiCard
+            size="md"
+            tone="critical"
             label="Scrap (Symphony)"
             value={formatQty(value.scrap)}
-            sub={value.scrapRate !== null ? `${pct(value.scrapRate)} de los disparos` : undefined}
+            detail={value.scrapRate !== null ? `${pct(value.scrapRate)} de los disparos` : undefined}
           />
-          <Total label="Cambios de parte" value={String(items.length)} />
+          <KpiCard size="md" label="Cambios de parte" value={String(items.length)} />
+          <KpiCard
+            size="md"
+            tone={incomplete ? "warning" : "default"}
+            label="Cobertura de captura"
+            value={pct(capture.coverage)}
+            detail={`captura ${level}`}
+          />
         </div>
-        <p
-          className={`mt-1 text-xs ${level === "completa" ? "text-ink-3" : "font-bold text-warn"}`}
-        >
-          Captura {level}: {formatQty(capture.capturedMachineHours)} de{" "}
-          {formatQty(capture.expectedMachineHours)} máquina-hora esperadas ·{" "}
-          {provenance.machines.length} máquinas de Symphony (incluye las que no están en el mapa).
-          {level !== "completa" && " Los totales solo cuentan lo capturado: no son el total real."}
-        </p>
-        <p className="text-xs text-ink-3">
+        {incomplete ? (
+          <Banner tone="warning" compact>
+            {captureText}
+          </Banner>
+        ) : (
+          <p className="text-xs leading-snug text-ink-3">{captureText}</p>
+        )}
+        <p className="text-xs leading-snug text-ink-3">
           Disparos, no piezas. «Scrap» es la clasificación de Symphony, aún sin confirmar como
           piezas rechazadas.
           {plant.issues.length > 0 && ` · ${plant.issues.length} anomalías de datos detectadas.`}
         </p>
-      </section>
+      </Panel>
+      {behavior && <BehaviorPanel b={behavior} onSelect={onSelect} />}
       <ChangesList
         title="Cambios de parte en el periodo"
         items={items}
+        incomplete={recordIncomplete}
         fmt={fmt}
         onSelect={onSelect}
       />
@@ -500,61 +630,207 @@ function PlantChanges({
   );
 }
 
-function Total({ label, value, sub }: { label: string; value: string; sub?: string }) {
+/**
+ * "Comportamiento destacado": the machines with the largest share of their recorded time in Fault,
+ * and the least covered by the state record. Rules and limits in src/insights/history; here only
+ * the drawing. Each figure shows the recorded time it stands on. Kept compact: the aside has to
+ * hold "Toda la planta", this panel and the changes list on a 1366×768 screen.
+ */
+function BehaviorPanel({ b, onSelect }: { b: HistoryBehavior; onSelect: (id: string) => void }) {
+  const c = b.coverage;
   return (
-    <div className="rounded bg-canvas px-2 py-1">
-      <p className="text-xs text-ink-3">{label}</p>
-      <p className="text-lg font-black tabular-nums">{value}</p>
-      {sub && <p className="text-xs text-ink-3">{sub}</p>}
-    </div>
+    <Panel
+      className="shrink-0"
+      title="Comportamiento destacado"
+      bodyClassName="flex flex-col gap-1.5 px-3 pb-3"
+    >
+      {!b.representative && (
+        <Banner tone="warning" compact>
+          Basado en <span className="tabular font-semibold">{formatHours(b.recordedMs)}</span>{" "}
+          de <span className="tabular">{formatHours(b.expectedMs)}</span> máquina-hora de estado
+          registradas; no representa todo el periodo.
+        </Banner>
+      )}
+      <ShareSection title="Mayor proporción de Fault" r={b.fault} onSelect={onSelect} />
+      <section>
+        <h3 className="text-xs font-semibold text-ink">Menor cobertura de registro de estado</h3>
+        {c.kind === "uniform" ? (
+          <p className="text-xs text-ink-3">
+            {c.machines === 1 ? "La única con registro: " : `Todas (${c.machines} con registro): `}
+            <span className="tabular font-semibold text-ink">{c.pct} %</span> del periodo, sin
+            diferencias que ordenar.
+          </p>
+        ) : (
+          <RankList
+            items={c.lowest}
+            tiedBeyond={c.tiedBeyond}
+            detail={(x) => `${formatHours(x.ms)} de ${formatHours(b.windowMs)} del periodo`}
+            onSelect={onSelect}
+          />
+        )}
+      </section>
+      <p className="text-xs leading-snug text-ink-3">
+        % = tiempo en Fault ÷ tiempo registrado de esa máquina; solo se comparan las que tienen
+        ≥ {Math.round(COMPARABLE_MIN_SHARE * 100)} % del registro de la mejor cubierta
+        {b.notComparable > 0 && ` (${b.notComparable} con menos, fuera)`}.
+        {b.withoutData > 0 && ` ${b.withoutData} sin ningún registro de estado, fuera.`} No indica
+        causas.
+      </p>
+    </Panel>
   );
 }
 
+/** One status ranking: swatch + title, then up to three machines or a plain "none". */
+function ShareSection({
+  title,
+  r,
+  onSelect,
+}: {
+  title: string;
+  r: ShareRanking;
+  onSelect: (id: string) => void;
+}) {
+  const style = statusStyle(r.code);
+  return (
+    <section>
+      <h3 className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+        <span
+          aria-hidden
+          className="h-2.5 w-2.5 rounded-[2px]"
+          style={{ background: style.color }}
+        />
+        {title}
+      </h3>
+      {r.top.length === 0 ? (
+        <p className="text-xs text-ink-3">
+          Ninguna de las {r.compared} máquinas comparadas registró {style.label}.
+        </p>
+      ) : (
+        <RankList
+          items={r.top}
+          tiedBeyond={r.tiedBeyond}
+          detail={(x) => `de ${formatHours(x.recordedMs)} con registro`}
+          onSelect={onSelect}
+        />
+      )}
+    </section>
+  );
+}
+
+/** Machine (selects it, like the changes list) · percent · the recorded time behind it. */
+function RankList({
+  items,
+  tiedBeyond,
+  detail,
+  onSelect,
+}: {
+  items: RankedMachine[];
+  tiedBeyond: number;
+  detail: (x: RankedMachine) => string;
+  onSelect: (id: string) => void;
+}) {
+  return (
+    <ul className="text-xs">
+      {items.map((x) => (
+        <li
+          key={x.id}
+          className="tabular grid grid-cols-[6rem_3rem_minmax(0,1fr)] items-baseline gap-2"
+        >
+          <button
+            type="button"
+            onClick={() => onSelect(x.id)}
+            className="truncate text-left font-mono text-[11.5px] font-semibold text-accent underline-offset-2 hover:underline"
+          >
+            {x.name}
+          </button>
+          <span className="text-right font-semibold text-ink">{x.pct} %</span>
+          <span className="truncate text-ink-3">{detail(x)}</span>
+        </li>
+      ))}
+      {tiedBeyond > 0 && (
+        <li className="text-ink-3">
+          y {tiedBeyond} más con {items.at(-1)!.pct} %
+        </li>
+      )}
+    </ul>
+  );
+}
+
+/**
+ * Part / mold changes, newest first. Sized to its content: a few changes take a few lines, many
+ * scroll inside a bounded list (the aside never gives it the whole column).
+ */
 function ChangesList({
   title,
   items,
+  incomplete,
   fmt,
   onSelect,
 }: {
   title: string;
   items: { machine: string | null; id?: string; change: PartChange }[];
+  /** The state record has gaps: a change during them can't be seen (none ≠ no record). */
+  incomplete: boolean;
   fmt: TimeFormat;
   onSelect?: (id: string) => void;
 }) {
   const hasGap = items.some((i) => i.change.gapSince !== null);
   return (
-    <section className="min-h-0 overflow-hidden rounded border-2 border-ink bg-panel p-2">
-      <h3 className="mb-1 text-sm font-black">{title}</h3>
+    // basis = content (few changes → a few lines); shrinks down to ~2 lines when the aside is
+    // short, the list then scrolls inside (max height too, for long lists on tall screens)
+    <Panel
+      title={title}
+      className="min-h-24 shrink"
+      bodyClassName="flex min-h-0 flex-col px-3 pb-3"
+    >
       {items.length === 0 ? (
-        <p className="text-xs text-ink-3">Ningún cambio de parte o molde en el periodo.</p>
+        <div className="min-h-0 shrink relative overflow-y-auto">
+          <EmptyState icon={History}>
+            Ningún cambio de parte o molde registrado en el periodo.
+            {incomplete && (
+              <>
+                {" "}
+                <span className="font-semibold text-warn">Registro incompleto</span>: un cambio
+                ocurrido durante el tiempo sin registro no se ve, así que no tener cambios
+                registrados no significa que no los hubo.
+              </>
+            )}
+          </EmptyState>
+        </div>
       ) : (
-        <ul className="text-xs">
+        <ul className="max-h-[min(20rem,40dvh)] min-h-0 shrink relative overflow-y-auto text-xs">
           {items.map(({ machine, id, change: c }) => (
-            <li key={`${machine}-${c.at}`} className="border-b border-line py-0.5 last:border-0">
-              <p className="flex items-baseline gap-2 whitespace-nowrap tabular-nums">
+            // by id: two Symphony entries can share a name
+            <li
+              key={`${id ?? machine}-${c.at}`}
+              className="border-b border-line py-1 last:border-0"
+            >
+              <p className="tabular flex items-baseline gap-2 whitespace-nowrap">
                 {machine && (
                   <button
                     type="button"
                     onClick={() => onSelect?.(id ?? machine)}
-                    className="font-black underline-offset-2 hover:underline"
+                    className="font-mono text-[11.5px] font-semibold text-accent underline-offset-2 hover:underline"
                   >
                     {machine}
                   </button>
                 )}
                 {c.gapSince === null ? (
-                  <span className="font-bold">{fmt.dateTime(c.at)}</span>
+                  <span className="font-mono font-semibold text-ink">{fmt.dateTime(c.at)}</span>
                 ) : (
-                  <span className="font-bold text-warn">
+                  <span className="font-mono font-semibold text-warn">
                     entre {fmt.dateTime(c.gapSince)} y {fmt.dateTime(c.at)}
                   </span>
                 )}
               </p>
-              <p className="truncate tabular-nums">
-                {c.fromPart} → <b>{c.toPart}</b>
+              <p className="truncate">
+                <span className={table.mono}>{c.fromPart}</span> →{" "}
+                <b className={table.mono}>{c.toPart}</b>
                 {c.fromDie !== c.toDie && (
                   <span className="text-ink-3">
                     {" "}
-                    · molde {c.fromDie ?? "—"} → {c.toDie ?? "—"}
+                    · molde <span className="font-mono">{c.fromDie ?? "—"}</span> →{" "}
+                    <span className="font-mono">{c.toDie ?? "—"}</span>
                   </span>
                 )}
               </p>
@@ -563,12 +839,17 @@ function ChangesList({
         </ul>
       )}
       {hasGap && (
-        <p className="mt-1 text-xs text-ink-3">
-          <span className="font-bold text-warn">Naranja</span>: pasó mientras no había datos; solo
-          se sabe que fue entre esas dos fechas.
+        <p className="mt-1 shrink-0 text-xs text-ink-3">
+          <span className="font-semibold text-warn">En ámbar</span>: pasó mientras no había datos;
+          solo se sabe que fue entre esas dos fechas.
         </p>
       )}
-    </section>
+      {items.length > 0 && incomplete && (
+        <p className="mt-1 shrink-0 text-xs text-ink-3">
+          Solo los registrados: durante el tiempo sin registro pudo haber otros.
+        </p>
+      )}
+    </Panel>
   );
 }
 

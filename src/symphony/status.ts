@@ -3,6 +3,8 @@
  * Codes, labels and colors copied from that screen's own code (Scripts/Overview/vMachine.js,
  * 2026-10-21) so the map shows exactly what the plant already sees there. Pure: client-safe.
  */
+import { STATUS as TOKENS } from "@/ui/tokens";
+
 export type MachineStatus = {
   ser: string; // serial the screen matches machines by, e.g. "DCM1"
   name: string; // e.g. "DCM 1"
@@ -64,18 +66,22 @@ export type MachineFeed = {
   plant: PlantTotals;
 };
 
+/**
+ * Codes and labels as the screen; the tones are Argos's (2026-11-30 redesign, src/ui/tokens.ts):
+ * same meaning, softer than the screen's pure blue/yellow/red.
+ */
 const STATUS: Record<number, { label: string; color: string; ink: string }> = {
-  0: { label: "Offline", color: "#000000", ink: "#ffffff" },
-  1: { label: "OK", color: "#0000FF", ink: "#ffffff" },
-  2: { label: "Process", color: "#FFFF00", ink: "#000000" },
-  3: { label: "Fault", color: "#FF0000", ink: "#ffffff" },
-  4: { label: "Down", color: "#FF8000", ink: "#000000" },
-  6: { label: "Die setup", color: "#800080", ink: "#ffffff" },
+  0: { label: "Offline", ...TOKENS.offline },
+  1: { label: "OK", ...TOKENS.ok },
+  2: { label: "Process", ...TOKENS.process },
+  3: { label: "Fault", ...TOKENS.fault },
+  4: { label: "Down", ...TOKENS.down },
+  6: { label: "Die setup", ...TOKENS.dieSetup },
 };
 
-/** Unknown codes draw like the screen's default (black), labeled with the raw code. */
+/** Unknown codes draw like Offline (the screen's default is black), labeled with the raw code. */
 export function statusStyle(status: number): { label: string; color: string; ink: string } {
-  return STATUS[status] ?? { label: `Estado ${status}`, color: "#000000", ink: "#ffffff" };
+  return STATUS[status] ?? { label: `Estado ${status}`, ...TOKENS.offline };
 }
 
 /** Short mode labels as the screen's badge shows them (PO, M, SA, A). */

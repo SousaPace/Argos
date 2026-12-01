@@ -109,7 +109,7 @@ export async function warehouseWorkbook(input: {
   const { racks, boxes, routes } = input;
   const areas = input.areas ?? [];
   const wb = new ExcelJS.Workbook();
-  wb.creator = "IRL Tracking · Almacén";
+  wb.creator = "Argos · Almacén";
   const fg = boxes.filter((b) => b.kind === "FG");
   const wip = boxes.filter((b) => b.kind === "WIP");
   const capacity = racks.reduce(

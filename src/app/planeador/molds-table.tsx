@@ -5,7 +5,10 @@ import { useMemo, useState } from "react";
 import { fmtInt } from "@/planner/format";
 import { SOURCE_LABEL, moldsForPart, type MachineRate, type MoldRate } from "@/planner/schedule";
 import { paginate } from "@/warehouse/filter";
+import { btnPrimary, btnSecondary, inputClass, labelClass, table } from "@/ui/kit";
+import { ChevronLeft, ChevronRight, Plus, RefreshCw, X } from "lucide-react";
 import type { Part } from "./order-form";
+import { btnSmall } from "./styles";
 
 type Status = "" | "rate" | "no-cavities" | "no-shots";
 
@@ -20,14 +23,17 @@ export function MoldsTable({
   machineRates,
   machines,
   parts,
+  initialQuery = "",
 }: {
   molds: MoldRate[];
   machineRates: MachineRate[];
   machines: string[];
   parts: Part[];
+  /** Search to start with (a mold opened from the planner's exceptions); remount to change it. */
+  initialQuery?: string;
 }) {
   const router = useRouter();
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialQuery);
   const [status, setStatus] = useState<Status>("");
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<string | null>(null);
@@ -80,29 +86,27 @@ export function MoldsTable({
     }
   };
 
-  const input = "rounded border border-line px-1 py-0.5";
+  const input = inputClass;
   return (
-    <section className="flex flex-col gap-2 rounded border-2 border-ink bg-panel p-3 text-sm">
-      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <h2 className="text-base font-black">Moldes, cavidades y rate</h2>
-        <span>
-          <b>{counts.all}</b> moldes · <b className="text-ok">{counts.rate}</b> con rate (cavidades
-          y tiros/h) · <b className="text-warn">{counts.noCav}</b> sin cavidades ·{" "}
+    <section className="flex flex-col gap-2.5 rounded-card border border-line bg-panel p-3 text-sm shadow-card">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <h2 className="text-sm font-semibold text-ink">Moldes, cavidades y rate</h2>
+        <span className="tabular text-xs text-ink-3">
+          <b className="text-ink">{counts.all}</b> moldes ·{" "}
+          <b className="text-ok">{counts.rate}</b> con rate (cavidades y tiros/h) ·{" "}
+          <b className="text-warn">{counts.noCav}</b> sin cavidades ·{" "}
           <b className="text-warn">{counts.noShots}</b> sin tiros/h
         </span>
         <button
           type="button"
           onClick={() => setShowOrphans((v) => !v)}
-          className="text-xs font-bold text-warn underline"
+          aria-expanded={showOrphans}
+          className="text-xs font-semibold text-warn underline underline-offset-2"
         >
           {orphans.length} números de pieza de Atlas sin molde
         </button>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={sync}
-          className="ml-auto rounded border-2 border-ink px-2 py-0.5 text-xs font-bold disabled:opacity-50"
-        >
+        <button type="button" disabled={busy} onClick={sync} className={`${btnSecondary} ml-auto`}>
+          <RefreshCw size={14} aria-hidden />
           Leer moldes montados de Symphony
         </button>
       </div>
@@ -112,18 +116,18 @@ export function MoldsTable({
         montado en cada máquina (solo sabe el de ahora); <b>Manual</b> = corregido aquí. Un rate
         medido en una máquina gana sobre el del molde en esa máquina.
       </p>
-      {syncMsg && <p className="text-xs font-bold">{syncMsg}</p>}
+      {syncMsg && <p className="text-xs font-semibold text-ink">{syncMsg}</p>}
       {showOrphans && (
-        <div className="max-h-48 overflow-y-auto rounded border border-warn bg-warn-bg p-2 text-xs">
-          <p className="mb-1 font-bold text-warn">
+        <div className="max-h-48 relative overflow-y-auto rounded-r-control border-l-[3px] border-l-edge-warning bg-warn-bg px-3 py-2 text-xs">
+          <p className="mb-1 font-semibold text-warn">
             Estos números de pieza de Atlas no tienen molde en la tabla (no se les puede calcular
             rate). Muchos pueden ser de maquinado, no de die cast.
           </p>
-          <p className="font-mono">{orphans.map((p) => p.partNumber).join(" · ")}</p>
+          <p className="font-mono text-ink">{orphans.map((p) => p.partNumber).join(" · ")}</p>
         </div>
       )}
       <div className="flex flex-wrap items-end gap-2">
-        <label className="flex flex-col gap-0.5 text-xs font-semibold">
+        <label className={labelClass}>
           Buscar
           <input
             value={text}
@@ -135,7 +139,7 @@ export function MoldsTable({
             className={`${input} w-64`}
           />
         </label>
-        <label className="flex flex-col gap-0.5 text-xs font-semibold">
+        <label className={labelClass}>
           Mostrar
           <select
             value={status}
@@ -152,101 +156,104 @@ export function MoldsTable({
           </select>
         </label>
       </div>
-      <table className="w-full text-xs">
-        <thead className="text-left text-ink-3">
-          <tr>
-            <th className="py-1">Molde</th>
-            <th>N° de pieza</th>
-            <th className="text-right">Cavidades</th>
-            <th className="text-right">Tiros/h</th>
-            <th className="text-right">Pz/h</th>
-            <th className="pl-3">Fuente</th>
-            <th>Rate por máquina</th>
-            <th>Nota</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {shown.rows.map((m) =>
-            editing === m.dieId ? (
-              <MoldEditor
-                key={m.dieId}
-                mold={m}
-                rates={byDie.get(m.dieId) ?? []}
-                machines={machines}
-                onDone={() => {
-                  setEditing(null);
-                  router.refresh();
-                }}
-              />
-            ) : (
-              <tr key={m.dieId} className="border-t border-line align-top">
-                <td className="py-0.5 font-bold">{m.dieId}</td>
-                <td>{m.partNumbers.join(", ") || <span className="text-warn">—</span>}</td>
-                <td className="text-right tabular-nums">
-                  {m.cavities ?? <span className="font-bold text-warn">falta</span>}
-                </td>
-                <td className="text-right tabular-nums">
-                  {m.shotsPerHour?.toLocaleString("es-MX", { maximumFractionDigits: 1 }) ?? (
-                    <span className="font-bold text-warn">falta</span>
-                  )}
-                </td>
-                <td className="text-right font-bold tabular-nums">
-                  {hasRate(m) ? fmtInt(m.cavities! * m.shotsPerHour!) : "—"}
-                </td>
-                <td className="pl-3">{SOURCE_LABEL[m.source]}</td>
-                <td>
-                  {(byDie.get(m.dieId) ?? []).map((r) => (
-                    <span key={r.machine} className="mr-2 whitespace-nowrap">
-                      {r.machine}: <b>{fmtInt(r.cavities * r.shotsPerHour)}</b> pz/h (
-                      {SOURCE_LABEL[r.source]})
-                    </span>
-                  ))}
-                </td>
-                <td className="text-ink-3">{m.note}</td>
-                <td className="text-right">
-                  <button
-                    type="button"
-                    onClick={() => setEditing(m.dieId)}
-                    className="rounded border border-ink px-1"
-                  >
-                    Editar
-                  </button>
+      <div className="relative overflow-x-auto rounded-control border border-line">
+        <table className={table.table}>
+          <thead className={table.thead}>
+            <tr>
+              <th className={table.th}>Molde</th>
+              <th className={table.th}>N° de pieza</th>
+              <th className={table.thNum}>Cavidades</th>
+              <th className={table.thNum}>Tiros/h</th>
+              <th className={table.thNum}>Pz/h</th>
+              <th className={`${table.th} pl-3!`}>Fuente</th>
+              <th className={table.th}>Rate por máquina</th>
+              <th className={table.th}>Nota</th>
+              <th className={table.th} />
+            </tr>
+          </thead>
+          <tbody>
+            {shown.rows.map((m) =>
+              editing === m.dieId ? (
+                <MoldEditor
+                  key={m.dieId}
+                  mold={m}
+                  rates={byDie.get(m.dieId) ?? []}
+                  machines={machines}
+                  onDone={() => {
+                    setEditing(null);
+                    router.refresh();
+                  }}
+                />
+              ) : (
+                <tr key={m.dieId} className={`${table.tr} align-top`}>
+                  <td className={`${table.td} ${table.mono} font-semibold`}>{m.dieId}</td>
+                  <td className={`${table.td} ${table.mono}`}>
+                    {m.partNumbers.join(", ") || <span className="text-warn">—</span>}
+                  </td>
+                  <td className={table.tdNum}>
+                    {m.cavities ?? <span className="font-bold text-warn">falta</span>}
+                  </td>
+                  <td className={table.tdNum}>
+                    {m.shotsPerHour?.toLocaleString("es-MX", { maximumFractionDigits: 1 }) ?? (
+                      <span className="font-bold text-warn">falta</span>
+                    )}
+                  </td>
+                  <td className={`${table.tdNum} font-semibold`}>
+                    {hasRate(m) ? fmtInt(m.cavities! * m.shotsPerHour!) : "—"}
+                  </td>
+                  <td className={`${table.td} pl-3!`}>{SOURCE_LABEL[m.source]}</td>
+                  <td className={table.td}>
+                    {(byDie.get(m.dieId) ?? []).map((r) => (
+                      <span key={r.machine} className="mr-2 whitespace-nowrap">
+                        {r.machine}:{" "}
+                        <b className="tabular">{fmtInt(r.cavities * r.shotsPerHour)}</b> pz/h (
+                        {SOURCE_LABEL[r.source]})
+                      </span>
+                    ))}
+                  </td>
+                  <td className={`${table.td} text-ink-3!`}>{m.note}</td>
+                  <td className={`${table.td} text-right`}>
+                    <button type="button" onClick={() => setEditing(m.dieId)} className={btnSmall}>
+                      Editar
+                    </button>
+                  </td>
+                </tr>
+              ),
+            )}
+            {shown.rows.length === 0 && (
+              <tr>
+                <td colSpan={9} className="px-2 py-3 text-center text-xs text-ink-3">
+                  Ningún molde coincide.
                 </td>
               </tr>
-            ),
-          )}
-          {shown.rows.length === 0 && (
-            <tr>
-              <td colSpan={9} className="py-2 text-center text-ink-3">
-                Ningún molde coincide.
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+            )}
+          </tbody>
+        </table>
+      </div>
       <div className="flex items-center gap-1 text-xs">
-        <span className="mr-auto text-ink-3">
+        <span className="tabular mr-auto text-ink-3">
           {shown.from}–{shown.to} de {filtered.length}
         </span>
         <button
           type="button"
           disabled={shown.page === 1}
           onClick={() => setPage(shown.page - 1)}
-          className="rounded border border-line px-2 font-bold disabled:opacity-40"
+          className={btnSmall}
         >
-          ‹ Anterior
+          <ChevronLeft size={14} aria-hidden />
+          Anterior
         </button>
-        <span className="px-2 tabular-nums">
+        <span className="tabular px-2 text-ink">
           {shown.page} / {shown.pages}
         </span>
         <button
           type="button"
           disabled={shown.page === shown.pages}
           onClick={() => setPage(shown.page + 1)}
-          className="rounded border border-line px-2 font-bold disabled:opacity-40"
+          className={btnSmall}
         >
-          Siguiente ›
+          Siguiente
+          <ChevronRight size={14} aria-hidden />
         </button>
       </div>
       <NewMold onDone={() => router.refresh()} />
@@ -284,7 +291,8 @@ function MoldEditor({
   const [mCav, setMCav] = useState("");
   const [mShots, setMShots] = useState("");
   const [error, setError] = useState("");
-  const input = "rounded border border-line px-1 py-0.5";
+  const input = inputClass;
+  const label = labelClass;
 
   const saveMold = async () => {
     const e = await put({
@@ -311,11 +319,11 @@ function MoldEditor({
   };
 
   return (
-    <tr className="border-t border-line bg-warn-bg align-top">
-      <td colSpan={9} className="p-2">
+    <tr className="border-b border-line bg-selected align-top last:border-b-0">
+      <td colSpan={9} className="p-2.5">
         <div className="flex flex-wrap items-end gap-2">
-          <b className="self-center text-sm">{mold.dieId}</b>
-          <label className="flex flex-col text-xs font-semibold">
+          <b className="self-center font-mono text-sm font-semibold text-ink">{mold.dieId}</b>
+          <label className={label}>
             N° de pieza (separados por coma)
             <input
               value={parts}
@@ -323,7 +331,7 @@ function MoldEditor({
               className={`${input} w-72`}
             />
           </label>
-          <label className="flex flex-col text-xs font-semibold">
+          <label className={label}>
             Cavidades
             <input
               type="number"
@@ -333,7 +341,7 @@ function MoldEditor({
               className={`${input} w-20`}
             />
           </label>
-          <label className="flex flex-col text-xs font-semibold">
+          <label className={label}>
             Tiros/h
             <input
               type="number"
@@ -344,34 +352,31 @@ function MoldEditor({
               className={`${input} w-20`}
             />
           </label>
-          <button
-            type="button"
-            onClick={saveMold}
-            className="rounded border-2 border-ink bg-ink px-2 font-bold text-white"
-          >
+          <button type="button" onClick={saveMold} className={btnPrimary}>
             Guardar molde
           </button>
-          <button
-            type="button"
-            onClick={onDone}
-            className="rounded border border-line px-2 font-bold"
-          >
+          <button type="button" onClick={onDone} className={btnSecondary}>
             Cerrar
           </button>
         </div>
         <div className="mt-2 flex flex-wrap items-end gap-2">
-          <span className="self-center text-xs font-bold">Rate en una máquina:</span>
+          <span className="self-center text-xs font-semibold text-ink">Rate en una máquina:</span>
           {rates.map((r) => (
-            <span key={r.machine} className="rounded border border-line bg-panel px-1 text-xs">
+            <span
+              key={r.machine}
+              className="inline-flex items-center gap-1 self-center rounded-badge border border-line bg-panel px-1.5 py-0.5 text-xs text-ink"
+            >
               {r.machine}: {r.cavities} cav ×{" "}
               {r.shotsPerHour.toLocaleString("es-MX", { maximumFractionDigits: 1 })} tiros/h (
               {SOURCE_LABEL[r.source]}){" "}
               <button
                 type="button"
                 onClick={() => dropMachine(r.machine)}
-                className="font-bold text-hold"
+                aria-label={`Quitar el rate de ${r.machine}`}
+                title={`Quitar el rate de ${r.machine}`}
+                className="rounded-badge text-hold hover:bg-hold-bg"
               >
-                ×
+                <X size={12} aria-hidden />
               </button>
             </span>
           ))}
@@ -404,12 +409,12 @@ function MoldEditor({
             type="button"
             disabled={!machine}
             onClick={saveMachine}
-            className="rounded border border-ink px-2 font-bold disabled:opacity-40"
+            className={btnSecondary}
           >
             Guardar en máquina
           </button>
         </div>
-        {error && <p className="mt-1 text-xs font-bold text-hold">{error}</p>}
+        {error && <p className="mt-1.5 text-xs font-semibold text-hold">{error}</p>}
       </td>
     </tr>
   );
@@ -425,20 +430,17 @@ function NewMold({ onDone }: { onDone: () => void }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="self-start text-xs font-bold underline"
+        className="inline-flex items-center gap-1 self-start text-xs font-semibold text-accent hover:underline"
       >
-        + Agregar un molde que no está en la tabla
+        <Plus size={14} aria-hidden />
+        Agregar un molde que no está en la tabla
       </button>
     );
   return (
     <div className="flex items-end gap-2 text-xs">
-      <label className="flex flex-col font-semibold">
+      <label className={labelClass}>
         Número de molde
-        <input
-          value={dieId}
-          onChange={(e) => setDieId(e.target.value)}
-          className="rounded border border-line px-1 py-0.5"
-        />
+        <input value={dieId} onChange={(e) => setDieId(e.target.value)} className={inputClass} />
       </label>
       <button
         type="button"
@@ -449,11 +451,11 @@ function NewMold({ onDone }: { onDone: () => void }) {
           setDieId("");
           onDone();
         }}
-        className="rounded border border-ink px-2 font-bold"
+        className={btnSecondary}
       >
         Crear (luego edítalo)
       </button>
-      {error && <span className="font-bold text-hold">{error}</span>}
+      {error && <span className="self-center font-semibold text-hold">{error}</span>}
     </div>
   );
 }

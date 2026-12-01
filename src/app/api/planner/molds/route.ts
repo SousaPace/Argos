@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { historyDb } from "@/history/db";
 import { PLANNER_MACHINES } from "@/planner/machines";
 import { deleteMachineRate, saveManualMold, upsertMachineRate } from "@/planner/store";
+import { denied } from "@/auth/session";
 
 /**
  * Mold figures corrected by hand on /planeador (saved as 'manual': imports never overwrite them).
@@ -18,6 +19,8 @@ const positive = (v: unknown) => {
 };
 
 export async function PUT(request: NextRequest) {
+  const no = await denied("planner.edit");
+  if (no) return no;
   const b = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const dieId = String(b?.dieId ?? "").trim();
   const cavities = positive(b?.cavities);
@@ -56,6 +59,8 @@ export async function PUT(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  const no = await denied("planner.edit");
+  if (no) return no;
   const die = request.nextUrl.searchParams.get("die") ?? "";
   const machine = request.nextUrl.searchParams.get("machine") ?? "";
   if (!die || !machine)

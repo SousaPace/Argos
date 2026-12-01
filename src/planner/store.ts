@@ -1,5 +1,5 @@
 /**
- * Planner tables in IRL's own database (db/migrations/008_planner.sql). No "server-only": the
+ * Planner tables in Argos's own database (db/migrations/008_planner.sql). No "server-only": the
  * import script uses it too.
  */
 import type { Pool } from "pg";

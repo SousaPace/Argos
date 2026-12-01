@@ -1,7 +1,7 @@
 /**
  * Efficiency of the finishing tables (mesas de acabado) for the shift that is running, as the
  * separate Eficiencia app publishes it (GET {EFICIENCIA_URL}/api/turno-actual, contract version 1,
- * agreed 2026-11-05). IRL only SHOWS it: the numbers come already computed with the plant's rules
+ * agreed 2026-11-05). Argos only SHOWS it: the numbers come already computed with the plant's rules
  * there, they are not recalculated here. The map shows the shift's overall figure; a click on it
  * opens each mesa's figure and running part (contract `mesas[]`, 2026-11-18). The rest of the
  * detail (rate, hour by hour, downtime) is not in the contract and lives in Eficiencia's own board.

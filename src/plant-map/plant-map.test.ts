@@ -127,12 +127,12 @@ describe("machine names and status", () => {
   });
 
   it("uses the DCM screen's colors and labels", () => {
-    expect(statusStyle(0)).toMatchObject({ label: "Offline", color: "#000000" });
-    expect(statusStyle(1)).toMatchObject({ label: "OK", color: "#0000FF" });
-    expect(statusStyle(2)).toMatchObject({ label: "Process", color: "#FFFF00" });
-    expect(statusStyle(3)).toMatchObject({ label: "Fault", color: "#FF0000" });
-    expect(statusStyle(4)).toMatchObject({ label: "Down", color: "#FF8000" });
-    expect(statusStyle(6)).toMatchObject({ label: "Die setup", color: "#800080" });
+    expect(statusStyle(0)).toMatchObject({ label: "Offline", color: "#334155" });
+    expect(statusStyle(1)).toMatchObject({ label: "OK", color: "#2563EB" });
+    expect(statusStyle(2)).toMatchObject({ label: "Process", color: "#EAB308" });
+    expect(statusStyle(3)).toMatchObject({ label: "Fault", color: "#DC2626" });
+    expect(statusStyle(4)).toMatchObject({ label: "Down", color: "#EA580C" });
+    expect(statusStyle(6)).toMatchObject({ label: "Die setup", color: "#9333EA" });
     expect(statusStyle(9).label).toBe("Estado 9"); // unknown code: shown raw, not guessed
     expect([0, 1, 2, 3].map(modeLabel)).toEqual(["PO", "M", "SA", "A"]);
   });

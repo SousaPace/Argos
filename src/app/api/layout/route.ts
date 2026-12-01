@@ -2,6 +2,7 @@ import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { NextRequest } from "next/server";
 import { isLayout } from "@/editor/layout";
+import { denied } from "@/auth/session";
 
 /**
  * The official plant layout (data/plant-layout.json), read and saved by the layout editor.
@@ -26,6 +27,8 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const no = await denied("layout.edit");
+  if (no) return no;
   const body: unknown = await request.json().catch(() => null);
   if (!isLayout(body)) return Response.json({ error: "Plano inválido." }, { status: 400 });
   const layout = { ...body, savedAt: new Date().toISOString() };

@@ -10,3 +10,6 @@ next-env.d.ts
 
 # collector / backfill logs
 /logs
+
+# plan editor: automatic backup of every save (runtime data, written by /api/layout)
+/data/layout-history

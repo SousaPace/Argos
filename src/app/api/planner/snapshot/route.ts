@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { historyDb } from "@/history/db";
 import { restoreSnapshot } from "@/planner/store";
+import { denied } from "@/auth/session";
 
 /**
  * "Regresar a la programación anterior": puts every order back where it was right before the
@@ -9,6 +10,8 @@ import { restoreSnapshot } from "@/planner/store";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
+  const no = await denied("planner.edit");
+  if (no) return no;
   const body = (await request.json().catch(() => null)) as { id?: unknown } | null;
   const id = Number(body?.id);
   if (!Number.isInteger(id)) return Response.json({ error: "Datos inválidos." }, { status: 400 });

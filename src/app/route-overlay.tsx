@@ -6,6 +6,14 @@ import { aislePath, snapToAisle } from "@/plant-map/aisle-path";
 import type { Segment } from "@/plant-map/geometry";
 import type { Point } from "@/plant-map/layout";
 import { stepPlace } from "@/plant-map/route-places";
+import { BRAND } from "@/ui/tokens";
+
+/**
+ * Color of a part's route on the map and of the route panel's "on the map" tags. Cyan on purpose:
+ * it must not read as any machine state (blue OK, yellow Process…) nor as the Argos selection blue.
+ * Map artwork, not a theme color (candidate for src/ui/tokens.ts as MAP.route).
+ */
+export const ROUTE = "#22d3ee";
 
 /** A stop of the route on the map: one or more consecutive steps at the same place. */
 export type RouteStop = { at: Point; steps: number[]; label: string };
@@ -82,14 +90,14 @@ export function RouteOverlay({ stops, aisles }: { stops: RouteStop[]; aisles: Se
           <polyline
             points={line(pts)}
             fill="none"
-            stroke="#0f1419"
+            stroke={BRAND.dark}
             strokeWidth={14}
             strokeLinejoin="round"
           />
           <polyline
             points={line(pts)}
             fill="none"
-            stroke="#22d3ee"
+            stroke={ROUTE}
             strokeWidth={7}
             strokeLinejoin="round"
             strokeDasharray="18 10"
@@ -108,16 +116,16 @@ export function RouteOverlay({ stops, aisles }: { stops: RouteStop[]; aisles: Se
               width={w}
               height={34}
               rx={17}
-              fill="#22d3ee"
-              stroke="#0f1419"
-              strokeWidth={4}
+              fill={ROUTE}
+              stroke={BRAND.dark}
+              strokeWidth={3}
             />
             <text
               textAnchor="middle"
               dominantBaseline="central"
               fontSize={20}
-              fontWeight={900}
-              fill="#0f1419"
+              fontWeight={800}
+              fill={BRAND.dark}
             >
               {text}
             </text>

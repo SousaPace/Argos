@@ -1,5 +1,5 @@
 /**
- * What each machine actually ran, from IRL's own history of the die cast monitoring service:
+ * What each machine actually ran, from Argos's own history of the die cast monitoring service:
  * shots per hour (machine_hour, back to 2023) and the die mounted (machine_state, only since
  * 2026-10-22). Consecutive hours with shots on the same die make one run, shown on /planeador as
  * COMPLETED (or "en curso" while it still runs).

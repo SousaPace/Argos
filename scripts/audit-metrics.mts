@@ -1,5 +1,5 @@
 /**
- * Read-only audit of IRL Tracking's production figures against the history database, so any
+ * Read-only audit of Argos's production figures against the history database, so any
  * number on screen can be reproduced and defended (docs/METRICAS.md):
  *
  *   pnpm audit:metrics [--from 2026-10-20] [--to 2026-10-29]
@@ -9,7 +9,7 @@
  * - Stoppage Report days that came back empty (not zero until confirmed) and days never saved;
  * - the machine universe (Symphony vs map) and data anomalies (duplicates, negatives, …).
  *
- * Only SELECTs on IRL's own database. Never touches Atlas.
+ * Only SELECTs on Argos's own database. Never touches Atlas.
  */
 import "./env.mts";
 import { parseArgs } from "node:util";
@@ -60,7 +60,7 @@ const sixAm = async (day: string) =>
     ])
   ).rows[0].t.getTime() as number;
 
-console.log(`IRL Tracking — auditoría de métricas · ${from} → ${to} · ${PLANT_TIME_ZONE}\n`);
+console.log(`Argos — auditoría de métricas · ${from} → ${to} · ${PLANT_TIME_ZONE}\n`);
 console.log(
   "Día prod. (6:00→6:00) | captura máquina-hora | disparos (hora) | Stoppage Report | concordancia",
 );

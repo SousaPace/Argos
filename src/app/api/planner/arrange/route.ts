@@ -3,6 +3,7 @@ import { historyDb } from "@/history/db";
 import { PLANNER_MACHINES } from "@/planner/machines";
 import type { Arrangement } from "@/planner/schedule";
 import { arrangeOrders, arrangeWithSnapshot } from "@/planner/store";
+import { denied } from "@/auth/session";
 
 /**
  * Moves orders between machines and days in one go: a drag and drop, the recommended plan, or an
@@ -35,6 +36,8 @@ function parseMoves(raw: unknown): Arrangement[] | string {
 }
 
 export async function POST(request: NextRequest) {
+  const no = await denied("planner.edit");
+  if (no) return no;
   const body = (await request.json().catch(() => null)) as {
     moves?: unknown;
     snapshot?: { label?: unknown; moves?: unknown };

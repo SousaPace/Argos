@@ -2,13 +2,14 @@ import { machineHoursBetween, machineStatesBetween } from "@/history/queries";
 import { NOT_CAPTURED, machineUniverse } from "@/metrics/machines";
 import { MACHINE_NAMES } from "@/plant-map/machine-names";
 import { Header } from "@/ui/header";
+import { Banner } from "@/ui/kit";
 import { RANGES, type RangeKey } from "@/history/timeline-ranges";
 import { HistoryView } from "./history-view";
 
 // Reads the history database on every request (the collector keeps it current).
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Historial · IRL Tracking" };
+export const metadata = { title: "Historial · Argos" };
 
 const TIME_ZONE = process.env.PLANT_TIME_ZONE ?? "America/Mexico_City";
 
@@ -46,7 +47,7 @@ export default async function HistoryPage({
   return (
     <>
       <Header active="/historial" />
-      <main className="p-2">
+      <main className="p-3">
         {result.rows && result.hours ? (
           <HistoryView
             rows={result.rows}
@@ -58,10 +59,10 @@ export default async function HistoryPage({
             timeZone={TIME_ZONE}
           />
         ) : (
-          <p className="rounded border-2 border-hold bg-hold-bg p-4 font-bold text-hold">
+          <Banner tone="critical">
             No se pudo leer el historial ({result.error}). ¿Está creada la base IRL_DATABASE_URL y
             corriendo el recolector? (ver README)
-          </p>
+          </Banner>
         )}
       </main>
     </>
